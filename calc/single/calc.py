@@ -16,7 +16,9 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_other_sp,
     check_survive_rolls,
+    TOTAL_CAP,
     meets_survival,
     survival_line,
     survival_odds,
@@ -71,7 +73,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
         parsed["defender_item"],
         parsed["defender_ability"],
         parsed["defender_status"],
-        spread,
+        {**parsed["fixed_sp"], **spread},
         def_stat,
         parsed["defender_boost"],
     )
@@ -161,10 +163,11 @@ def optimise(
     # already keeps the total under 66. The user may forget to reduce the budget
     # after adding existing SPs -- budget_cap spends only what still fits.
     existing = {"hp": existing_hp, def_stat: existing_def}
-    cap = budget_cap(existing_hp + existing_def, parsed["budget"], 64)
+    fixed = sum(parsed["fixed_sp"].values())
+    cap = budget_cap(existing_hp + existing_def, parsed["budget"], 64, fixed)
     rows = [
         evaluate(parsed, nature, spread, deltas)
-        for spread, deltas in iter_spreads(existing, [def_stat], cap)
+        for spread, deltas in iter_spreads(existing, [def_stat], cap, fixed)
     ]
 
     if primary:
@@ -248,11 +251,19 @@ def parse_config() -> dict:
     check_survive_rolls(config.SURVIVE_ROLLS)
     check_status(config.ATTACKER_STATUS, "config.ATTACKER_STATUS")
     check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
-    # The 66-total-across-all-stats cap never needs a separate check here:
-    # this tool only ever tracks 2 stats at once (HP + DEFENSIVE_STAT), and
-    # 2 x 32 = 64 is already under 66.
     check_sp_cap(config.EXISTING_HP_SP, "config.EXISTING_HP_SP")
     check_sp_cap(config.EXISTING_DEF_SP, "config.EXISTING_DEF_SP")
+    other_defensive = {"def": "spd", "spd": "def"}[config.DEFENSIVE_STAT]
+    check_other_sp(config.DEFENDER_OTHER_SP, {"atk", "spa", "spe", other_defensive})
+    existing_total = (
+        config.EXISTING_HP_SP
+        + config.EXISTING_DEF_SP
+        + sum(config.DEFENDER_OTHER_SP.values())
+    )
+    assert existing_total <= TOTAL_CAP, (
+        f"config.EXISTING_HP_SP + EXISTING_DEF_SP + DEFENDER_OTHER_SP = {existing_total} "
+        "exceeds the 66-total-SP cap"
+    )
 
     attacker = {
         "name": config.ATTACKER_NAME,
@@ -280,6 +291,7 @@ def parse_config() -> dict:
         "defender_status": config.DEFENDER_STATUS,
         "existing_hp": config.EXISTING_HP_SP,
         "existing_def": config.EXISTING_DEF_SP,
+        "fixed_sp": config.DEFENDER_OTHER_SP,
         "budget": config.BUDGET,
         "move": move,
         "field": build_field(config),

@@ -33,6 +33,10 @@ function makePokemon(p) {
       Object.entries(p.sp ?? {}).map(([k, v]) => [k, v * 8]),
     ),
     boosts: p.boosts ?? {},
+    // Protosynthesis/Quark Drive only ever activate when boostedStat is set;
+    // "auto" lets Sun / Electric Terrain / Booster Energy trigger them and
+    // picks the boosted stat from the Pokemon's actual stats.
+    boostedStat: p.boostedStat ?? "auto",
   });
 }
 

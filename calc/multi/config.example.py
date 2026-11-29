@@ -12,6 +12,11 @@ EXISTING_HP_SP = 0  # SPs the defender already has invested in HP
 EXISTING_DEF_SP = 0  # only relevant if any attacker's defensive_stat is "def"
 EXISTING_SPD_SP = 0  # only relevant if any attacker's defensive_stat is "spd"
 BUDGET = 32  # additional SP budget across HP + whichever of DEF/SPD are in play
+# SP the defender has in stats this tool doesn't optimise, e.g.
+# {"atk": 32, "spe": 2}. They count toward the 66-total SP cap (so BUDGET is
+# trimmed to fit) and matter for Protosynthesis / Quark Drive, which boost the
+# defender's highest stat. Keys: "atk", "spa", "spe" (DEF/SPD use EXISTING_*_SP).
+DEFENDER_OTHER_SP = {}
 
 # ATTACKERS: 2 to 4 entries. Each is one attacker+move pairing whose damage
 # gets summed against the shared defender above. To add another attacker (up

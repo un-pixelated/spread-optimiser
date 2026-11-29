@@ -24,6 +24,7 @@ SINGLE_BASE = {
     "DEFENDER_BOOST": 0,
     "EXISTING_HP_SP": 0,
     "EXISTING_DEF_SP": 0,
+    "DEFENDER_OTHER_SP": {},
     "BUDGET": 32,
     "ATTACKER_NAME": "Kingambit",
     "ATTACKER_NATURE": "Adamant",
@@ -102,6 +103,7 @@ MULTI_BASE = {
     "EXISTING_HP_SP": 0,
     "EXISTING_DEF_SP": 0,
     "EXISTING_SPD_SP": 0,
+    "DEFENDER_OTHER_SP": {},
     "BUDGET": 32,
     "ATTACKERS": [URSHIFU, FLUTTER],
     "GAME_TYPE": "Doubles",
@@ -155,6 +157,22 @@ CASES = {
             "TUNER": {"priority": "hp"},
         },
     ),
+    "single_protosynthesis": (
+        # Booster Energy boosts the highest stat; with 32 Atk SP held fixed the
+        # boost moves from Atk to Def only once enough Def SP is invested.
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            "DEFENDER_NAME": "Great Tusk",
+            "DEFENDER_ITEM": "Booster Energy",
+            "DEFENDER_ABILITY": "Protosynthesis",
+            "DEFENDER_OTHER_SP": {"atk": 32, "spe": 2},
+            "ATTACKER_NAME": "Rillaboom",
+            "ATTACKER_ITEM": "Miracle Seed",
+            "ATTACKER_ABILITY": None,
+            "MOVE_NAME": "Wood Hammer",
+        },
+    ),
     "single_aurora_veil": (
         "calc/single/calc.py",
         {**SINGLE_BASE, "IS_AURORA_VEIL": True},
@@ -206,6 +224,25 @@ CASES = {
                     "boost": 1,
                 },
                 RILLABOOM,
+            ],
+        },
+    ),
+    "multi_quark_drive": (
+        "calc/multi/calc.py",
+        {
+            **MULTI_BASE,
+            "TERRAIN": "Electric",
+            "ATTACKERS": [
+                attacker(
+                    "Iron Hands",
+                    "Adamant",
+                    None,
+                    "Quark Drive",
+                    "atk",
+                    "Drain Punch",
+                    "def",
+                ),
+                FLUTTER,
             ],
         },
     ),

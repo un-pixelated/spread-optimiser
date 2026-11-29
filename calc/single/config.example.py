@@ -20,6 +20,11 @@ EXISTING_DEF_SP = 0  # SPs the defender already has invested in DEFENSIVE_STAT
 BUDGET = (
     32  # additional SP budget to spend across HP + DEFENSIVE_STAT (each capped at 32)
 )
+# SP the defender has in stats this tool doesn't optimise, e.g.
+# {"atk": 32, "spe": 2}. They count toward the 66-total SP cap (so BUDGET is
+# trimmed to fit) and matter for Protosynthesis / Quark Drive, which boost the
+# defender's highest stat. Keys: "atk", "spa", "spe", or the other defensive stat.
+DEFENDER_OTHER_SP = {}
 
 ATTACKER_NAME = "Sneasler"
 ATTACKER_NATURE = "Adamant"

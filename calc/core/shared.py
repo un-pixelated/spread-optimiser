@@ -121,15 +121,17 @@ def check_survive_rolls(value):
     ), f"config.SURVIVE_ROLLS {value!r} must be an integer from 1 to 16"
 
 
-def budget_cap(existing_total: int, budget: int, hard_cap: int) -> int:
+def budget_cap(existing_total: int, budget: int, hard_cap: int, fixed: int = 0) -> int:
     """SP a sweep may actually spend, given SPs already invested.
 
     Caps `budget` so `existing_total + spent` never exceeds `hard_cap` -- this
     is the "user forgot to reduce the budget after adding existing stats, so
     just use all the bulk that fits" behaviour. `hard_cap` is 64 (2 x 32) for a
-    2-stat sweep, 66 (the total-SP cap) for a 3-stat one.
+    2-stat sweep, 66 (the total-SP cap) for a 3-stat one. `fixed` is SP sitting
+    in stats the sweep doesn't track (e.g. Atk/Spe), which still count toward
+    the 66 total.
     """
-    return min(budget, hard_cap - existing_total)
+    return min(budget, hard_cap - existing_total, TOTAL_CAP - existing_total - fixed)
 
 
 def _stat_delta_tuples(total, n):
@@ -149,7 +151,7 @@ def _stat_delta_tuples(total, n):
             yield (first,) + rest
 
 
-def iter_spreads(existing, stats_used, total):
+def iter_spreads(existing, stats_used, total, fixed=0):
     """Yield every valid (spread, deltas) whose deltas sum to exactly `total`.
 
     `existing` maps each tracked stat ("hp" plus each stat in `stats_used`) to
@@ -158,9 +160,9 @@ def iter_spreads(existing, stats_used, total):
     added SPs in `deltas`). Spreads breaking the 32-per-stat or 66-total cap are
     skipped, so this is the single chokepoint where those caps are enforced.
 
-    Only the tracked stats count toward the total cap -- matching the search's
-    long-standing behaviour of not folding an untracked stat's existing SP into
-    the 66 check.
+    `fixed` is the SP total in untracked stats (DEFENDER_OTHER_SP, plus multi's
+    untracked EXISTING_DEF/SPD_SP); it counts toward the 66 cap alongside the
+    tracked stats.
     """
     for stat_deltas in _stat_delta_tuples(total, len(stats_used)):
         delta_hp = total - sum(stat_deltas)
@@ -171,7 +173,7 @@ def iter_spreads(existing, stats_used, total):
             spread[stat] = existing[stat] + d
         if any(v > PER_STAT_CAP for v in spread.values()):
             continue
-        if sum(spread.values()) > TOTAL_CAP:
+        if sum(spread.values()) + fixed > TOTAL_CAP:
             continue
         yield spread, deltas
 
@@ -234,6 +236,16 @@ def check_sp_cap(value, name):
     # Checked upfront so a bad config value fails clearly instead of
     # iter_spreads() silently filtering out every point in the sweep.
     assert value <= PER_STAT_CAP, f"{name} {value!r} exceeds the 32-per-stat cap"
+
+
+def check_other_sp(other_sp, allowed):
+    """DEFENDER_OTHER_SP: SP in stats the sweep doesn't optimise."""
+    for stat, value in other_sp.items():
+        assert stat in allowed, (
+            f"config.DEFENDER_OTHER_SP key {stat!r} must be one of {sorted(allowed)} "
+            "(HP and the stats being optimised come from EXISTING_*_SP)"
+        )
+        check_sp_cap(value, f"config.DEFENDER_OTHER_SP[{stat!r}]")
 
 
 def build_field(cfg) -> dict:

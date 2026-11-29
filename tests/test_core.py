@@ -56,6 +56,18 @@ class IterSpreadsTest(unittest.TestCase):
             [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (2, 0)],
         )
 
+    def test_fixed_sp_counts_toward_total(self):
+        existing = {"hp": 0, "def": 0}
+        # 40 SP elsewhere leaves 26 for HP + Def
+        self.assertEqual(len(self.check_fixed(existing, ["def"], 26, 40)), 27)
+        self.assertEqual(len(list(iter_spreads(existing, ["def"], 27, 40))), 0)
+
+    def check_fixed(self, existing, stats_used, total, fixed):
+        spreads = list(iter_spreads(existing, stats_used, total, fixed))
+        for spread, _ in spreads:
+            self.assertLessEqual(sum(spread.values()) + fixed, TOTAL_CAP)
+        return spreads
+
 
 class BudgetCapTest(unittest.TestCase):
     def test_budget_fits(self):
@@ -64,6 +76,10 @@ class BudgetCapTest(unittest.TestCase):
     def test_budget_trimmed_by_existing(self):
         self.assertEqual(budget_cap(40, 32, 64), 24)
         self.assertEqual(budget_cap(50, 32, 66), 16)
+
+    def test_budget_trimmed_by_fixed_sp(self):
+        self.assertEqual(budget_cap(0, 32, 64, fixed=40), 26)
+        self.assertEqual(budget_cap(0, 32, 64, fixed=34), 32)
 
 
 class SurvivalTest(unittest.TestCase):

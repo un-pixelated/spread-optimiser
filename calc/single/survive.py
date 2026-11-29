@@ -27,6 +27,7 @@ def find_min_sp(
     # Only HP + DEFENSIVE_STAT are tracked; iter_spreads enforces the 32/stat
     # (and 66-total) caps, so walking totals 0..64 covers every valid spread.
     existing = {"hp": parsed["existing_hp"], def_stat: parsed["existing_def"]}
+    fixed = sum(parsed["fixed_sp"].values())
     log_lines = []
     best = None
 
@@ -36,7 +37,7 @@ def find_min_sp(
 
     for total in range(0, 65):
         survivors = []
-        for spread, deltas in iter_spreads(existing, [def_stat], total):
+        for spread, deltas in iter_spreads(existing, [def_stat], total, fixed):
             point = evaluate(parsed, nature, spread, deltas)
             point["total"] = total
             log_lines.append(

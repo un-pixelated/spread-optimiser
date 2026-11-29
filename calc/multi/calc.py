@@ -18,7 +18,9 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_other_sp,
     check_survive_rolls,
+    TOTAL_CAP,
     meets_survival,
     survival_line,
     survival_odds,
@@ -87,13 +89,26 @@ def parse_config_multi() -> dict:
     check_sp_cap(config.EXISTING_HP_SP, "config.EXISTING_HP_SP")
     check_sp_cap(config.EXISTING_DEF_SP, "config.EXISTING_DEF_SP")
     check_sp_cap(config.EXISTING_SPD_SP, "config.EXISTING_SPD_SP")
+    check_other_sp(config.DEFENDER_OTHER_SP, {"atk", "spa", "spe"})
     existing_total = (
-        config.EXISTING_HP_SP + config.EXISTING_DEF_SP + config.EXISTING_SPD_SP
+        config.EXISTING_HP_SP
+        + config.EXISTING_DEF_SP
+        + config.EXISTING_SPD_SP
+        + sum(config.DEFENDER_OTHER_SP.values())
     )
-    assert existing_total <= 66, (
-        f"config.EXISTING_HP_SP + EXISTING_DEF_SP + EXISTING_SPD_SP = {existing_total} "
-        "exceeds the 66-total-SP cap"
+    assert existing_total <= TOTAL_CAP, (
+        f"config.EXISTING_HP_SP + EXISTING_DEF_SP + EXISTING_SPD_SP + DEFENDER_OTHER_SP "
+        f"= {existing_total} exceeds the 66-total-SP cap"
     )
+    # SP the sweep holds fixed: DEFENDER_OTHER_SP plus the existing SP of
+    # whichever defensive stat no attacker hits (still part of the Pokemon --
+    # it counts toward the 66 total and is sent to the calc).
+    hit = {a["defensive_stat"] for a in config.ATTACKERS}
+    existing_defensive = {"def": config.EXISTING_DEF_SP, "spd": config.EXISTING_SPD_SP}
+    fixed_sp = {
+        **config.DEFENDER_OTHER_SP,
+        **{s: v for s, v in existing_defensive.items() if s not in hit},
+    }
 
     attackers = []
     for a in config.ATTACKERS:
@@ -127,6 +142,7 @@ def parse_config_multi() -> dict:
         "existing_hp": config.EXISTING_HP_SP,
         "existing_def": config.EXISTING_DEF_SP,
         "existing_spd": config.EXISTING_SPD_SP,
+        "fixed_sp": fixed_sp,
         "budget": config.BUDGET,
         "field": build_field(config),
         "tuner": config.TUNER,
@@ -168,7 +184,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
             parsed["defender_item"],
             parsed["defender_ability"],
             parsed["defender_status"],
-            spread,
+            {**parsed["fixed_sp"], **spread},
             a["defensive_stat"],
             a["defender_boost"],
         )
@@ -202,11 +218,12 @@ def optimise_multi(parsed: dict, nature: str) -> dict | None:
     # overshoot it). iter_spreads owns the 32-per-stat and 66-total
     # enforcement either way.
     hard_cap = 64 if len(stats_used) == 1 else 66
-    cap = budget_cap(sum(existing.values()), parsed["budget"], hard_cap)
+    fixed = sum(parsed["fixed_sp"].values())
+    cap = budget_cap(sum(existing.values()), parsed["budget"], hard_cap, fixed)
 
     sweep = [
         evaluate(parsed, nature, spread, deltas)
-        for spread, deltas in iter_spreads(existing, stats_used, cap)
+        for spread, deltas in iter_spreads(existing, stats_used, cap, fixed)
     ]
     if not sweep:
         return None

@@ -32,13 +32,14 @@ def find_min_sp_multi(parsed: dict, nature: str) -> dict:
     # 1 stat -> diagonals up to 64 (2 x 32); 2 stats -> up to 66 (the total-SP
     # cap binds before 3 x 32 = 96 would). iter_spreads enforces both caps.
     max_total = 64 if len(stats_used) == 1 else 66
+    fixed = sum(parsed["fixed_sp"].values())
 
     evaluated = []
     best_effort = None
 
     for total in range(0, max_total + 1):
         survivors = []
-        for spread, deltas in iter_spreads(existing, stats_used, total):
+        for spread, deltas in iter_spreads(existing, stats_used, total, fixed):
             point = evaluate(parsed, nature, spread, deltas)
             point["total"] = total
             evaluated.append(sweep_log_line(stats_used, point))
