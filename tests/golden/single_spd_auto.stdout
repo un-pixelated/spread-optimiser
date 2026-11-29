@@ -1,0 +1,22 @@
+
+Defender nature: Calm  (auto-selected optimal nature)
+
+OPTIMAL
+  Spread:  3 HP / 29 SPD  (+3 HP / +29 SPD)
+  Damage:  224 / 186 HP  (120.4% dealt, -20.4% remaining)
+  Desc:    256+ SpA Choice Specs Flutter Mane Dazzling Gleam vs. 24 HP / 232+ SpD Garchomp: 188-224 (101 - 120.4%) -- guaranteed OHKO
+
+TUNED  (priority: SPD, max SP among survivors)
+  No surviving spread found in this budget.
+
+Sweep log: outputs/tests/outputs.txt
+
+Defender nature: Serious  (neutral fallback, for comparison)
+
+OPTIMAL
+  Spread:  0 HP / 32 SPD  (+0 HP / +32 SPD)
+  Damage:  240 / 183 HP  (131.1% dealt, -31.1% remaining)
+  Desc:    256+ SpA Choice Specs Flutter Mane Dazzling Gleam vs. 0 HP / 256 SpD Garchomp: 204-240 (111.4 - 131.1%) -- guaranteed OHKO
+
+TUNED  (priority: SPD, max SP among survivors)
+  No surviving spread found in this budget.

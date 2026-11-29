@@ -76,3 +76,11 @@ python3 calc/multi/survive.py
 ```
 
 Same config, ignoring `BUDGET`/`TUNER`.
+
+## Tests
+
+```bash
+python3 -m unittest discover tests
+```
+
+Unit tests for the spread engine, plus end-to-end runs of all four scripts against fixed configs compared to `tests/golden/`. After an intentional output change, regenerate with `UPDATE_GOLDEN=1 python3 -m unittest discover tests` and review the diff.

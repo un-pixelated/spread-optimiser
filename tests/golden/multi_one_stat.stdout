@@ -1,0 +1,20 @@
+
+Defender nature: Careful
+
+OPTIMAL
+  Spread:  3 HP / 29 DEF  (+3 HP / +29 DEF)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  116 / 173 HP  (67.1%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 24 HP / 232 Def Incineroar: 98-116 (56.6 - 67%) -- guaranteed 2HKO
+  Move 2 (Rillaboom — Grassy Glide):  31 / 173 HP  (17.9%)
+    256+ Atk Miracle Seed Rillaboom Grassy Glide vs. 24 HP / 232 Def Incineroar: 26-31 (15 - 17.9%) -- possible 6HKO
+  Combined:  147 / 173 HP  (85.0% dealt, 15.0% remaining)
+
+TUNED  (priority: HP, max SP among survivors)
+  Spread:  32 HP / 0 DEF  (+32 HP / +0 DEF)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  150 / 202 HP  (74.3%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 256 HP / 0 Def Incineroar: 126-150 (62.3 - 74.2%) -- guaranteed 2HKO
+  Move 2 (Rillaboom — Grassy Glide):  39 / 202 HP  (19.3%)
+    256+ Atk Miracle Seed Rillaboom Grassy Glide vs. 256 HP / 0 Def Incineroar: 33-39 (16.3 - 19.3%) -- possible 6HKO
+  Combined:  189 / 202 HP  (93.6% dealt, 6.4% remaining, +8.59% vs optimal)
+
+Sweep log: outputs/tests/outputs.txt

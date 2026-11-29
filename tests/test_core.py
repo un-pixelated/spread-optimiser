@@ -1,0 +1,62 @@
+import sys
+import unittest
+from math import comb
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "calc"))
+from core.shared import PER_STAT_CAP, TOTAL_CAP, budget_cap, iter_spreads
+
+
+class IterSpreadsTest(unittest.TestCase):
+    def check(self, existing, stats_used, total):
+        spreads = list(iter_spreads(existing, stats_used, total))
+        for spread, deltas in spreads:
+            self.assertEqual(sum(deltas.values()), total)
+            self.assertTrue(all(v <= PER_STAT_CAP for v in spread.values()))
+            self.assertLessEqual(sum(spread.values()), TOTAL_CAP)
+            for stat, d in deltas.items():
+                self.assertGreaterEqual(d, 0)
+                self.assertEqual(spread[stat], existing[stat] + d)
+        return spreads
+
+    def test_one_stat_counts(self):
+        existing = {"hp": 0, "def": 0}
+        self.assertEqual(len(self.check(existing, ["def"], 0)), 1)
+        self.assertEqual(len(self.check(existing, ["def"], 20)), 21)
+        # 40 split two ways with each half <= 32: def in 8..32
+        self.assertEqual(len(self.check(existing, ["def"], 40)), 25)
+        self.assertEqual(len(self.check(existing, ["def"], 64)), 1)
+        self.assertEqual(len(self.check(existing, ["def"], 65)), 0)
+
+    def test_two_stat_counts(self):
+        existing = {"hp": 0, "def": 0, "spd": 0}
+        self.assertEqual(len(self.check(existing, ["def", "spd"], 10)), comb(12, 2))
+        self.assertGreater(len(self.check(existing, ["def", "spd"], 66)), 0)
+        self.assertEqual(len(self.check(existing, ["def", "spd"], 67)), 0)
+
+    def test_existing_sp_respected(self):
+        existing = {"hp": 30, "spd": 10}
+        spreads = self.check(existing, ["spd"], 10)
+        # HP can only take 0..2 more
+        self.assertEqual(len(spreads), 3)
+
+    def test_order_is_stat_outer(self):
+        existing = {"hp": 0, "def": 0, "spd": 0}
+        deltas = [d for _, d in iter_spreads(existing, ["def", "spd"], 2)]
+        self.assertEqual(
+            [(d["def"], d["spd"]) for d in deltas],
+            [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (2, 0)],
+        )
+
+
+class BudgetCapTest(unittest.TestCase):
+    def test_budget_fits(self):
+        self.assertEqual(budget_cap(0, 32, 64), 32)
+
+    def test_budget_trimmed_by_existing(self):
+        self.assertEqual(budget_cap(40, 32, 64), 24)
+        self.assertEqual(budget_cap(50, 32, 66), 16)
+
+
+if __name__ == "__main__":
+    unittest.main()

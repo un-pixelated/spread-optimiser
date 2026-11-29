@@ -3,6 +3,7 @@
 # Nothing here is mode-specific — no config parsing, no nature auto-pick
 # heuristics (single and multi each have their own, with different logic).
 
+import os
 import subprocess
 import json
 from pathlib import Path
@@ -11,8 +12,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 BRIDGE = str(ROOT_DIR / "bridge.js")
 
 # Shared output-log location (single/ and multi/ all write the same file).
-OUTPUTS_DIR = ROOT_DIR / "outputs"
-OUTPUTS_DIR.mkdir(exist_ok=True)
+# SPREAD_OPTIMISER_OUTPUTS (relative to the repo root) redirects it -- the
+# test suite uses this so it never clobbers your own outputs/outputs.txt.
+OUTPUTS_DIR = ROOT_DIR / os.environ.get("SPREAD_OPTIMISER_OUTPUTS", "outputs")
+OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUTS_FILE = OUTPUTS_DIR / "outputs.txt"
 
 # Champions' two SP caps, in ONE place: 32 per stat, 66 total across all stats

@@ -1,0 +1,38 @@
+
+Defender nature: Bold  (auto-selected, lowest total damage among Bold/Calm/Serious)
+
+OPTIMAL
+  Spread:  27 HP / 5 DEF / 0 SPD  (+27 HP / +5 DEF / +0 SPD)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  128 / 197 HP  (65.0%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 216 HP / 40+ Def Incineroar: 108-128 (54.8 - 64.9%) -- guaranteed 2HKO
+  Move 2 (Flutter Mane — Dazzling Gleam):  97 / 197 HP  (49.2%)
+    256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 216 HP / 0 SpD Incineroar: 82-97 (41.6 - 49.2%) -- guaranteed 3HKO
+  Combined:  225 / 197 HP  (114.2% dealt, -14.2% remaining)
+
+TUNED  (priority: HP, tolerance: +1.0%)
+  Spread:  32 HP / 0 DEF / 0 SPD  (+32 HP / +0 DEF / +0 SPD)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  134 / 202 HP  (66.3%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 256 HP / 0+ Def Incineroar: 114-134 (56.4 - 66.3%) -- guaranteed 2HKO
+  Move 2 (Flutter Mane — Dazzling Gleam):  97 / 202 HP  (48.0%)
+    256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 256 HP / 0 SpD Incineroar: 82-97 (40.5 - 48%) -- guaranteed 3HKO
+  Combined:  231 / 202 HP  (114.4% dealt, -14.4% remaining, +0.14% vs optimal)
+
+Sweep log: outputs/tests/outputs.txt
+
+Defender nature: Serious  (neutral fallback, for comparison)
+
+OPTIMAL
+  Spread:  27 HP / 5 DEF / 0 SPD  (+27 HP / +5 DEF / +0 SPD)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  140 / 197 HP  (71.1%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 216 HP / 40 Def Incineroar: 116-140 (58.8 - 71%) -- guaranteed 2HKO
+  Move 2 (Flutter Mane — Dazzling Gleam):  97 / 197 HP  (49.2%)
+    256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 216 HP / 0 SpD Incineroar: 82-97 (41.6 - 49.2%) -- guaranteed 3HKO
+  Combined:  237 / 197 HP  (120.3% dealt, -20.3% remaining)
+
+TUNED  (priority: HP, tolerance: +1.0%)
+  Spread:  31 HP / 1 DEF / 0 SPD  (+31 HP / +1 DEF / +0 SPD)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  146 / 201 HP  (72.6%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 248 HP / 8 Def Incineroar: 122-146 (60.6 - 72.6%) -- guaranteed 2HKO
+  Move 2 (Flutter Mane — Dazzling Gleam):  97 / 201 HP  (48.3%)
+    256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 248 HP / 0 SpD Incineroar: 82-97 (40.7 - 48.2%) -- guaranteed 3HKO
+  Combined:  243 / 201 HP  (120.9% dealt, -20.9% remaining, +0.59% vs optimal)

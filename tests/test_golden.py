@@ -1,0 +1,226 @@
+# End-to-end regression tests: run each entry-point script against a fixed
+# config and compare its console output + sweep log to tests/golden/.
+# Regenerate after an intentional output change with:
+#   UPDATE_GOLDEN=1 python3 -m unittest discover tests
+
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+GOLDEN = Path(__file__).resolve().parent / "golden"
+OUTPUTS = "outputs/tests"  # relative to ROOT, gitignored
+
+SINGLE_BASE = {
+    "DEFENDER_NAME": "Garchomp",
+    "DEFENDER_NATURE": "Impish",
+    "DEFENDER_ITEM": None,
+    "DEFENDER_ABILITY": "Rough Skin",
+    "DEFENDER_STATUS": None,
+    "DEFENSIVE_STAT": "def",
+    "DEFENDER_BOOST": 0,
+    "EXISTING_HP_SP": 0,
+    "EXISTING_DEF_SP": 0,
+    "BUDGET": 32,
+    "ATTACKER_NAME": "Kingambit",
+    "ATTACKER_NATURE": "Adamant",
+    "ATTACKER_ITEM": "Black Glasses",
+    "ATTACKER_ABILITY": "Supreme Overlord",
+    "ATTACKER_STATUS": None,
+    "ATTACKER_SP": {"atk": 32},
+    "ATTACKING_STAT": "atk",
+    "ATTACKER_BOOST": 0,
+    "MOVE_NAME": "Kowtow Cleave",
+    "MOVE_IS_CRIT": False,
+    "GAME_TYPE": "Singles",
+    "WEATHER": None,
+    "TERRAIN": None,
+    "IS_REFLECT": False,
+    "IS_LIGHT_SCREEN": False,
+    "IS_HELPING_HAND": False,
+    "IS_FRIEND_GUARD": False,
+    "TUNER": None,
+}
+
+FLUTTER_MANE = {
+    "ATTACKER_NAME": "Flutter Mane",
+    "ATTACKER_NATURE": "Modest",
+    "ATTACKER_ITEM": "Choice Specs",
+    "ATTACKER_ABILITY": "Protosynthesis",
+    "ATTACKER_SP": {"spa": 32},
+    "ATTACKING_STAT": "spa",
+    "MOVE_NAME": "Dazzling Gleam",
+    "DEFENSIVE_STAT": "spd",
+}
+
+
+def attacker(name, nature, item, ability, stat, move, def_stat, **extra):
+    return {
+        "name": name,
+        "nature": nature,
+        "item": item,
+        "ability": ability,
+        "status": None,
+        "sp": {stat: 32},
+        "attacking_stat": stat,
+        "boost": 0,
+        "move_name": move,
+        "move_is_crit": False,
+        "defensive_stat": def_stat,
+        "defender_boost": 0,
+        **extra,
+    }
+
+
+URSHIFU = attacker(
+    "Urshifu-Rapid-Strike",
+    "Adamant",
+    "Choice Band",
+    "Unseen Fist",
+    "atk",
+    "Aqua Jet",
+    "def",
+)
+RILLABOOM = attacker(
+    "Rillaboom", "Adamant", "Miracle Seed", None, "atk", "Grassy Glide", "def"
+)
+FLUTTER = attacker(
+    "Flutter Mane", "Modest", "Life Orb", None, "spa", "Dazzling Gleam", "spd"
+)
+
+MULTI_BASE = {
+    "DEFENDER_NAME": "Incineroar",
+    "DEFENDER_NATURE": "Careful",
+    "DEFENDER_ITEM": "Sitrus Berry",
+    "DEFENDER_ABILITY": "Intimidate",
+    "DEFENDER_STATUS": None,
+    "EXISTING_HP_SP": 0,
+    "EXISTING_DEF_SP": 0,
+    "EXISTING_SPD_SP": 0,
+    "BUDGET": 32,
+    "ATTACKERS": [URSHIFU, FLUTTER],
+    "GAME_TYPE": "Doubles",
+    "WEATHER": None,
+    "TERRAIN": None,
+    "IS_REFLECT": False,
+    "IS_LIGHT_SCREEN": False,
+    "IS_HELPING_HAND": False,
+    "IS_FRIEND_GUARD": False,
+    "TUNER": None,
+}
+
+# case name -> (script, config)
+CASES = {
+    "single_def_tolerance": (
+        "calc/single/calc.py",
+        {**SINGLE_BASE, "TUNER": {"priority": "hp", "tolerance": 0.5}},
+    ),
+    "single_spd_auto": (
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            **FLUTTER_MANE,
+            "DEFENDER_NATURE": None,
+            "TUNER": {"priority": "spd"},
+        },
+    ),
+    "single_existing_cap": (
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            "EXISTING_HP_SP": 20,
+            "EXISTING_DEF_SP": 20,
+            "WEATHER": "Sand",
+            "IS_REFLECT": True,
+        },
+    ),
+    "single_survive_auto": (
+        "calc/single/survive.py",
+        {**SINGLE_BASE, "DEFENDER_NATURE": None, "ATTACKER_BOOST": 2},
+    ),
+    "multi_one_stat": (
+        "calc/multi/calc.py",
+        {**MULTI_BASE, "ATTACKERS": [URSHIFU, RILLABOOM], "TUNER": {"priority": "hp"}},
+    ),
+    "multi_two_stat_auto": (
+        "calc/multi/calc.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NATURE": None,
+            "TUNER": {"priority": "hp", "tolerance": 1.0},
+        },
+    ),
+    "multi_survive_auto": (
+        "calc/multi/survive.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NATURE": None,
+            "ATTACKERS": [{**URSHIFU, "item": None}, FLUTTER],
+        },
+    ),
+}
+
+
+def write_config(directory, values):
+    lines = [f"{key} = {value!r}" for key, value in values.items()]
+    (Path(directory) / "config.py").write_text("\n".join(lines) + "\n")
+
+
+def run_case(script, values):
+    """Returns (stdout, sweep_log_text or None, returncode, stderr)."""
+    log = ROOT / OUTPUTS / "outputs.txt"
+    if log.exists():
+        log.unlink()
+    with tempfile.TemporaryDirectory() as fixture:
+        write_config(fixture, values)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tests" / "_run.py"),
+                fixture,
+                str(ROOT / script),
+            ],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "SPREAD_OPTIMISER_OUTPUTS": OUTPUTS},
+        )
+    return (
+        proc.stdout,
+        log.read_text() if log.exists() else None,
+        proc.returncode,
+        proc.stderr,
+    )
+
+
+class GoldenTest(unittest.TestCase):
+    maxDiff = None
+
+    def assert_golden(self, name, script, values):
+        stdout, sweep_log, code, stderr = run_case(script, values)
+        self.assertEqual(code, 0, stderr)
+        expected = {"stdout": stdout, "log": sweep_log or ""}
+        for suffix, actual in expected.items():
+            path = GOLDEN / f"{name}.{suffix}"
+            if os.environ.get("UPDATE_GOLDEN"):
+                GOLDEN.mkdir(exist_ok=True)
+                path.write_text(actual)
+            else:
+                self.assertEqual(actual, path.read_text(), f"{name}.{suffix}")
+
+
+def _make_test(name, script, values):
+    def test(self):
+        self.assert_golden(name, script, values)
+
+    return test
+
+
+for _name, (_script, _values) in CASES.items():
+    setattr(GoldenTest, f"test_{_name}", _make_test(_name, _script, _values))
+
+
+if __name__ == "__main__":
+    unittest.main()
