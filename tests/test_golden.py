@@ -40,6 +40,8 @@ SINGLE_BASE = {
     "ATTACKER_BOOST": 0,
     "MOVE_NAME": "Kowtow Cleave",
     "MOVE_IS_CRIT": False,
+    "ATTACKER_SET": None,
+    "DEFENDER_SET": None,
     "GAME_TYPE": "Singles",
     "WEATHER": None,
     "TERRAIN": None,
@@ -68,6 +70,7 @@ FLUTTER_MANE = {
 def attacker(name, nature, item, ability, stat, move, def_stat, **extra):
     return {
         "name": name,
+        "set": None,
         "nature": nature,
         "item": item,
         "ability": ability,
@@ -113,6 +116,7 @@ MULTI_BASE = {
     "EXISTING_DEF_SP": 0,
     "EXISTING_SPD_SP": 0,
     "DEFENDER_OTHER_SP": {},
+    "DEFENDER_SET": None,
     "BUDGET": 32,
     "ATTACKERS": [URSHIFU, FLUTTER],
     "GAME_TYPE": "Doubles",
@@ -207,6 +211,30 @@ CASES = {
             "PRIOR_DAMAGE_PCT": 12.5,
         },
     ),
+    "single_showdown_sets": (
+        # both mons come entirely from pasted sets; the config's own names are
+        # placeholders the sets must override
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            "DEFENDER_NAME": "Pikachu",
+            "ATTACKER_NAME": "Pikachu",
+            "DEFENDER_SET": (
+                "Garchomp @ Rocky Helmet\n"
+                "Ability: Rough Skin\n"
+                "SPs: 2 HP / 20 Def / 32 Atk / 12 Spe\n"
+                "Impish Nature\n"
+                "- Earthquake\n"
+            ),
+            "ATTACKER_SET": (
+                "Gambit (Kingambit) (M) @ Black Glasses\n"
+                "Ability: Supreme Overlord\n"
+                "EVs: 252 HP / 252 Atk / 4 SpD\n"
+                "Adamant Nature\n"
+                "- Kowtow Cleave\n"
+            ),
+        },
+    ),
     "single_aurora_veil": (
         "calc/single/calc.py",
         {**SINGLE_BASE, "IS_AURORA_VEIL": True},
@@ -280,6 +308,32 @@ CASES = {
                     "Drain Punch",
                     "def",
                 ),
+                FLUTTER,
+            ],
+        },
+    ),
+    "multi_showdown_sets": (
+        "calc/multi/calc.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NAME": "Pikachu",
+            "DEFENDER_SET": (
+                "Incineroar @ Safety Goggles\n"
+                "Ability: Intimidate\n"
+                "SPs: 32 HP / 4 Atk / 2 Spe\n"
+                "Careful Nature\n"
+            ),
+            "ATTACKERS": [
+                {
+                    **URSHIFU,
+                    "name": "Pikachu",
+                    "set": (
+                        "Urshifu-Rapid-Strike @ Mystic Water\n"
+                        "Ability: Unseen Fist\n"
+                        "SPs: 32 Atk / 32 Spe / 2 HP\n"
+                        "Jolly Nature\n"
+                    ),
+                },
                 FLUTTER,
             ],
         },

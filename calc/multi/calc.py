@@ -18,6 +18,7 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    set_overrides,
     check_prior_damage,
     chip_pct,
     prior_damage,
@@ -53,6 +54,22 @@ def parse_config_multi() -> dict:
     assert (
         2 <= len(config.ATTACKERS) <= 4
     ), f"config.ATTACKERS must have 2 to 4 entries, got {len(config.ATTACKERS)}"
+
+    # A pasted set overrides the matching fields before anything is validated:
+    # per attacker via its "set" key, and DEFENDER_SET for the defender, whose
+    # HP/DEF/SPD SP are what's being optimised -- only its Atk/SpA/Spe are kept
+    # (as DEFENDER_OTHER_SP).
+    for a in config.ATTACKERS:
+        if a["set"]:
+            a.update(set_overrides(a["set"]))
+    if config.DEFENDER_SET:
+        for field, value in set_overrides(
+            config.DEFENDER_SET, ("hp", "def", "spd")
+        ).items():
+            target = (
+                "DEFENDER_OTHER_SP" if field == "sp" else f"DEFENDER_{field.upper()}"
+            )
+            setattr(config, target, value)
 
     for i, a in enumerate(config.ATTACKERS):
         # "def" covers Body Press, which hits off the attacker's own Defense

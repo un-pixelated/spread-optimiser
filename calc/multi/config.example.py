@@ -20,6 +20,15 @@ BUDGET = 32  # additional SP budget across HP + whichever of DEF/SPD are in play
 # defender's highest stat. Keys: "atk", "spa", "spe" (DEF/SPD use EXISTING_*_SP).
 DEFENDER_OTHER_SP = {}
 
+# Paste a set exported from PKHeX ("Export Showdown") or the Showdown
+# teambuilder to fill the defender fields above instead of typing them. Every
+# field the set specifies (species, item, ability, nature, SPs/EVs) replaces
+# the matching config value; its HP/DEF/SPD SPs are ignored (they're what's
+# being optimised) and its Atk/SpA/Spe SPs become DEFENDER_OTHER_SP. Each
+# attacker dict takes a "set" the same way (its moves are ignored -- move_name
+# still picks the move). None = unused.
+DEFENDER_SET = None
+
 # ATTACKERS: 2 to 4 entries. Each is one attacker+move pairing whose damage
 # gets summed against the shared defender above. To add another attacker (up
 # to 4), copy one of the dicts below and append it to the list; to remove one
@@ -32,6 +41,7 @@ DEFENDER_OTHER_SP = {}
 ATTACKERS = [
     {
         "name": ...,
+        "set": None,  # or a pasted PKHeX/Showdown set (see DEFENDER_SET)
         "nature": ...,
         "item": ...,  # or None
         "ability": ...,  # or None
@@ -48,6 +58,7 @@ ATTACKERS = [
     },
     {
         "name": ...,
+        "set": None,  # or a pasted PKHeX/Showdown set (see DEFENDER_SET)
         "nature": ...,
         "item": ...,  # or None
         "ability": ...,  # or None

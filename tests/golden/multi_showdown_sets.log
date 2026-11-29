@@ -1,0 +1,561 @@
++32 HP / + 0 DEF / + 0 SPD  (totals 32/0/0)  move1=53.5%  move2=44.6%  sum=98.02%
++31 HP / + 0 DEF / + 1 SPD  (totals 31/0/1)  move1=53.7%  move2=44.8%  sum=98.51%
++30 HP / + 0 DEF / + 2 SPD  (totals 30/0/2)  move1=54.0%  move2=43.5%  sum=97.50%
++29 HP / + 0 DEF / + 3 SPD  (totals 29/0/3)  move1=54.3%  move2=43.7%  sum=97.99%
++28 HP / + 0 DEF / + 4 SPD  (totals 28/0/4)  move1=54.5%  move2=43.4%  sum=97.98%
++27 HP / + 0 DEF / + 5 SPD  (totals 27/0/5)  move1=54.8%  move2=43.7%  sum=98.48%
++26 HP / + 0 DEF / + 6 SPD  (totals 26/0/6)  move1=55.1%  move2=42.3%  sum=97.45%
++25 HP / + 0 DEF / + 7 SPD  (totals 25/0/7)  move1=55.4%  move2=42.6%  sum=97.95%
++24 HP / + 0 DEF / + 8 SPD  (totals 24/0/8)  move1=55.7%  move2=42.8%  sum=98.45%
++23 HP / + 0 DEF / + 9 SPD  (totals 23/0/9)  move1=56.0%  move2=43.0%  sum=98.96%
++22 HP / + 0 DEF / +10 SPD  (totals 22/0/10)  move1=56.2%  move2=42.7%  sum=98.96%
++21 HP / + 0 DEF / +11 SPD  (totals 21/0/11)  move1=56.5%  move2=42.9%  sum=99.48%
++20 HP / + 0 DEF / +12 SPD  (totals 20/0/12)  move1=56.8%  move2=41.6%  sum=98.42%
++19 HP / + 0 DEF / +13 SPD  (totals 19/0/13)  move1=57.1%  move2=41.8%  sum=98.94%
++18 HP / + 0 DEF / +14 SPD  (totals 18/0/14)  move1=57.4%  move2=42.0%  sum=99.47%
++17 HP / + 0 DEF / +15 SPD  (totals 17/0/15)  move1=57.8%  move2=41.7%  sum=99.47%
++16 HP / + 0 DEF / +16 SPD  (totals 16/0/16)  move1=58.1%  move2=41.9%  sum=100.00%
++15 HP / + 0 DEF / +17 SPD  (totals 15/0/17)  move1=58.4%  move2=42.2%  sum=100.54%
++14 HP / + 0 DEF / +18 SPD  (totals 14/0/18)  move1=58.7%  move2=42.4%  sum=101.09%
++13 HP / + 0 DEF / +19 SPD  (totals 13/0/19)  move1=59.0%  move2=42.6%  sum=101.64%
++12 HP / + 0 DEF / +20 SPD  (totals 12/0/20)  move1=59.3%  move2=41.2%  sum=100.55%
++11 HP / + 0 DEF / +21 SPD  (totals 11/0/21)  move1=59.7%  move2=41.4%  sum=101.10%
++10 HP / + 0 DEF / +22 SPD  (totals 10/0/22)  move1=60.0%  move2=41.1%  sum=101.11%
++ 9 HP / + 0 DEF / +23 SPD  (totals 9/0/23)  move1=60.3%  move2=41.3%  sum=101.68%
++ 8 HP / + 0 DEF / +24 SPD  (totals 8/0/24)  move1=60.7%  move2=41.6%  sum=102.25%
++ 7 HP / + 0 DEF / +25 SPD  (totals 7/0/25)  move1=61.0%  move2=40.1%  sum=101.13%
++ 6 HP / + 0 DEF / +26 SPD  (totals 6/0/26)  move1=61.4%  move2=40.3%  sum=101.70%
++ 5 HP / + 0 DEF / +27 SPD  (totals 5/0/27)  move1=61.7%  move2=40.6%  sum=102.29%
++ 4 HP / + 0 DEF / +28 SPD  (totals 4/0/28)  move1=62.1%  move2=40.8%  sum=102.87%
++ 3 HP / + 0 DEF / +29 SPD  (totals 3/0/29)  move1=62.4%  move2=41.0%  sum=103.47%
++ 2 HP / + 0 DEF / +30 SPD  (totals 2/0/30)  move1=62.8%  move2=40.7%  sum=103.49%
++ 1 HP / + 0 DEF / +31 SPD  (totals 1/0/31)  move1=63.2%  move2=40.9%  sum=104.09%
++ 0 HP / + 0 DEF / +32 SPD  (totals 0/0/32)  move1=63.5%  move2=41.2%  sum=104.71%
++31 HP / + 1 DEF / + 0 SPD  (totals 31/1/0)  move1=53.7%  move2=44.8%  sum=98.51%
++30 HP / + 1 DEF / + 1 SPD  (totals 30/1/1)  move1=54.0%  move2=45.0%  sum=99.00%
++29 HP / + 1 DEF / + 2 SPD  (totals 29/1/2)  move1=54.3%  move2=43.7%  sum=97.99%
++28 HP / + 1 DEF / + 3 SPD  (totals 28/1/3)  move1=54.5%  move2=43.9%  sum=98.48%
++27 HP / + 1 DEF / + 4 SPD  (totals 27/1/4)  move1=54.8%  move2=43.7%  sum=98.48%
++26 HP / + 1 DEF / + 5 SPD  (totals 26/1/5)  move1=55.1%  move2=43.9%  sum=98.98%
++25 HP / + 1 DEF / + 6 SPD  (totals 25/1/6)  move1=55.4%  move2=42.6%  sum=97.95%
++24 HP / + 1 DEF / + 7 SPD  (totals 24/1/7)  move1=55.7%  move2=42.8%  sum=98.45%
++23 HP / + 1 DEF / + 8 SPD  (totals 23/1/8)  move1=56.0%  move2=43.0%  sum=98.96%
++22 HP / + 1 DEF / + 9 SPD  (totals 22/1/9)  move1=56.2%  move2=43.2%  sum=99.48%
++21 HP / + 1 DEF / +10 SPD  (totals 21/1/10)  move1=56.5%  move2=42.9%  sum=99.48%
++20 HP / + 1 DEF / +11 SPD  (totals 20/1/11)  move1=56.8%  move2=43.2%  sum=100.00%
++19 HP / + 1 DEF / +12 SPD  (totals 19/1/12)  move1=57.1%  move2=41.8%  sum=98.94%
++18 HP / + 1 DEF / +13 SPD  (totals 18/1/13)  move1=57.4%  move2=42.0%  sum=99.47%
++17 HP / + 1 DEF / +14 SPD  (totals 17/1/14)  move1=57.8%  move2=42.2%  sum=100.00%
++16 HP / + 1 DEF / +15 SPD  (totals 16/1/15)  move1=58.1%  move2=41.9%  sum=100.00%
++15 HP / + 1 DEF / +16 SPD  (totals 15/1/16)  move1=58.4%  move2=42.2%  sum=100.54%
++14 HP / + 1 DEF / +17 SPD  (totals 14/1/17)  move1=58.7%  move2=42.4%  sum=101.09%
++13 HP / + 1 DEF / +18 SPD  (totals 13/1/18)  move1=59.0%  move2=42.6%  sum=101.64%
++12 HP / + 1 DEF / +19 SPD  (totals 12/1/19)  move1=59.3%  move2=42.9%  sum=102.20%
++11 HP / + 1 DEF / +20 SPD  (totals 11/1/20)  move1=59.7%  move2=41.4%  sum=101.10%
++10 HP / + 1 DEF / +21 SPD  (totals 10/1/21)  move1=60.0%  move2=41.7%  sum=101.67%
++ 9 HP / + 1 DEF / +22 SPD  (totals 9/1/22)  move1=60.3%  move2=41.3%  sum=101.68%
++ 8 HP / + 1 DEF / +23 SPD  (totals 8/1/23)  move1=60.7%  move2=41.6%  sum=102.25%
++ 7 HP / + 1 DEF / +24 SPD  (totals 7/1/24)  move1=61.0%  move2=41.8%  sum=102.82%
++ 6 HP / + 1 DEF / +25 SPD  (totals 6/1/25)  move1=61.4%  move2=40.3%  sum=101.70%
++ 5 HP / + 1 DEF / +26 SPD  (totals 5/1/26)  move1=61.7%  move2=40.6%  sum=102.29%
++ 4 HP / + 1 DEF / +27 SPD  (totals 4/1/27)  move1=62.1%  move2=40.8%  sum=102.87%
++ 3 HP / + 1 DEF / +28 SPD  (totals 3/1/28)  move1=62.4%  move2=41.0%  sum=103.47%
++ 2 HP / + 1 DEF / +29 SPD  (totals 2/1/29)  move1=62.8%  move2=41.3%  sum=104.07%
++ 1 HP / + 1 DEF / +30 SPD  (totals 1/1/30)  move1=63.2%  move2=40.9%  sum=104.09%
++ 0 HP / + 1 DEF / +31 SPD  (totals 0/1/31)  move1=63.5%  move2=41.2%  sum=104.71%
++30 HP / + 2 DEF / + 0 SPD  (totals 30/2/0)  move1=54.0%  move2=45.0%  sum=99.00%
++29 HP / + 2 DEF / + 1 SPD  (totals 29/2/1)  move1=54.3%  move2=45.2%  sum=99.50%
++28 HP / + 2 DEF / + 2 SPD  (totals 28/2/2)  move1=54.5%  move2=43.9%  sum=98.48%
++27 HP / + 2 DEF / + 3 SPD  (totals 27/2/3)  move1=54.8%  move2=44.2%  sum=98.98%
++26 HP / + 2 DEF / + 4 SPD  (totals 26/2/4)  move1=55.1%  move2=43.9%  sum=98.98%
++25 HP / + 2 DEF / + 5 SPD  (totals 25/2/5)  move1=55.4%  move2=44.1%  sum=99.49%
++24 HP / + 2 DEF / + 6 SPD  (totals 24/2/6)  move1=55.7%  move2=42.8%  sum=98.45%
++23 HP / + 2 DEF / + 7 SPD  (totals 23/2/7)  move1=56.0%  move2=43.0%  sum=98.96%
++22 HP / + 2 DEF / + 8 SPD  (totals 22/2/8)  move1=56.2%  move2=43.2%  sum=99.48%
++21 HP / + 2 DEF / + 9 SPD  (totals 21/2/9)  move1=56.5%  move2=43.5%  sum=100.00%
++20 HP / + 2 DEF / +10 SPD  (totals 20/2/10)  move1=56.8%  move2=43.2%  sum=100.00%
++19 HP / + 2 DEF / +11 SPD  (totals 19/2/11)  move1=57.1%  move2=43.4%  sum=100.53%
++18 HP / + 2 DEF / +12 SPD  (totals 18/2/12)  move1=57.4%  move2=42.0%  sum=99.47%
++17 HP / + 2 DEF / +13 SPD  (totals 17/2/13)  move1=57.8%  move2=42.2%  sum=100.00%
++16 HP / + 2 DEF / +14 SPD  (totals 16/2/14)  move1=58.1%  move2=42.5%  sum=100.54%
++15 HP / + 2 DEF / +15 SPD  (totals 15/2/15)  move1=58.4%  move2=42.2%  sum=100.54%
++14 HP / + 2 DEF / +16 SPD  (totals 14/2/16)  move1=58.7%  move2=42.4%  sum=101.09%
++13 HP / + 2 DEF / +17 SPD  (totals 13/2/17)  move1=59.0%  move2=42.6%  sum=101.64%
++12 HP / + 2 DEF / +18 SPD  (totals 12/2/18)  move1=59.3%  move2=42.9%  sum=102.20%
++11 HP / + 2 DEF / +19 SPD  (totals 11/2/19)  move1=59.7%  move2=43.1%  sum=102.76%
++10 HP / + 2 DEF / +20 SPD  (totals 10/2/20)  move1=60.0%  move2=41.7%  sum=101.67%
++ 9 HP / + 2 DEF / +21 SPD  (totals 9/2/21)  move1=60.3%  move2=41.9%  sum=102.23%
++ 8 HP / + 2 DEF / +22 SPD  (totals 8/2/22)  move1=60.7%  move2=41.6%  sum=102.25%
++ 7 HP / + 2 DEF / +23 SPD  (totals 7/2/23)  move1=61.0%  move2=41.8%  sum=102.82%
++ 6 HP / + 2 DEF / +24 SPD  (totals 6/2/24)  move1=61.4%  move2=42.0%  sum=103.41%
++ 5 HP / + 2 DEF / +25 SPD  (totals 5/2/25)  move1=61.7%  move2=40.6%  sum=102.29%
++ 4 HP / + 2 DEF / +26 SPD  (totals 4/2/26)  move1=62.1%  move2=40.8%  sum=102.87%
++ 3 HP / + 2 DEF / +27 SPD  (totals 3/2/27)  move1=62.4%  move2=41.0%  sum=103.47%
++ 2 HP / + 2 DEF / +28 SPD  (totals 2/2/28)  move1=62.8%  move2=41.3%  sum=104.07%
++ 1 HP / + 2 DEF / +29 SPD  (totals 1/2/29)  move1=63.2%  move2=41.5%  sum=104.68%
++ 0 HP / + 2 DEF / +30 SPD  (totals 0/2/30)  move1=63.5%  move2=41.2%  sum=104.71%
++29 HP / + 3 DEF / + 0 SPD  (totals 29/3/0)  move1=54.3%  move2=45.2%  sum=99.50%
++28 HP / + 3 DEF / + 1 SPD  (totals 28/3/1)  move1=54.5%  move2=45.5%  sum=100.00%
++27 HP / + 3 DEF / + 2 SPD  (totals 27/3/2)  move1=54.8%  move2=44.2%  sum=98.98%
++26 HP / + 3 DEF / + 3 SPD  (totals 26/3/3)  move1=55.1%  move2=44.4%  sum=99.49%
++25 HP / + 3 DEF / + 4 SPD  (totals 25/3/4)  move1=55.4%  move2=44.1%  sum=99.49%
++24 HP / + 3 DEF / + 5 SPD  (totals 24/3/5)  move1=55.7%  move2=44.3%  sum=100.00%
++23 HP / + 3 DEF / + 6 SPD  (totals 23/3/6)  move1=56.0%  move2=43.0%  sum=98.96%
++22 HP / + 3 DEF / + 7 SPD  (totals 22/3/7)  move1=56.2%  move2=43.2%  sum=99.48%
++21 HP / + 3 DEF / + 8 SPD  (totals 21/3/8)  move1=56.5%  move2=43.5%  sum=100.00%
++20 HP / + 3 DEF / + 9 SPD  (totals 20/3/9)  move1=56.8%  move2=43.7%  sum=100.53%
++19 HP / + 3 DEF / +10 SPD  (totals 19/3/10)  move1=57.1%  move2=43.4%  sum=100.53%
++18 HP / + 3 DEF / +11 SPD  (totals 18/3/11)  move1=57.4%  move2=43.6%  sum=101.06%
++17 HP / + 3 DEF / +12 SPD  (totals 17/3/12)  move1=57.8%  move2=42.2%  sum=100.00%
++16 HP / + 3 DEF / +13 SPD  (totals 16/3/13)  move1=58.1%  move2=42.5%  sum=100.54%
++15 HP / + 3 DEF / +14 SPD  (totals 15/3/14)  move1=58.4%  move2=42.7%  sum=101.08%
++14 HP / + 3 DEF / +15 SPD  (totals 14/3/15)  move1=58.7%  move2=42.4%  sum=101.09%
++13 HP / + 3 DEF / +16 SPD  (totals 13/3/16)  move1=59.0%  move2=42.6%  sum=101.64%
++12 HP / + 3 DEF / +17 SPD  (totals 12/3/17)  move1=59.3%  move2=42.9%  sum=102.20%
++11 HP / + 3 DEF / +18 SPD  (totals 11/3/18)  move1=59.7%  move2=43.1%  sum=102.76%
++10 HP / + 3 DEF / +19 SPD  (totals 10/3/19)  move1=60.0%  move2=43.3%  sum=103.33%
++ 9 HP / + 3 DEF / +20 SPD  (totals 9/3/20)  move1=60.3%  move2=41.9%  sum=102.23%
++ 8 HP / + 3 DEF / +21 SPD  (totals 8/3/21)  move1=60.7%  move2=42.1%  sum=102.81%
++ 7 HP / + 3 DEF / +22 SPD  (totals 7/3/22)  move1=61.0%  move2=41.8%  sum=102.82%
++ 6 HP / + 3 DEF / +23 SPD  (totals 6/3/23)  move1=61.4%  move2=42.0%  sum=103.41%
++ 5 HP / + 3 DEF / +24 SPD  (totals 5/3/24)  move1=61.7%  move2=42.3%  sum=104.00%
++ 4 HP / + 3 DEF / +25 SPD  (totals 4/3/25)  move1=62.1%  move2=40.8%  sum=102.87%
++ 3 HP / + 3 DEF / +26 SPD  (totals 3/3/26)  move1=62.4%  move2=41.0%  sum=103.47%
++ 2 HP / + 3 DEF / +27 SPD  (totals 2/3/27)  move1=62.8%  move2=41.3%  sum=104.07%
++ 1 HP / + 3 DEF / +28 SPD  (totals 1/3/28)  move1=63.2%  move2=41.5%  sum=104.68%
++ 0 HP / + 3 DEF / +29 SPD  (totals 0/3/29)  move1=63.5%  move2=41.8%  sum=105.29%
++28 HP / + 4 DEF / + 0 SPD  (totals 28/4/0)  move1=52.5%  move2=45.5%  sum=97.98%
++27 HP / + 4 DEF / + 1 SPD  (totals 27/4/1)  move1=52.8%  move2=45.7%  sum=98.48%
++26 HP / + 4 DEF / + 2 SPD  (totals 26/4/2)  move1=53.1%  move2=44.4%  sum=97.45%
++25 HP / + 4 DEF / + 3 SPD  (totals 25/4/3)  move1=53.3%  move2=44.6%  sum=97.95%
++24 HP / + 4 DEF / + 4 SPD  (totals 24/4/4)  move1=53.6%  move2=44.3%  sum=97.94%
++23 HP / + 4 DEF / + 5 SPD  (totals 23/4/5)  move1=53.9%  move2=44.6%  sum=98.45%
++22 HP / + 4 DEF / + 6 SPD  (totals 22/4/6)  move1=54.2%  move2=43.2%  sum=97.40%
++21 HP / + 4 DEF / + 7 SPD  (totals 21/4/7)  move1=54.5%  move2=43.5%  sum=97.91%
++20 HP / + 4 DEF / + 8 SPD  (totals 20/4/8)  move1=54.7%  move2=43.7%  sum=98.42%
++19 HP / + 4 DEF / + 9 SPD  (totals 19/4/9)  move1=55.0%  move2=43.9%  sum=98.94%
++18 HP / + 4 DEF / +10 SPD  (totals 18/4/10)  move1=55.3%  move2=43.6%  sum=98.94%
++17 HP / + 4 DEF / +11 SPD  (totals 17/4/11)  move1=55.6%  move2=43.9%  sum=99.47%
++16 HP / + 4 DEF / +12 SPD  (totals 16/4/12)  move1=55.9%  move2=42.5%  sum=98.39%
++15 HP / + 4 DEF / +13 SPD  (totals 15/4/13)  move1=56.2%  move2=42.7%  sum=98.92%
++14 HP / + 4 DEF / +14 SPD  (totals 14/4/14)  move1=56.5%  move2=42.9%  sum=99.46%
++13 HP / + 4 DEF / +15 SPD  (totals 13/4/15)  move1=56.8%  move2=42.6%  sum=99.45%
++12 HP / + 4 DEF / +16 SPD  (totals 12/4/16)  move1=57.1%  move2=42.9%  sum=100.00%
++11 HP / + 4 DEF / +17 SPD  (totals 11/4/17)  move1=57.5%  move2=43.1%  sum=100.55%
++10 HP / + 4 DEF / +18 SPD  (totals 10/4/18)  move1=57.8%  move2=43.3%  sum=101.11%
++ 9 HP / + 4 DEF / +19 SPD  (totals 9/4/19)  move1=58.1%  move2=43.6%  sum=101.68%
++ 8 HP / + 4 DEF / +20 SPD  (totals 8/4/20)  move1=58.4%  move2=42.1%  sum=100.56%
++ 7 HP / + 4 DEF / +21 SPD  (totals 7/4/21)  move1=58.8%  move2=42.4%  sum=101.13%
++ 6 HP / + 4 DEF / +22 SPD  (totals 6/4/22)  move1=59.1%  move2=42.0%  sum=101.14%
++ 5 HP / + 4 DEF / +23 SPD  (totals 5/4/23)  move1=59.4%  move2=42.3%  sum=101.71%
++ 4 HP / + 4 DEF / +24 SPD  (totals 4/4/24)  move1=59.8%  move2=42.5%  sum=102.30%
++ 3 HP / + 4 DEF / +25 SPD  (totals 3/4/25)  move1=60.1%  move2=41.0%  sum=101.16%
++ 2 HP / + 4 DEF / +26 SPD  (totals 2/4/26)  move1=60.5%  move2=41.3%  sum=101.74%
++ 1 HP / + 4 DEF / +27 SPD  (totals 1/4/27)  move1=60.8%  move2=41.5%  sum=102.34%
++ 0 HP / + 4 DEF / +28 SPD  (totals 0/4/28)  move1=61.2%  move2=41.8%  sum=102.94%
++27 HP / + 5 DEF / + 0 SPD  (totals 27/5/0)  move1=52.8%  move2=45.7%  sum=98.48%
++26 HP / + 5 DEF / + 1 SPD  (totals 26/5/1)  move1=53.1%  move2=45.9%  sum=98.98%
++25 HP / + 5 DEF / + 2 SPD  (totals 25/5/2)  move1=53.3%  move2=44.6%  sum=97.95%
++24 HP / + 5 DEF / + 3 SPD  (totals 24/5/3)  move1=53.6%  move2=44.8%  sum=98.45%
++23 HP / + 5 DEF / + 4 SPD  (totals 23/5/4)  move1=53.9%  move2=44.6%  sum=98.45%
++22 HP / + 5 DEF / + 5 SPD  (totals 22/5/5)  move1=54.2%  move2=44.8%  sum=98.96%
++21 HP / + 5 DEF / + 6 SPD  (totals 21/5/6)  move1=54.5%  move2=43.5%  sum=97.91%
++20 HP / + 5 DEF / + 7 SPD  (totals 20/5/7)  move1=54.7%  move2=43.7%  sum=98.42%
++19 HP / + 5 DEF / + 8 SPD  (totals 19/5/8)  move1=55.0%  move2=43.9%  sum=98.94%
++18 HP / + 5 DEF / + 9 SPD  (totals 18/5/9)  move1=55.3%  move2=44.1%  sum=99.47%
++17 HP / + 5 DEF / +10 SPD  (totals 17/5/10)  move1=55.6%  move2=43.9%  sum=99.47%
++16 HP / + 5 DEF / +11 SPD  (totals 16/5/11)  move1=55.9%  move2=44.1%  sum=100.00%
++15 HP / + 5 DEF / +12 SPD  (totals 15/5/12)  move1=56.2%  move2=42.7%  sum=98.92%
++14 HP / + 5 DEF / +13 SPD  (totals 14/5/13)  move1=56.5%  move2=42.9%  sum=99.46%
++13 HP / + 5 DEF / +14 SPD  (totals 13/5/14)  move1=56.8%  move2=43.2%  sum=100.00%
++12 HP / + 5 DEF / +15 SPD  (totals 12/5/15)  move1=57.1%  move2=42.9%  sum=100.00%
++11 HP / + 5 DEF / +16 SPD  (totals 11/5/16)  move1=57.5%  move2=43.1%  sum=100.55%
++10 HP / + 5 DEF / +17 SPD  (totals 10/5/17)  move1=57.8%  move2=43.3%  sum=101.11%
++ 9 HP / + 5 DEF / +18 SPD  (totals 9/5/18)  move1=58.1%  move2=43.6%  sum=101.68%
++ 8 HP / + 5 DEF / +19 SPD  (totals 8/5/19)  move1=58.4%  move2=43.8%  sum=102.25%
++ 7 HP / + 5 DEF / +20 SPD  (totals 7/5/20)  move1=58.8%  move2=42.4%  sum=101.13%
++ 6 HP / + 5 DEF / +21 SPD  (totals 6/5/21)  move1=59.1%  move2=42.6%  sum=101.70%
++ 5 HP / + 5 DEF / +22 SPD  (totals 5/5/22)  move1=59.4%  move2=42.3%  sum=101.71%
++ 4 HP / + 5 DEF / +23 SPD  (totals 4/5/23)  move1=59.8%  move2=42.5%  sum=102.30%
++ 3 HP / + 5 DEF / +24 SPD  (totals 3/5/24)  move1=60.1%  move2=42.8%  sum=102.89%
++ 2 HP / + 5 DEF / +25 SPD  (totals 2/5/25)  move1=60.5%  move2=41.3%  sum=101.74%
++ 1 HP / + 5 DEF / +26 SPD  (totals 1/5/26)  move1=60.8%  move2=41.5%  sum=102.34%
++ 0 HP / + 5 DEF / +27 SPD  (totals 0/5/27)  move1=61.2%  move2=41.8%  sum=102.94%
++26 HP / + 6 DEF / + 0 SPD  (totals 26/6/0)  move1=53.1%  move2=45.9%  sum=98.98%
++25 HP / + 6 DEF / + 1 SPD  (totals 25/6/1)  move1=53.3%  move2=46.2%  sum=99.49%
++24 HP / + 6 DEF / + 2 SPD  (totals 24/6/2)  move1=53.6%  move2=44.8%  sum=98.45%
++23 HP / + 6 DEF / + 3 SPD  (totals 23/6/3)  move1=53.9%  move2=45.1%  sum=98.96%
++22 HP / + 6 DEF / + 4 SPD  (totals 22/6/4)  move1=54.2%  move2=44.8%  sum=98.96%
++21 HP / + 6 DEF / + 5 SPD  (totals 21/6/5)  move1=54.5%  move2=45.0%  sum=99.48%
++20 HP / + 6 DEF / + 6 SPD  (totals 20/6/6)  move1=54.7%  move2=43.7%  sum=98.42%
++19 HP / + 6 DEF / + 7 SPD  (totals 19/6/7)  move1=55.0%  move2=43.9%  sum=98.94%
++18 HP / + 6 DEF / + 8 SPD  (totals 18/6/8)  move1=55.3%  move2=44.1%  sum=99.47%
++17 HP / + 6 DEF / + 9 SPD  (totals 17/6/9)  move1=55.6%  move2=44.4%  sum=100.00%
++16 HP / + 6 DEF / +10 SPD  (totals 16/6/10)  move1=55.9%  move2=44.1%  sum=100.00%
++15 HP / + 6 DEF / +11 SPD  (totals 15/6/11)  move1=56.2%  move2=44.3%  sum=100.54%
++14 HP / + 6 DEF / +12 SPD  (totals 14/6/12)  move1=56.5%  move2=42.9%  sum=99.46%
++13 HP / + 6 DEF / +13 SPD  (totals 13/6/13)  move1=56.8%  move2=43.2%  sum=100.00%
++12 HP / + 6 DEF / +14 SPD  (totals 12/6/14)  move1=57.1%  move2=43.4%  sum=100.55%
++11 HP / + 6 DEF / +15 SPD  (totals 11/6/15)  move1=57.5%  move2=43.1%  sum=100.55%
++10 HP / + 6 DEF / +16 SPD  (totals 10/6/16)  move1=57.8%  move2=43.3%  sum=101.11%
++ 9 HP / + 6 DEF / +17 SPD  (totals 9/6/17)  move1=58.1%  move2=43.6%  sum=101.68%
++ 8 HP / + 6 DEF / +18 SPD  (totals 8/6/18)  move1=58.4%  move2=43.8%  sum=102.25%
++ 7 HP / + 6 DEF / +19 SPD  (totals 7/6/19)  move1=58.8%  move2=44.1%  sum=102.82%
++ 6 HP / + 6 DEF / +20 SPD  (totals 6/6/20)  move1=59.1%  move2=42.6%  sum=101.70%
++ 5 HP / + 6 DEF / +21 SPD  (totals 5/6/21)  move1=59.4%  move2=42.9%  sum=102.29%
++ 4 HP / + 6 DEF / +22 SPD  (totals 4/6/22)  move1=59.8%  move2=42.5%  sum=102.30%
++ 3 HP / + 6 DEF / +23 SPD  (totals 3/6/23)  move1=60.1%  move2=42.8%  sum=102.89%
++ 2 HP / + 6 DEF / +24 SPD  (totals 2/6/24)  move1=60.5%  move2=43.0%  sum=103.49%
++ 1 HP / + 6 DEF / +25 SPD  (totals 1/6/25)  move1=60.8%  move2=41.5%  sum=102.34%
++ 0 HP / + 6 DEF / +26 SPD  (totals 0/6/26)  move1=61.2%  move2=41.8%  sum=102.94%
++25 HP / + 7 DEF / + 0 SPD  (totals 25/7/0)  move1=52.3%  move2=46.2%  sum=98.46%
++24 HP / + 7 DEF / + 1 SPD  (totals 24/7/1)  move1=52.6%  move2=46.4%  sum=98.97%
++23 HP / + 7 DEF / + 2 SPD  (totals 23/7/2)  move1=52.8%  move2=45.1%  sum=97.93%
++22 HP / + 7 DEF / + 3 SPD  (totals 22/7/3)  move1=53.1%  move2=45.3%  sum=98.44%
++21 HP / + 7 DEF / + 4 SPD  (totals 21/7/4)  move1=53.4%  move2=45.0%  sum=98.43%
++20 HP / + 7 DEF / + 5 SPD  (totals 20/7/5)  move1=53.7%  move2=45.3%  sum=98.95%
++19 HP / + 7 DEF / + 6 SPD  (totals 19/7/6)  move1=54.0%  move2=43.9%  sum=97.88%
++18 HP / + 7 DEF / + 7 SPD  (totals 18/7/7)  move1=54.3%  move2=44.1%  sum=98.40%
++17 HP / + 7 DEF / + 8 SPD  (totals 17/7/8)  move1=54.5%  move2=44.4%  sum=98.93%
++16 HP / + 7 DEF / + 9 SPD  (totals 16/7/9)  move1=54.8%  move2=44.6%  sum=99.46%
++15 HP / + 7 DEF / +10 SPD  (totals 15/7/10)  move1=55.1%  move2=44.3%  sum=99.46%
++14 HP / + 7 DEF / +11 SPD  (totals 14/7/11)  move1=55.4%  move2=44.6%  sum=100.00%
++13 HP / + 7 DEF / +12 SPD  (totals 13/7/12)  move1=55.7%  move2=43.2%  sum=98.91%
++12 HP / + 7 DEF / +13 SPD  (totals 12/7/13)  move1=56.0%  move2=43.4%  sum=99.45%
++11 HP / + 7 DEF / +14 SPD  (totals 11/7/14)  move1=56.4%  move2=43.6%  sum=100.00%
++10 HP / + 7 DEF / +15 SPD  (totals 10/7/15)  move1=56.7%  move2=43.3%  sum=100.00%
++ 9 HP / + 7 DEF / +16 SPD  (totals 9/7/16)  move1=57.0%  move2=43.6%  sum=100.56%
++ 8 HP / + 7 DEF / +17 SPD  (totals 8/7/17)  move1=57.3%  move2=43.8%  sum=101.12%
++ 7 HP / + 7 DEF / +18 SPD  (totals 7/7/18)  move1=57.6%  move2=44.1%  sum=101.69%
++ 6 HP / + 7 DEF / +19 SPD  (totals 6/7/19)  move1=58.0%  move2=44.3%  sum=102.27%
++ 5 HP / + 7 DEF / +20 SPD  (totals 5/7/20)  move1=58.3%  move2=42.9%  sum=101.14%
++ 4 HP / + 7 DEF / +21 SPD  (totals 4/7/21)  move1=58.6%  move2=43.1%  sum=101.72%
++ 3 HP / + 7 DEF / +22 SPD  (totals 3/7/22)  move1=59.0%  move2=42.8%  sum=101.73%
++ 2 HP / + 7 DEF / +23 SPD  (totals 2/7/23)  move1=59.3%  move2=43.0%  sum=102.33%
++ 1 HP / + 7 DEF / +24 SPD  (totals 1/7/24)  move1=59.6%  move2=43.3%  sum=102.92%
++ 0 HP / + 7 DEF / +25 SPD  (totals 0/7/25)  move1=60.0%  move2=41.8%  sum=101.76%
++24 HP / + 8 DEF / + 0 SPD  (totals 24/8/0)  move1=52.6%  move2=46.4%  sum=98.97%
++23 HP / + 8 DEF / + 1 SPD  (totals 23/8/1)  move1=52.8%  move2=46.6%  sum=99.48%
++22 HP / + 8 DEF / + 2 SPD  (totals 22/8/2)  move1=53.1%  move2=45.3%  sum=98.44%
++21 HP / + 8 DEF / + 3 SPD  (totals 21/8/3)  move1=53.4%  move2=45.5%  sum=98.95%
++20 HP / + 8 DEF / + 4 SPD  (totals 20/8/4)  move1=53.7%  move2=45.3%  sum=98.95%
++19 HP / + 8 DEF / + 5 SPD  (totals 19/8/5)  move1=54.0%  move2=45.5%  sum=99.47%
++18 HP / + 8 DEF / + 6 SPD  (totals 18/8/6)  move1=54.3%  move2=44.1%  sum=98.40%
++17 HP / + 8 DEF / + 7 SPD  (totals 17/8/7)  move1=54.5%  move2=44.4%  sum=98.93%
++16 HP / + 8 DEF / + 8 SPD  (totals 16/8/8)  move1=54.8%  move2=44.6%  sum=99.46%
++15 HP / + 8 DEF / + 9 SPD  (totals 15/8/9)  move1=55.1%  move2=44.9%  sum=100.00%
++14 HP / + 8 DEF / +10 SPD  (totals 14/8/10)  move1=55.4%  move2=44.6%  sum=100.00%
++13 HP / + 8 DEF / +11 SPD  (totals 13/8/11)  move1=55.7%  move2=44.8%  sum=100.55%
++12 HP / + 8 DEF / +12 SPD  (totals 12/8/12)  move1=56.0%  move2=43.4%  sum=99.45%
++11 HP / + 8 DEF / +13 SPD  (totals 11/8/13)  move1=56.4%  move2=43.6%  sum=100.00%
++10 HP / + 8 DEF / +14 SPD  (totals 10/8/14)  move1=56.7%  move2=43.9%  sum=100.56%
++ 9 HP / + 8 DEF / +15 SPD  (totals 9/8/15)  move1=57.0%  move2=43.6%  sum=100.56%
++ 8 HP / + 8 DEF / +16 SPD  (totals 8/8/16)  move1=57.3%  move2=43.8%  sum=101.12%
++ 7 HP / + 8 DEF / +17 SPD  (totals 7/8/17)  move1=57.6%  move2=44.1%  sum=101.69%
++ 6 HP / + 8 DEF / +18 SPD  (totals 6/8/18)  move1=58.0%  move2=44.3%  sum=102.27%
++ 5 HP / + 8 DEF / +19 SPD  (totals 5/8/19)  move1=58.3%  move2=44.6%  sum=102.86%
++ 4 HP / + 8 DEF / +20 SPD  (totals 4/8/20)  move1=58.6%  move2=43.1%  sum=101.72%
++ 3 HP / + 8 DEF / +21 SPD  (totals 3/8/21)  move1=59.0%  move2=43.4%  sum=102.31%
++ 2 HP / + 8 DEF / +22 SPD  (totals 2/8/22)  move1=59.3%  move2=43.0%  sum=102.33%
++ 1 HP / + 8 DEF / +23 SPD  (totals 1/8/23)  move1=59.6%  move2=43.3%  sum=102.92%
++ 0 HP / + 8 DEF / +24 SPD  (totals 0/8/24)  move1=60.0%  move2=43.5%  sum=103.53%
++23 HP / + 9 DEF / + 0 SPD  (totals 23/9/0)  move1=52.8%  move2=46.6%  sum=99.48%
++22 HP / + 9 DEF / + 1 SPD  (totals 22/9/1)  move1=53.1%  move2=46.9%  sum=100.00%
++21 HP / + 9 DEF / + 2 SPD  (totals 21/9/2)  move1=53.4%  move2=45.5%  sum=98.95%
++20 HP / + 9 DEF / + 3 SPD  (totals 20/9/3)  move1=53.7%  move2=45.8%  sum=99.47%
++19 HP / + 9 DEF / + 4 SPD  (totals 19/9/4)  move1=54.0%  move2=45.5%  sum=99.47%
++18 HP / + 9 DEF / + 5 SPD  (totals 18/9/5)  move1=54.3%  move2=45.7%  sum=100.00%
++17 HP / + 9 DEF / + 6 SPD  (totals 17/9/6)  move1=54.5%  move2=44.4%  sum=98.93%
++16 HP / + 9 DEF / + 7 SPD  (totals 16/9/7)  move1=54.8%  move2=44.6%  sum=99.46%
++15 HP / + 9 DEF / + 8 SPD  (totals 15/9/8)  move1=55.1%  move2=44.9%  sum=100.00%
++14 HP / + 9 DEF / + 9 SPD  (totals 14/9/9)  move1=55.4%  move2=45.1%  sum=100.54%
++13 HP / + 9 DEF / +10 SPD  (totals 13/9/10)  move1=55.7%  move2=44.8%  sum=100.55%
++12 HP / + 9 DEF / +11 SPD  (totals 12/9/11)  move1=56.0%  move2=45.1%  sum=101.10%
++11 HP / + 9 DEF / +12 SPD  (totals 11/9/12)  move1=56.4%  move2=43.6%  sum=100.00%
++10 HP / + 9 DEF / +13 SPD  (totals 10/9/13)  move1=56.7%  move2=43.9%  sum=100.56%
++ 9 HP / + 9 DEF / +14 SPD  (totals 9/9/14)  move1=57.0%  move2=44.1%  sum=101.12%
++ 8 HP / + 9 DEF / +15 SPD  (totals 8/9/15)  move1=57.3%  move2=43.8%  sum=101.12%
++ 7 HP / + 9 DEF / +16 SPD  (totals 7/9/16)  move1=57.6%  move2=44.1%  sum=101.69%
++ 6 HP / + 9 DEF / +17 SPD  (totals 6/9/17)  move1=58.0%  move2=44.3%  sum=102.27%
++ 5 HP / + 9 DEF / +18 SPD  (totals 5/9/18)  move1=58.3%  move2=44.6%  sum=102.86%
++ 4 HP / + 9 DEF / +19 SPD  (totals 4/9/19)  move1=58.6%  move2=44.8%  sum=103.45%
++ 3 HP / + 9 DEF / +20 SPD  (totals 3/9/20)  move1=59.0%  move2=43.4%  sum=102.31%
++ 2 HP / + 9 DEF / +21 SPD  (totals 2/9/21)  move1=59.3%  move2=43.6%  sum=102.91%
++ 1 HP / + 9 DEF / +22 SPD  (totals 1/9/22)  move1=59.6%  move2=43.3%  sum=102.92%
++ 0 HP / + 9 DEF / +23 SPD  (totals 0/9/23)  move1=60.0%  move2=43.5%  sum=103.53%
++22 HP / +10 DEF / + 0 SPD  (totals 22/10/0)  move1=53.1%  move2=46.9%  sum=100.00%
++21 HP / +10 DEF / + 1 SPD  (totals 21/10/1)  move1=53.4%  move2=47.1%  sum=100.52%
++20 HP / +10 DEF / + 2 SPD  (totals 20/10/2)  move1=53.7%  move2=45.8%  sum=99.47%
++19 HP / +10 DEF / + 3 SPD  (totals 19/10/3)  move1=54.0%  move2=46.0%  sum=100.00%
++18 HP / +10 DEF / + 4 SPD  (totals 18/10/4)  move1=54.3%  move2=45.7%  sum=100.00%
++17 HP / +10 DEF / + 5 SPD  (totals 17/10/5)  move1=54.5%  move2=46.0%  sum=100.53%
++16 HP / +10 DEF / + 6 SPD  (totals 16/10/6)  move1=54.8%  move2=44.6%  sum=99.46%
++15 HP / +10 DEF / + 7 SPD  (totals 15/10/7)  move1=55.1%  move2=44.9%  sum=100.00%
++14 HP / +10 DEF / + 8 SPD  (totals 14/10/8)  move1=55.4%  move2=45.1%  sum=100.54%
++13 HP / +10 DEF / + 9 SPD  (totals 13/10/9)  move1=55.7%  move2=45.4%  sum=101.09%
++12 HP / +10 DEF / +10 SPD  (totals 12/10/10)  move1=56.0%  move2=45.1%  sum=101.10%
++11 HP / +10 DEF / +11 SPD  (totals 11/10/11)  move1=56.4%  move2=45.3%  sum=101.66%
++10 HP / +10 DEF / +12 SPD  (totals 10/10/12)  move1=56.7%  move2=43.9%  sum=100.56%
++ 9 HP / +10 DEF / +13 SPD  (totals 9/10/13)  move1=57.0%  move2=44.1%  sum=101.12%
++ 8 HP / +10 DEF / +14 SPD  (totals 8/10/14)  move1=57.3%  move2=44.4%  sum=101.69%
++ 7 HP / +10 DEF / +15 SPD  (totals 7/10/15)  move1=57.6%  move2=44.1%  sum=101.69%
++ 6 HP / +10 DEF / +16 SPD  (totals 6/10/16)  move1=58.0%  move2=44.3%  sum=102.27%
++ 5 HP / +10 DEF / +17 SPD  (totals 5/10/17)  move1=58.3%  move2=44.6%  sum=102.86%
++ 4 HP / +10 DEF / +18 SPD  (totals 4/10/18)  move1=58.6%  move2=44.8%  sum=103.45%
++ 3 HP / +10 DEF / +19 SPD  (totals 3/10/19)  move1=59.0%  move2=45.1%  sum=104.05%
++ 2 HP / +10 DEF / +20 SPD  (totals 2/10/20)  move1=59.3%  move2=43.6%  sum=102.91%
++ 1 HP / +10 DEF / +21 SPD  (totals 1/10/21)  move1=59.6%  move2=43.9%  sum=103.51%
++ 0 HP / +10 DEF / +22 SPD  (totals 0/10/22)  move1=60.0%  move2=43.5%  sum=103.53%
++21 HP / +11 DEF / + 0 SPD  (totals 21/11/0)  move1=51.3%  move2=47.1%  sum=98.43%
++20 HP / +11 DEF / + 1 SPD  (totals 20/11/1)  move1=51.6%  move2=47.4%  sum=98.95%
++19 HP / +11 DEF / + 2 SPD  (totals 19/11/2)  move1=51.9%  move2=46.0%  sum=97.88%
++18 HP / +11 DEF / + 3 SPD  (totals 18/11/3)  move1=52.1%  move2=46.3%  sum=98.40%
++17 HP / +11 DEF / + 4 SPD  (totals 17/11/4)  move1=52.4%  move2=46.0%  sum=98.40%
++16 HP / +11 DEF / + 5 SPD  (totals 16/11/5)  move1=52.7%  move2=46.2%  sum=98.92%
++15 HP / +11 DEF / + 6 SPD  (totals 15/11/6)  move1=53.0%  move2=44.9%  sum=97.84%
++14 HP / +11 DEF / + 7 SPD  (totals 14/11/7)  move1=53.3%  move2=45.1%  sum=98.37%
++13 HP / +11 DEF / + 8 SPD  (totals 13/11/8)  move1=53.6%  move2=45.4%  sum=98.91%
++12 HP / +11 DEF / + 9 SPD  (totals 12/11/9)  move1=53.8%  move2=45.6%  sum=99.45%
++11 HP / +11 DEF / +10 SPD  (totals 11/11/10)  move1=54.1%  move2=45.3%  sum=99.45%
++10 HP / +11 DEF / +11 SPD  (totals 10/11/11)  move1=54.4%  move2=45.6%  sum=100.00%
++ 9 HP / +11 DEF / +12 SPD  (totals 9/11/12)  move1=54.7%  move2=44.1%  sum=98.88%
++ 8 HP / +11 DEF / +13 SPD  (totals 8/11/13)  move1=55.1%  move2=44.4%  sum=99.44%
++ 7 HP / +11 DEF / +14 SPD  (totals 7/11/14)  move1=55.4%  move2=44.6%  sum=100.00%
++ 6 HP / +11 DEF / +15 SPD  (totals 6/11/15)  move1=55.7%  move2=44.3%  sum=100.00%
++ 5 HP / +11 DEF / +16 SPD  (totals 5/11/16)  move1=56.0%  move2=44.6%  sum=100.57%
++ 4 HP / +11 DEF / +17 SPD  (totals 4/11/17)  move1=56.3%  move2=44.8%  sum=101.15%
++ 3 HP / +11 DEF / +18 SPD  (totals 3/11/18)  move1=56.6%  move2=45.1%  sum=101.73%
++ 2 HP / +11 DEF / +19 SPD  (totals 2/11/19)  move1=57.0%  move2=45.3%  sum=102.33%
++ 1 HP / +11 DEF / +20 SPD  (totals 1/11/20)  move1=57.3%  move2=43.9%  sum=101.17%
++ 0 HP / +11 DEF / +21 SPD  (totals 0/11/21)  move1=57.6%  move2=44.1%  sum=101.76%
++20 HP / +12 DEF / + 0 SPD  (totals 20/12/0)  move1=51.6%  move2=47.4%  sum=98.95%
++19 HP / +12 DEF / + 1 SPD  (totals 19/12/1)  move1=51.9%  move2=47.6%  sum=99.47%
++18 HP / +12 DEF / + 2 SPD  (totals 18/12/2)  move1=52.1%  move2=46.3%  sum=98.40%
++17 HP / +12 DEF / + 3 SPD  (totals 17/12/3)  move1=52.4%  move2=46.5%  sum=98.93%
++16 HP / +12 DEF / + 4 SPD  (totals 16/12/4)  move1=52.7%  move2=46.2%  sum=98.92%
++15 HP / +12 DEF / + 5 SPD  (totals 15/12/5)  move1=53.0%  move2=46.5%  sum=99.46%
++14 HP / +12 DEF / + 6 SPD  (totals 14/12/6)  move1=53.3%  move2=45.1%  sum=98.37%
++13 HP / +12 DEF / + 7 SPD  (totals 13/12/7)  move1=53.6%  move2=45.4%  sum=98.91%
++12 HP / +12 DEF / + 8 SPD  (totals 12/12/8)  move1=53.8%  move2=45.6%  sum=99.45%
++11 HP / +12 DEF / + 9 SPD  (totals 11/12/9)  move1=54.1%  move2=45.9%  sum=100.00%
++10 HP / +12 DEF / +10 SPD  (totals 10/12/10)  move1=54.4%  move2=45.6%  sum=100.00%
++ 9 HP / +12 DEF / +11 SPD  (totals 9/12/11)  move1=54.7%  move2=45.8%  sum=100.56%
++ 8 HP / +12 DEF / +12 SPD  (totals 8/12/12)  move1=55.1%  move2=44.4%  sum=99.44%
++ 7 HP / +12 DEF / +13 SPD  (totals 7/12/13)  move1=55.4%  move2=44.6%  sum=100.00%
++ 6 HP / +12 DEF / +14 SPD  (totals 6/12/14)  move1=55.7%  move2=44.9%  sum=100.57%
++ 5 HP / +12 DEF / +15 SPD  (totals 5/12/15)  move1=56.0%  move2=44.6%  sum=100.57%
++ 4 HP / +12 DEF / +16 SPD  (totals 4/12/16)  move1=56.3%  move2=44.8%  sum=101.15%
++ 3 HP / +12 DEF / +17 SPD  (totals 3/12/17)  move1=56.6%  move2=45.1%  sum=101.73%
++ 2 HP / +12 DEF / +18 SPD  (totals 2/12/18)  move1=57.0%  move2=45.3%  sum=102.33%
++ 1 HP / +12 DEF / +19 SPD  (totals 1/12/19)  move1=57.3%  move2=45.6%  sum=102.92%
++ 0 HP / +12 DEF / +20 SPD  (totals 0/12/20)  move1=57.6%  move2=44.1%  sum=101.76%
++19 HP / +13 DEF / + 0 SPD  (totals 19/13/0)  move1=51.9%  move2=47.6%  sum=99.47%
++18 HP / +13 DEF / + 1 SPD  (totals 18/13/1)  move1=52.1%  move2=47.9%  sum=100.00%
++17 HP / +13 DEF / + 2 SPD  (totals 17/13/2)  move1=52.4%  move2=46.5%  sum=98.93%
++16 HP / +13 DEF / + 3 SPD  (totals 16/13/3)  move1=52.7%  move2=46.8%  sum=99.46%
++15 HP / +13 DEF / + 4 SPD  (totals 15/13/4)  move1=53.0%  move2=46.5%  sum=99.46%
++14 HP / +13 DEF / + 5 SPD  (totals 14/13/5)  move1=53.3%  move2=46.7%  sum=100.00%
++13 HP / +13 DEF / + 6 SPD  (totals 13/13/6)  move1=53.6%  move2=45.4%  sum=98.91%
++12 HP / +13 DEF / + 7 SPD  (totals 12/13/7)  move1=53.8%  move2=45.6%  sum=99.45%
++11 HP / +13 DEF / + 8 SPD  (totals 11/13/8)  move1=54.1%  move2=45.9%  sum=100.00%
++10 HP / +13 DEF / + 9 SPD  (totals 10/13/9)  move1=54.4%  move2=46.1%  sum=100.56%
++ 9 HP / +13 DEF / +10 SPD  (totals 9/13/10)  move1=54.7%  move2=45.8%  sum=100.56%
++ 8 HP / +13 DEF / +11 SPD  (totals 8/13/11)  move1=55.1%  move2=46.1%  sum=101.12%
++ 7 HP / +13 DEF / +12 SPD  (totals 7/13/12)  move1=55.4%  move2=44.6%  sum=100.00%
++ 6 HP / +13 DEF / +13 SPD  (totals 6/13/13)  move1=55.7%  move2=44.9%  sum=100.57%
++ 5 HP / +13 DEF / +14 SPD  (totals 5/13/14)  move1=56.0%  move2=45.1%  sum=101.14%
++ 4 HP / +13 DEF / +15 SPD  (totals 4/13/15)  move1=56.3%  move2=44.8%  sum=101.15%
++ 3 HP / +13 DEF / +16 SPD  (totals 3/13/16)  move1=56.6%  move2=45.1%  sum=101.73%
++ 2 HP / +13 DEF / +17 SPD  (totals 2/13/17)  move1=57.0%  move2=45.3%  sum=102.33%
++ 1 HP / +13 DEF / +18 SPD  (totals 1/13/18)  move1=57.3%  move2=45.6%  sum=102.92%
++ 0 HP / +13 DEF / +19 SPD  (totals 0/13/19)  move1=57.6%  move2=45.9%  sum=103.53%
++18 HP / +14 DEF / + 0 SPD  (totals 18/14/0)  move1=51.1%  move2=47.9%  sum=98.94%
++17 HP / +14 DEF / + 1 SPD  (totals 17/14/1)  move1=51.3%  move2=48.1%  sum=99.47%
++16 HP / +14 DEF / + 2 SPD  (totals 16/14/2)  move1=51.6%  move2=46.8%  sum=98.39%
++15 HP / +14 DEF / + 3 SPD  (totals 15/14/3)  move1=51.9%  move2=47.0%  sum=98.92%
++14 HP / +14 DEF / + 4 SPD  (totals 14/14/4)  move1=52.2%  move2=46.7%  sum=98.91%
++13 HP / +14 DEF / + 5 SPD  (totals 13/14/5)  move1=52.5%  move2=47.0%  sum=99.45%
++12 HP / +14 DEF / + 6 SPD  (totals 12/14/6)  move1=52.7%  move2=45.6%  sum=98.35%
++11 HP / +14 DEF / + 7 SPD  (totals 11/14/7)  move1=53.0%  move2=45.9%  sum=98.90%
++10 HP / +14 DEF / + 8 SPD  (totals 10/14/8)  move1=53.3%  move2=46.1%  sum=99.44%
++ 9 HP / +14 DEF / + 9 SPD  (totals 9/14/9)  move1=53.6%  move2=46.4%  sum=100.00%
++ 8 HP / +14 DEF / +10 SPD  (totals 8/14/10)  move1=53.9%  move2=46.1%  sum=100.00%
++ 7 HP / +14 DEF / +11 SPD  (totals 7/14/11)  move1=54.2%  move2=46.3%  sum=100.56%
++ 6 HP / +14 DEF / +12 SPD  (totals 6/14/12)  move1=54.5%  move2=44.9%  sum=99.43%
++ 5 HP / +14 DEF / +13 SPD  (totals 5/14/13)  move1=54.9%  move2=45.1%  sum=100.00%
++ 4 HP / +14 DEF / +14 SPD  (totals 4/14/14)  move1=55.2%  move2=45.4%  sum=100.57%
++ 3 HP / +14 DEF / +15 SPD  (totals 3/14/15)  move1=55.5%  move2=45.1%  sum=100.58%
++ 2 HP / +14 DEF / +16 SPD  (totals 2/14/16)  move1=55.8%  move2=45.3%  sum=101.16%
++ 1 HP / +14 DEF / +17 SPD  (totals 1/14/17)  move1=56.1%  move2=45.6%  sum=101.75%
++ 0 HP / +14 DEF / +18 SPD  (totals 0/14/18)  move1=56.5%  move2=45.9%  sum=102.35%
++17 HP / +15 DEF / + 0 SPD  (totals 17/15/0)  move1=51.3%  move2=48.1%  sum=99.47%
++16 HP / +15 DEF / + 1 SPD  (totals 16/15/1)  move1=51.6%  move2=48.4%  sum=100.00%
++15 HP / +15 DEF / + 2 SPD  (totals 15/15/2)  move1=51.9%  move2=47.0%  sum=98.92%
++14 HP / +15 DEF / + 3 SPD  (totals 14/15/3)  move1=52.2%  move2=47.3%  sum=99.46%
++13 HP / +15 DEF / + 4 SPD  (totals 13/15/4)  move1=52.5%  move2=47.0%  sum=99.45%
++12 HP / +15 DEF / + 5 SPD  (totals 12/15/5)  move1=52.7%  move2=47.3%  sum=100.00%
++11 HP / +15 DEF / + 6 SPD  (totals 11/15/6)  move1=53.0%  move2=45.9%  sum=98.90%
++10 HP / +15 DEF / + 7 SPD  (totals 10/15/7)  move1=53.3%  move2=46.1%  sum=99.44%
++ 9 HP / +15 DEF / + 8 SPD  (totals 9/15/8)  move1=53.6%  move2=46.4%  sum=100.00%
++ 8 HP / +15 DEF / + 9 SPD  (totals 8/15/9)  move1=53.9%  move2=46.6%  sum=100.56%
++ 7 HP / +15 DEF / +10 SPD  (totals 7/15/10)  move1=54.2%  move2=46.3%  sum=100.56%
++ 6 HP / +15 DEF / +11 SPD  (totals 6/15/11)  move1=54.5%  move2=46.6%  sum=101.14%
++ 5 HP / +15 DEF / +12 SPD  (totals 5/15/12)  move1=54.9%  move2=45.1%  sum=100.00%
++ 4 HP / +15 DEF / +13 SPD  (totals 4/15/13)  move1=55.2%  move2=45.4%  sum=100.57%
++ 3 HP / +15 DEF / +14 SPD  (totals 3/15/14)  move1=55.5%  move2=45.7%  sum=101.16%
++ 2 HP / +15 DEF / +15 SPD  (totals 2/15/15)  move1=55.8%  move2=45.3%  sum=101.16%
++ 1 HP / +15 DEF / +16 SPD  (totals 1/15/16)  move1=56.1%  move2=45.6%  sum=101.75%
++ 0 HP / +15 DEF / +17 SPD  (totals 0/15/17)  move1=56.5%  move2=45.9%  sum=102.35%
++16 HP / +16 DEF / + 0 SPD  (totals 16/16/0)  move1=51.6%  move2=48.4%  sum=100.00%
++15 HP / +16 DEF / + 1 SPD  (totals 15/16/1)  move1=51.9%  move2=48.6%  sum=100.54%
++14 HP / +16 DEF / + 2 SPD  (totals 14/16/2)  move1=52.2%  move2=47.3%  sum=99.46%
++13 HP / +16 DEF / + 3 SPD  (totals 13/16/3)  move1=52.5%  move2=47.5%  sum=100.00%
++12 HP / +16 DEF / + 4 SPD  (totals 12/16/4)  move1=52.7%  move2=47.3%  sum=100.00%
++11 HP / +16 DEF / + 5 SPD  (totals 11/16/5)  move1=53.0%  move2=47.5%  sum=100.55%
++10 HP / +16 DEF / + 6 SPD  (totals 10/16/6)  move1=53.3%  move2=46.1%  sum=99.44%
++ 9 HP / +16 DEF / + 7 SPD  (totals 9/16/7)  move1=53.6%  move2=46.4%  sum=100.00%
++ 8 HP / +16 DEF / + 8 SPD  (totals 8/16/8)  move1=53.9%  move2=46.6%  sum=100.56%
++ 7 HP / +16 DEF / + 9 SPD  (totals 7/16/9)  move1=54.2%  move2=46.9%  sum=101.13%
++ 6 HP / +16 DEF / +10 SPD  (totals 6/16/10)  move1=54.5%  move2=46.6%  sum=101.14%
++ 5 HP / +16 DEF / +11 SPD  (totals 5/16/11)  move1=54.9%  move2=46.9%  sum=101.71%
++ 4 HP / +16 DEF / +12 SPD  (totals 4/16/12)  move1=55.2%  move2=45.4%  sum=100.57%
++ 3 HP / +16 DEF / +13 SPD  (totals 3/16/13)  move1=55.5%  move2=45.7%  sum=101.16%
++ 2 HP / +16 DEF / +14 SPD  (totals 2/16/14)  move1=55.8%  move2=45.9%  sum=101.74%
++ 1 HP / +16 DEF / +15 SPD  (totals 1/16/15)  move1=56.1%  move2=45.6%  sum=101.75%
++ 0 HP / +16 DEF / +16 SPD  (totals 0/16/16)  move1=56.5%  move2=45.9%  sum=102.35%
++15 HP / +17 DEF / + 0 SPD  (totals 15/17/0)  move1=51.9%  move2=48.6%  sum=100.54%
++14 HP / +17 DEF / + 1 SPD  (totals 14/17/1)  move1=52.2%  move2=48.9%  sum=101.09%
++13 HP / +17 DEF / + 2 SPD  (totals 13/17/2)  move1=52.5%  move2=47.5%  sum=100.00%
++12 HP / +17 DEF / + 3 SPD  (totals 12/17/3)  move1=52.7%  move2=47.8%  sum=100.55%
++11 HP / +17 DEF / + 4 SPD  (totals 11/17/4)  move1=53.0%  move2=47.5%  sum=100.55%
++10 HP / +17 DEF / + 5 SPD  (totals 10/17/5)  move1=53.3%  move2=47.8%  sum=101.11%
++ 9 HP / +17 DEF / + 6 SPD  (totals 9/17/6)  move1=53.6%  move2=46.4%  sum=100.00%
++ 8 HP / +17 DEF / + 7 SPD  (totals 8/17/7)  move1=53.9%  move2=46.6%  sum=100.56%
++ 7 HP / +17 DEF / + 8 SPD  (totals 7/17/8)  move1=54.2%  move2=46.9%  sum=101.13%
++ 6 HP / +17 DEF / + 9 SPD  (totals 6/17/9)  move1=54.5%  move2=47.2%  sum=101.70%
++ 5 HP / +17 DEF / +10 SPD  (totals 5/17/10)  move1=54.9%  move2=46.9%  sum=101.71%
++ 4 HP / +17 DEF / +11 SPD  (totals 4/17/11)  move1=55.2%  move2=47.1%  sum=102.30%
++ 3 HP / +17 DEF / +12 SPD  (totals 3/17/12)  move1=55.5%  move2=45.7%  sum=101.16%
++ 2 HP / +17 DEF / +13 SPD  (totals 2/17/13)  move1=55.8%  move2=45.9%  sum=101.74%
++ 1 HP / +17 DEF / +14 SPD  (totals 1/17/14)  move1=56.1%  move2=46.2%  sum=102.34%
++ 0 HP / +17 DEF / +15 SPD  (totals 0/17/15)  move1=56.5%  move2=45.9%  sum=102.35%
++14 HP / +18 DEF / + 0 SPD  (totals 14/18/0)  move1=52.2%  move2=48.9%  sum=101.09%
++13 HP / +18 DEF / + 1 SPD  (totals 13/18/1)  move1=52.5%  move2=49.2%  sum=101.64%
++12 HP / +18 DEF / + 2 SPD  (totals 12/18/2)  move1=52.7%  move2=47.8%  sum=100.55%
++11 HP / +18 DEF / + 3 SPD  (totals 11/18/3)  move1=53.0%  move2=48.1%  sum=101.10%
++10 HP / +18 DEF / + 4 SPD  (totals 10/18/4)  move1=53.3%  move2=47.8%  sum=101.11%
++ 9 HP / +18 DEF / + 5 SPD  (totals 9/18/5)  move1=53.6%  move2=48.0%  sum=101.68%
++ 8 HP / +18 DEF / + 6 SPD  (totals 8/18/6)  move1=53.9%  move2=46.6%  sum=100.56%
++ 7 HP / +18 DEF / + 7 SPD  (totals 7/18/7)  move1=54.2%  move2=46.9%  sum=101.13%
++ 6 HP / +18 DEF / + 8 SPD  (totals 6/18/8)  move1=54.5%  move2=47.2%  sum=101.70%
++ 5 HP / +18 DEF / + 9 SPD  (totals 5/18/9)  move1=54.9%  move2=47.4%  sum=102.29%
++ 4 HP / +18 DEF / +10 SPD  (totals 4/18/10)  move1=55.2%  move2=47.1%  sum=102.30%
++ 3 HP / +18 DEF / +11 SPD  (totals 3/18/11)  move1=55.5%  move2=47.4%  sum=102.89%
++ 2 HP / +18 DEF / +12 SPD  (totals 2/18/12)  move1=55.8%  move2=45.9%  sum=101.74%
++ 1 HP / +18 DEF / +13 SPD  (totals 1/18/13)  move1=56.1%  move2=46.2%  sum=102.34%
++ 0 HP / +18 DEF / +14 SPD  (totals 0/18/14)  move1=56.5%  move2=46.5%  sum=102.94%
++13 HP / +19 DEF / + 0 SPD  (totals 13/19/0)  move1=50.3%  move2=49.2%  sum=99.45%
++12 HP / +19 DEF / + 1 SPD  (totals 12/19/1)  move1=50.5%  move2=49.5%  sum=100.00%
++11 HP / +19 DEF / + 2 SPD  (totals 11/19/2)  move1=50.8%  move2=48.1%  sum=98.90%
++10 HP / +19 DEF / + 3 SPD  (totals 10/19/3)  move1=51.1%  move2=48.3%  sum=99.44%
++ 9 HP / +19 DEF / + 4 SPD  (totals 9/19/4)  move1=51.4%  move2=48.0%  sum=99.44%
++ 8 HP / +19 DEF / + 5 SPD  (totals 8/19/5)  move1=51.7%  move2=48.3%  sum=100.00%
++ 7 HP / +19 DEF / + 6 SPD  (totals 7/19/6)  move1=52.0%  move2=46.9%  sum=98.87%
++ 6 HP / +19 DEF / + 7 SPD  (totals 6/19/7)  move1=52.3%  move2=47.2%  sum=99.43%
++ 5 HP / +19 DEF / + 8 SPD  (totals 5/19/8)  move1=52.6%  move2=47.4%  sum=100.00%
++ 4 HP / +19 DEF / + 9 SPD  (totals 4/19/9)  move1=52.9%  move2=47.7%  sum=100.57%
++ 3 HP / +19 DEF / +10 SPD  (totals 3/19/10)  move1=53.2%  move2=47.4%  sum=100.58%
++ 2 HP / +19 DEF / +11 SPD  (totals 2/19/11)  move1=53.5%  move2=47.7%  sum=101.16%
++ 1 HP / +19 DEF / +12 SPD  (totals 1/19/12)  move1=53.8%  move2=46.2%  sum=100.00%
++ 0 HP / +19 DEF / +13 SPD  (totals 0/19/13)  move1=54.1%  move2=46.5%  sum=100.59%
++12 HP / +20 DEF / + 0 SPD  (totals 12/20/0)  move1=50.5%  move2=49.5%  sum=100.00%
++11 HP / +20 DEF / + 1 SPD  (totals 11/20/1)  move1=50.8%  move2=49.7%  sum=100.55%
++10 HP / +20 DEF / + 2 SPD  (totals 10/20/2)  move1=51.1%  move2=48.3%  sum=99.44%
++ 9 HP / +20 DEF / + 3 SPD  (totals 9/20/3)  move1=51.4%  move2=48.6%  sum=100.00%
++ 8 HP / +20 DEF / + 4 SPD  (totals 8/20/4)  move1=51.7%  move2=48.3%  sum=100.00%
++ 7 HP / +20 DEF / + 5 SPD  (totals 7/20/5)  move1=52.0%  move2=48.6%  sum=100.56%
++ 6 HP / +20 DEF / + 6 SPD  (totals 6/20/6)  move1=52.3%  move2=47.2%  sum=99.43%
++ 5 HP / +20 DEF / + 7 SPD  (totals 5/20/7)  move1=52.6%  move2=47.4%  sum=100.00%
++ 4 HP / +20 DEF / + 8 SPD  (totals 4/20/8)  move1=52.9%  move2=47.7%  sum=100.57%
++ 3 HP / +20 DEF / + 9 SPD  (totals 3/20/9)  move1=53.2%  move2=48.0%  sum=101.16%
++ 2 HP / +20 DEF / +10 SPD  (totals 2/20/10)  move1=53.5%  move2=47.7%  sum=101.16%
++ 1 HP / +20 DEF / +11 SPD  (totals 1/20/11)  move1=53.8%  move2=48.0%  sum=101.75%
++ 0 HP / +20 DEF / +12 SPD  (totals 0/20/12)  move1=54.1%  move2=46.5%  sum=100.59%
++11 HP / +21 DEF / + 0 SPD  (totals 11/21/0)  move1=50.8%  move2=49.7%  sum=100.55%
++10 HP / +21 DEF / + 1 SPD  (totals 10/21/1)  move1=51.1%  move2=50.0%  sum=101.11%
++ 9 HP / +21 DEF / + 2 SPD  (totals 9/21/2)  move1=51.4%  move2=48.6%  sum=100.00%
++ 8 HP / +21 DEF / + 3 SPD  (totals 8/21/3)  move1=51.7%  move2=48.9%  sum=100.56%
++ 7 HP / +21 DEF / + 4 SPD  (totals 7/21/4)  move1=52.0%  move2=48.6%  sum=100.56%
++ 6 HP / +21 DEF / + 5 SPD  (totals 6/21/5)  move1=52.3%  move2=48.9%  sum=101.14%
++ 5 HP / +21 DEF / + 6 SPD  (totals 5/21/6)  move1=52.6%  move2=47.4%  sum=100.00%
++ 4 HP / +21 DEF / + 7 SPD  (totals 4/21/7)  move1=52.9%  move2=47.7%  sum=100.57%
++ 3 HP / +21 DEF / + 8 SPD  (totals 3/21/8)  move1=53.2%  move2=48.0%  sum=101.16%
++ 2 HP / +21 DEF / + 9 SPD  (totals 2/21/9)  move1=53.5%  move2=48.3%  sum=101.74%
++ 1 HP / +21 DEF / +10 SPD  (totals 1/21/10)  move1=53.8%  move2=48.0%  sum=101.75%
++ 0 HP / +21 DEF / +11 SPD  (totals 0/21/11)  move1=54.1%  move2=48.2%  sum=102.35%
++10 HP / +22 DEF / + 0 SPD  (totals 10/22/0)  move1=51.1%  move2=50.0%  sum=101.11%
++ 9 HP / +22 DEF / + 1 SPD  (totals 9/22/1)  move1=51.4%  move2=50.3%  sum=101.68%
++ 8 HP / +22 DEF / + 2 SPD  (totals 8/22/2)  move1=51.7%  move2=48.9%  sum=100.56%
++ 7 HP / +22 DEF / + 3 SPD  (totals 7/22/3)  move1=52.0%  move2=49.2%  sum=101.13%
++ 6 HP / +22 DEF / + 4 SPD  (totals 6/22/4)  move1=52.3%  move2=48.9%  sum=101.14%
++ 5 HP / +22 DEF / + 5 SPD  (totals 5/22/5)  move1=52.6%  move2=49.1%  sum=101.71%
++ 4 HP / +22 DEF / + 6 SPD  (totals 4/22/6)  move1=52.9%  move2=47.7%  sum=100.57%
++ 3 HP / +22 DEF / + 7 SPD  (totals 3/22/7)  move1=53.2%  move2=48.0%  sum=101.16%
++ 2 HP / +22 DEF / + 8 SPD  (totals 2/22/8)  move1=53.5%  move2=48.3%  sum=101.74%
++ 1 HP / +22 DEF / + 9 SPD  (totals 1/22/9)  move1=53.8%  move2=48.5%  sum=102.34%
++ 0 HP / +22 DEF / +10 SPD  (totals 0/22/10)  move1=54.1%  move2=48.2%  sum=102.35%
++ 9 HP / +23 DEF / + 0 SPD  (totals 9/23/0)  move1=50.3%  move2=50.3%  sum=100.56%
++ 8 HP / +23 DEF / + 1 SPD  (totals 8/23/1)  move1=50.6%  move2=50.6%  sum=101.12%
++ 7 HP / +23 DEF / + 2 SPD  (totals 7/23/2)  move1=50.8%  move2=49.2%  sum=100.00%
++ 6 HP / +23 DEF / + 3 SPD  (totals 6/23/3)  move1=51.1%  move2=49.4%  sum=100.57%
++ 5 HP / +23 DEF / + 4 SPD  (totals 5/23/4)  move1=51.4%  move2=49.1%  sum=100.57%
++ 4 HP / +23 DEF / + 5 SPD  (totals 4/23/5)  move1=51.7%  move2=49.4%  sum=101.15%
++ 3 HP / +23 DEF / + 6 SPD  (totals 3/23/6)  move1=52.0%  move2=48.0%  sum=100.00%
++ 2 HP / +23 DEF / + 7 SPD  (totals 2/23/7)  move1=52.3%  move2=48.3%  sum=100.58%
++ 1 HP / +23 DEF / + 8 SPD  (totals 1/23/8)  move1=52.6%  move2=48.5%  sum=101.17%
++ 0 HP / +23 DEF / + 9 SPD  (totals 0/23/9)  move1=52.9%  move2=48.8%  sum=101.76%
++ 8 HP / +24 DEF / + 0 SPD  (totals 8/24/0)  move1=50.6%  move2=50.6%  sum=101.12%
++ 7 HP / +24 DEF / + 1 SPD  (totals 7/24/1)  move1=50.8%  move2=50.8%  sum=101.69%
++ 6 HP / +24 DEF / + 2 SPD  (totals 6/24/2)  move1=51.1%  move2=49.4%  sum=100.57%
++ 5 HP / +24 DEF / + 3 SPD  (totals 5/24/3)  move1=51.4%  move2=49.7%  sum=101.14%
++ 4 HP / +24 DEF / + 4 SPD  (totals 4/24/4)  move1=51.7%  move2=49.4%  sum=101.15%
++ 3 HP / +24 DEF / + 5 SPD  (totals 3/24/5)  move1=52.0%  move2=49.7%  sum=101.73%
++ 2 HP / +24 DEF / + 6 SPD  (totals 2/24/6)  move1=52.3%  move2=48.3%  sum=100.58%
++ 1 HP / +24 DEF / + 7 SPD  (totals 1/24/7)  move1=52.6%  move2=48.5%  sum=101.17%
++ 0 HP / +24 DEF / + 8 SPD  (totals 0/24/8)  move1=52.9%  move2=48.8%  sum=101.76%
++ 7 HP / +25 DEF / + 0 SPD  (totals 7/25/0)  move1=50.8%  move2=50.8%  sum=101.69%
++ 6 HP / +25 DEF / + 1 SPD  (totals 6/25/1)  move1=51.1%  move2=51.1%  sum=102.27%
++ 5 HP / +25 DEF / + 2 SPD  (totals 5/25/2)  move1=51.4%  move2=49.7%  sum=101.14%
++ 4 HP / +25 DEF / + 3 SPD  (totals 4/25/3)  move1=51.7%  move2=50.0%  sum=101.72%
++ 3 HP / +25 DEF / + 4 SPD  (totals 3/25/4)  move1=52.0%  move2=49.7%  sum=101.73%
++ 2 HP / +25 DEF / + 5 SPD  (totals 2/25/5)  move1=52.3%  move2=50.0%  sum=102.33%
++ 1 HP / +25 DEF / + 6 SPD  (totals 1/25/6)  move1=52.6%  move2=48.5%  sum=101.17%
++ 0 HP / +25 DEF / + 7 SPD  (totals 0/25/7)  move1=52.9%  move2=48.8%  sum=101.76%
++ 6 HP / +26 DEF / + 0 SPD  (totals 6/26/0)  move1=51.1%  move2=51.1%  sum=102.27%
++ 5 HP / +26 DEF / + 1 SPD  (totals 5/26/1)  move1=51.4%  move2=51.4%  sum=102.86%
++ 4 HP / +26 DEF / + 2 SPD  (totals 4/26/2)  move1=51.7%  move2=50.0%  sum=101.72%
++ 3 HP / +26 DEF / + 3 SPD  (totals 3/26/3)  move1=52.0%  move2=50.3%  sum=102.31%
++ 2 HP / +26 DEF / + 4 SPD  (totals 2/26/4)  move1=52.3%  move2=50.0%  sum=102.33%
++ 1 HP / +26 DEF / + 5 SPD  (totals 1/26/5)  move1=52.6%  move2=50.3%  sum=102.92%
++ 0 HP / +26 DEF / + 6 SPD  (totals 0/26/6)  move1=52.9%  move2=48.8%  sum=101.76%
++ 5 HP / +27 DEF / + 0 SPD  (totals 5/27/0)  move1=51.4%  move2=51.4%  sum=102.86%
++ 4 HP / +27 DEF / + 1 SPD  (totals 4/27/1)  move1=51.7%  move2=51.7%  sum=103.45%
++ 3 HP / +27 DEF / + 2 SPD  (totals 3/27/2)  move1=52.0%  move2=50.3%  sum=102.31%
++ 2 HP / +27 DEF / + 3 SPD  (totals 2/27/3)  move1=52.3%  move2=50.6%  sum=102.91%
++ 1 HP / +27 DEF / + 4 SPD  (totals 1/27/4)  move1=52.6%  move2=50.3%  sum=102.92%
++ 0 HP / +27 DEF / + 5 SPD  (totals 0/27/5)  move1=52.9%  move2=50.6%  sum=103.53%
++ 4 HP / +28 DEF / + 0 SPD  (totals 4/28/0)  move1=49.4%  move2=51.7%  sum=101.15%
++ 3 HP / +28 DEF / + 1 SPD  (totals 3/28/1)  move1=49.7%  move2=52.0%  sum=101.73%
++ 2 HP / +28 DEF / + 2 SPD  (totals 2/28/2)  move1=50.0%  move2=50.6%  sum=100.58%
++ 1 HP / +28 DEF / + 3 SPD  (totals 1/28/3)  move1=50.3%  move2=50.9%  sum=101.17%
++ 0 HP / +28 DEF / + 4 SPD  (totals 0/28/4)  move1=50.6%  move2=50.6%  sum=101.18%
++ 3 HP / +29 DEF / + 0 SPD  (totals 3/29/0)  move1=49.7%  move2=52.0%  sum=101.73%
++ 2 HP / +29 DEF / + 1 SPD  (totals 2/29/1)  move1=50.0%  move2=52.3%  sum=102.33%
++ 1 HP / +29 DEF / + 2 SPD  (totals 1/29/2)  move1=50.3%  move2=50.9%  sum=101.17%
++ 0 HP / +29 DEF / + 3 SPD  (totals 0/29/3)  move1=50.6%  move2=51.2%  sum=101.76%
++ 2 HP / +30 DEF / + 0 SPD  (totals 2/30/0)  move1=50.0%  move2=52.3%  sum=102.33%
++ 1 HP / +30 DEF / + 1 SPD  (totals 1/30/1)  move1=50.3%  move2=52.6%  sum=102.92%
++ 0 HP / +30 DEF / + 2 SPD  (totals 0/30/2)  move1=50.6%  move2=51.2%  sum=101.76%
++ 1 HP / +31 DEF / + 0 SPD  (totals 1/31/0)  move1=50.3%  move2=52.6%  sum=102.92%
++ 0 HP / +31 DEF / + 1 SPD  (totals 0/31/1)  move1=50.6%  move2=52.9%  sum=103.53%
++ 0 HP / +32 DEF / + 0 SPD  (totals 0/32/0)  move1=50.6%  move2=52.9%  sum=103.53%

@@ -16,6 +16,7 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    set_overrides,
     check_prior_damage,
     chip_pct,
     prior_damage,
@@ -238,6 +239,19 @@ def parse_config() -> dict:
         "def",
         "spd",
     ), "config.DEFENSIVE_STAT must be 'def' or 'spd'"
+    # A pasted set (ATTACKER_SET / DEFENDER_SET) overrides the matching config
+    # fields before anything is validated. The defender's HP/DEFENSIVE_STAT SP
+    # are what's being optimised, so only its other stats are kept (as
+    # DEFENDER_OTHER_SP).
+    for prefix, sp_field, skip in [
+        ("ATTACKER", "ATTACKER_SP", ()),
+        ("DEFENDER", "DEFENDER_OTHER_SP", ("hp", config.DEFENSIVE_STAT)),
+    ]:
+        text = getattr(config, f"{prefix}_SET")
+        if text:
+            for field, value in set_overrides(text, skip).items():
+                target = sp_field if field == "sp" else f"{prefix}_{field.upper()}"
+                setattr(config, target, value)
     assert (
         config.ATTACKER_NATURE in VALID_NATURES
     ), f"config.ATTACKER_NATURE {config.ATTACKER_NATURE!r} is not a real nature"

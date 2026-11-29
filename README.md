@@ -43,6 +43,7 @@ Config fields, in order:
 
 11. **`SURVIVE_ROLLS`** — how many of the 16 damage rolls the defender must survive (default 16 = survive even the max roll; 15 = may lose only to the top roll, ...). Used by `survive.py` and by `TUNER` without a tolerance.
 12. **`PRIOR_DAMAGE_PCT`** — % of max HP already lost before the hit (12.5 = neutral Stealth Rock, 25 = 2× Stealth Rock, 10 = Life Orb recoil). Survival checks then use the HP that's left; "% remaining" accounts for it.
+13. **`ATTACKER_SET` / `DEFENDER_SET`** (optional) — paste a set exported from PKHeX ("Export Showdown") or the Showdown teambuilder instead of filling the fields by hand. Every field the set contains (species, item, ability, nature, SPs) replaces the config value; moves are ignored. For the defender, the set's HP and `DEFENSIVE_STAT` SPs are ignored (they're what gets optimised) and its other SPs become `DEFENDER_OTHER_SP`, so the optimiser re-spends whatever is left under 66. An `SPs:` line is read as SP; an `EVs:` line is read as SP when it fits the Champions caps (≤32 each, ≤66 total), otherwise as mainline EVs converted to the same level-50 stat (EV ÷ 8, so 252 → 31).
 
 **Output**: console prints the optimal spread; `outputs/outputs.txt` logs every split tried.
 
@@ -71,6 +72,7 @@ Config fields:
 4. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal combined damage (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
 5. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below).
 6. **`PRIOR_DAMAGE_PCT`** — as in single mode.
+7. **`DEFENDER_SET`** and per-attacker **`"set"`** — pasted PKHeX/Showdown sets, as in single mode (the defender keeps only its Atk/SpA/Spe SPs).
 
 Console-only; the full sweep also goes to `outputs/outputs.txt`.
 

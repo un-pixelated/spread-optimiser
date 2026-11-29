@@ -5,6 +5,7 @@
 
 import math
 import os
+import re
 import subprocess
 import json
 from pathlib import Path
@@ -290,6 +291,82 @@ def check_other_sp(other_sp, allowed):
             "(HP and the stats being optimised come from EXISTING_*_SP)"
         )
         check_sp_cap(value, f"config.DEFENDER_OTHER_SP[{stat!r}]")
+
+
+SHOWDOWN_STATS = {
+    "HP": "hp",
+    "Atk": "atk",
+    "Def": "def",
+    "SpA": "spa",
+    "SpD": "spd",
+    "Spe": "spe",
+}
+
+
+def parse_showdown_set(text) -> dict:
+    """Parse one Showdown-format set -- what PKHeX's "Export Showdown" and the
+    Showdown teambuilder produce:
+
+        Nickname (Species) (F) @ Item
+        Ability: Some Ability
+        SPs: 2 HP / 32 Atk / 32 Spe      (or "EVs: ...")
+        Jolly Nature
+        - Move ...
+
+    Returns {"name", "item", "ability", "nature", "sp"}; fields the set leaves
+    out are None (sp: {}). Moves, level, IVs, Tera Type etc. are ignored.
+
+    Stat values on an "SPs:" line are SP. On an "EVs:" line they are read as
+    SP if they fit Champions' caps (each <= 32, total <= 66) -- PKHeX exports
+    Champions spreads that way -- and otherwise as mainline EVs, converted to
+    the SP giving the same level-50 stat (EV // 8, so 252 -> 31).
+    """
+    lines = [line.strip() for line in text.strip().splitlines() if line.strip()]
+    head, _, item = lines[0].partition(" @ ")
+    head = re.sub(r"\s*\((M|F)\)$", "", head.strip())
+    nicknamed = re.search(r"\(([^()]+)\)$", head)
+    parsed = {
+        "name": (nicknamed.group(1) if nicknamed else head).strip(),
+        "item": item.strip() or None,
+        "ability": None,
+        "nature": None,
+        "sp": {},
+    }
+    for line in lines[1:]:
+        if line.startswith("Ability:"):
+            parsed["ability"] = line.split(":", 1)[1].strip()
+        elif line.endswith(" Nature"):
+            parsed["nature"] = line[: -len(" Nature")].strip()
+        elif line.startswith(("EVs:", "SPs:")):
+            label, _, spread = line.partition(":")
+            values = {}
+            for part in spread.split("/"):
+                amount, stat = part.split()
+                assert stat in SHOWDOWN_STATS, f"unknown stat {stat!r} in set: {line!r}"
+                values[SHOWDOWN_STATS[stat]] = int(amount)
+            fits_sp = (
+                all(v <= PER_STAT_CAP for v in values.values())
+                and sum(values.values()) <= TOTAL_CAP
+            )
+            if label == "EVs" and not fits_sp:
+                values = {stat: min(v // 8, PER_STAT_CAP) for stat, v in values.items()}
+            parsed["sp"] = values
+    return parsed
+
+
+def set_overrides(text, skip_stats=()) -> dict:
+    """{field: value} for every field a pasted set specifies (name, item,
+    ability, nature, sp), with `skip_stats` dropped from its SP."""
+    parsed = parse_showdown_set(text)
+    overrides = {"name": parsed["name"]}
+    for field in ("item", "ability", "nature"):
+        if parsed[field] is not None:
+            overrides[field] = parsed[field]
+    if parsed["sp"]:
+        overrides["sp"] = {
+            stat: v for stat, v in parsed["sp"].items() if stat not in skip_stats
+        }
+    return overrides
 
 
 def build_field(cfg) -> dict:

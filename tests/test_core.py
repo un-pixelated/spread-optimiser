@@ -11,6 +11,8 @@ from core.shared import (
     calc_damage,
     iter_spreads,
     meets_survival,
+    parse_showdown_set,
+    set_overrides,
     survival_odds,
 )
 
@@ -100,6 +102,52 @@ class SurvivalTest(unittest.TestCase):
         for hp in range(130, 160):
             odds = survival_odds(rolls, hp)
             self.assertEqual(meets_survival(odds, 16), 95 + 55 < hp)
+
+
+class ShowdownSetTest(unittest.TestCase):
+    def test_sp_format(self):
+        parsed = parse_showdown_set("""
+            Garchomp @ Rocky Helmet
+            Ability: Rough Skin
+            Level: 50
+            SPs: 2 HP / 32 Atk / 32 Spe
+            Jolly Nature
+            - Earthquake
+            """)
+        self.assertEqual(
+            parsed,
+            {
+                "name": "Garchomp",
+                "item": "Rocky Helmet",
+                "ability": "Rough Skin",
+                "nature": "Jolly",
+                "sp": {"hp": 2, "atk": 32, "spe": 32},
+            },
+        )
+
+    def test_ev_line_holding_champions_sp(self):
+        parsed = parse_showdown_set("Incineroar\nEVs: 32 HP / 2 Def / 32 SpD")
+        self.assertEqual(parsed["sp"], {"hp": 32, "def": 2, "spd": 32})
+
+    def test_mainline_evs_nickname_and_gender(self):
+        parsed = parse_showdown_set(
+            "Chompy (Garchomp) (F) @ Choice Scarf\n"
+            "Ability: Rough Skin\n"
+            "Tera Type: Fire\n"
+            "EVs: 4 HP / 252 Atk / 252 Spe\n"
+            "Jolly Nature\n"
+            "IVs: 0 SpA\n"
+        )
+        self.assertEqual(parsed["name"], "Garchomp")
+        self.assertEqual(parsed["item"], "Choice Scarf")
+        self.assertEqual(parsed["sp"], {"hp": 0, "atk": 31, "spe": 31})
+
+    def test_bare_species_and_overrides(self):
+        overrides = set_overrides(
+            "Iron Hands (M)\nSPs: 32 HP / 32 Atk / 2 Def", ("hp", "def")
+        )
+        # no item/ability/nature in the set -> those config fields are kept
+        self.assertEqual(overrides, {"name": "Iron Hands", "sp": {"atk": 32}})
 
 
 class BridgeTest(unittest.TestCase):

@@ -48,6 +48,21 @@ ATTACKER_BOOST = (
 MOVE_NAME = "Close Combat"
 MOVE_IS_CRIT = False
 
+# Paste a set exported from PKHeX ("Export Showdown") or the Showdown
+# teambuilder to fill the fields above instead of typing them. Every field the
+# set specifies (species, item, ability, nature, SPs/EVs) replaces the matching
+# config value; moves are ignored (MOVE_NAME still picks the move). For the
+# defender, the set's HP and DEFENSIVE_STAT SPs are ignored -- those are what's
+# being optimised -- and its other SPs become DEFENDER_OTHER_SP. None = unused.
+# ATTACKER_SET = """
+# Kingambit @ Black Glasses
+# Ability: Supreme Overlord
+# SPs: 2 HP / 32 Atk / 32 Spe
+# Adamant Nature
+# """
+ATTACKER_SET = None
+DEFENDER_SET = None
+
 # Terrain works the same whether it came from a move or an ability — e.g. set
 # ATTACKER_ABILITY to "Hadron Engine" and TERRAIN to "Electric" and its Special
 # Attack boost is applied automatically.
