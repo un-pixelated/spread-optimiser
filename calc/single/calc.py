@@ -16,12 +16,15 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_prior_damage,
+    chip_pct,
+    prior_damage,
     check_boosted_stat,
     check_other_sp,
     check_survive_rolls,
     TOTAL_CAP,
     meets_survival,
-    survival_line,
+    survival_lines,
     survival_odds,
     check_sp_cap,
     VALID_NATURES,
@@ -74,7 +77,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     result = calc_damage(parsed["attacker"], defender, parsed["move"], parsed["field"])
     HP = calc_hp(result["defenderBaseHp"], spread["hp"])
     DMG = result["max"]
-    return {
+    row = {
         "HP_SP": spread["hp"],
         f"{def_stat}_SP": spread[def_stat],
         "delta_hp": deltas["hp"],
@@ -83,8 +86,10 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
         "DMG": DMG,
         "HP": HP,
         "desc": result["desc"],
-        "odds": survival_odds(result["rolls"], HP),
     }
+    row["chip"] = prior_damage(HP, parsed["prior_damage_pct"])
+    row["odds"] = survival_odds(result["rolls"], HP - row["chip"])
+    return row
 
 
 def spread_line(row, def_stat, suffix="") -> str:
@@ -95,15 +100,18 @@ def spread_line(row, def_stat, suffix="") -> str:
     )
 
 
-def print_optimal(optimal, def_stat):
+def print_optimal(optimal, def_stat, survive_rolls):
     minimum_dealt = optimal["damage_dealt"]
     print()
     print("OPTIMAL")
     print(spread_line(optimal, def_stat))
     print(
         f"  Damage:  {optimal['DMG']} / {optimal['HP']} HP"
-        f"  ({minimum_dealt * 100:.1f}% dealt, {(1 - minimum_dealt) * 100:.1f}% remaining)"
+        f"  ({minimum_dealt * 100:.1f}% dealt,"
+        f" {(1 - minimum_dealt) * 100 - chip_pct(optimal):.1f}% remaining)"
     )
+    for line in survival_lines(optimal, survive_rolls):
+        print(line)
     print(f"  Desc:    {optimal['desc']}")
 
 
@@ -137,10 +145,11 @@ def print_tuned(rows, optimal, def_stat, tuner, survive_rolls):
         print(spread_line(tuned, def_stat))
         print(
             f"  Damage:  {tuned['DMG']} / {tuned['HP']} HP"
-            f"  ({t_pct:.1f}% dealt, {100 - t_pct:.1f}% remaining, +{sacrifice:.2f}% vs optimal)"
+            f"  ({t_pct:.1f}% dealt, {100 - t_pct - chip_pct(tuned):.1f}% remaining,"
+            f" +{sacrifice:.2f}% vs optimal)"
         )
-        if survive_rolls < 16:
-            print(survival_line(tuned["odds"]))
+        for line in survival_lines(tuned, survive_rolls):
+            print(line)
         print(f"  Desc:    {tuned['desc']}")
 
 
@@ -182,7 +191,7 @@ def optimise(
 
     # min() keeps the first of equal minima, same as a strict `<` scan
     optimal = min(rows, key=lambda r: r["damage_dealt"])
-    print_optimal(optimal, def_stat)
+    print_optimal(optimal, def_stat, parsed["survive_rolls"])
 
     if parsed["tuner"]:
         print_tuned(rows, optimal, def_stat, parsed["tuner"], parsed["survive_rolls"])
@@ -243,6 +252,7 @@ def parse_config() -> dict:
             f"{tracked} (HP or the DEFENSIVE_STAT being optimised)"
         )
     check_survive_rolls(config.SURVIVE_ROLLS)
+    check_prior_damage(config.PRIOR_DAMAGE_PCT)
     check_boosted_stat(
         config.ATTACKER_BOOSTED_STAT,
         config.ATTACKER_ABILITY,
@@ -305,6 +315,7 @@ def parse_config() -> dict:
         "field": build_field(config),
         "tuner": config.TUNER,
         "survive_rolls": config.SURVIVE_ROLLS,
+        "prior_damage_pct": config.PRIOR_DAMAGE_PCT,
     }
 
 

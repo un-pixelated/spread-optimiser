@@ -11,8 +11,9 @@ from core.shared import (
     ROOT_DIR,
     OUTPUTS_FILE,
     iter_spreads,
+    chip_pct,
     meets_survival,
-    survival_line,
+    survival_lines,
 )
 
 from calc import (
@@ -82,10 +83,11 @@ def report(result, nature, survive_rolls, primary: bool = True):
     total_pct = best["total_dmg"] / best["HP"] * 100
     print(
         f"  Combined:  {best['total_dmg']} / {best['HP']} HP"
-        f"  ({total_pct:.1f}% dealt, {100 - total_pct:.1f}% remaining, total +{best['total']} SP)"
+        f"  ({total_pct:.1f}% dealt, {100 - total_pct - chip_pct(best):.1f}% remaining,"
+        f" total +{best['total']} SP)"
     )
-    if survive_rolls < 16:
-        print(survival_line(best["odds"]))
+    for line in survival_lines(best, survive_rolls):
+        print(line)
 
     if primary:
         print()

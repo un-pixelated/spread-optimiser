@@ -3,6 +3,7 @@
 # Nothing here is mode-specific — no config parsing, no nature auto-pick
 # heuristics (single and multi each have their own, with different logic).
 
+import math
 import os
 import subprocess
 import json
@@ -112,11 +113,37 @@ def meets_survival(odds, survive_rolls) -> bool:
     return surviving * 16 >= survive_rolls * total
 
 
-def survival_line(odds) -> str:
-    """Console line for a spread's exact survival chance (shown only when
-    SURVIVE_ROLLS < 16 -- at 16 survival is all-or-nothing on the max roll)."""
-    surviving, total = odds
-    return f"  Survives:  {surviving / total * 100:.1f}% of damage rolls"
+def prior_damage(hp, pct) -> int:
+    """HP already lost before the hit (PRIOR_DAMAGE_PCT of max HP, rounded
+    down like hazard/recoil damage -- 12.5% is Stealth Rock's floor(HP/8))."""
+    return math.floor(hp * pct / 100)
+
+
+def chip_pct(row) -> float:
+    """Prior damage as a % of max HP, subtracted from every "% remaining"."""
+    return row["chip"] / row["HP"] * 100
+
+
+def survival_lines(row, survive_rolls) -> list[str]:
+    """Console lines qualifying a spread's survival: prior chip damage (when
+    PRIOR_DAMAGE_PCT > 0) and its exact survival chance (when SURVIVE_ROLLS
+    < 16 -- at 16 survival is all-or-nothing on the max roll)."""
+    lines = []
+    if row["chip"]:
+        lines.append(
+            f"  Prior:     {row['chip']} HP already lost, "
+            f"{row['HP'] - row['chip']} HP left before the hit"
+        )
+    if survive_rolls < 16:
+        surviving, total = row["odds"]
+        lines.append(f"  Survives:  {surviving / total * 100:.1f}% of damage rolls")
+    return lines
+
+
+def check_prior_damage(value):
+    assert (
+        isinstance(value, (int, float)) and 0 <= value < 100
+    ), f"config.PRIOR_DAMAGE_PCT {value!r} must be a number from 0 up to (not including) 100"
 
 
 def check_survive_rolls(value):

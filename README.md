@@ -42,6 +42,7 @@ Config fields, in order:
 10. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|DEFENSIVE_STAT, "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of optimal.
 
 11. **`SURVIVE_ROLLS`** — how many of the 16 damage rolls the defender must survive (default 16 = survive even the max roll; 15 = may lose only to the top roll, ...). Used by `survive.py` and by `TUNER` without a tolerance.
+12. **`PRIOR_DAMAGE_PCT`** — % of max HP already lost before the hit (12.5 = neutral Stealth Rock, 25 = 2× Stealth Rock, 10 = Life Orb recoil). Survival checks then use the HP that's left; "% remaining" accounts for it.
 
 **Output**: console prints the optimal spread; `outputs/outputs.txt` logs every split tried.
 
@@ -69,6 +70,7 @@ Config fields:
 3. **Field** — shared across all attackers.
 4. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal combined damage (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
 5. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below).
+6. **`PRIOR_DAMAGE_PCT`** — as in single mode.
 
 Console-only; the full sweep also goes to `outputs/outputs.txt`.
 

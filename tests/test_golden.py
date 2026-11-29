@@ -50,6 +50,7 @@ SINGLE_BASE = {
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
     "SURVIVE_ROLLS": 16,
+    "PRIOR_DAMAGE_PCT": 0,
 }
 
 FLUTTER_MANE = {
@@ -124,6 +125,7 @@ MULTI_BASE = {
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
     "SURVIVE_ROLLS": 16,
+    "PRIOR_DAMAGE_PCT": 0,
 }
 
 # case name -> (script, config)
@@ -195,6 +197,16 @@ CASES = {
             "MOVE_NAME": "Wood Hammer",
         },
     ),
+    "single_survive_chip": (
+        # same matchup as single_survive_auto, after neutral Stealth Rock
+        "calc/single/survive.py",
+        {
+            **SINGLE_BASE,
+            "DEFENDER_NATURE": None,
+            "ATTACKER_BOOST": 2,
+            "PRIOR_DAMAGE_PCT": 12.5,
+        },
+    ),
     "single_aurora_veil": (
         "calc/single/calc.py",
         {**SINGLE_BASE, "IS_AURORA_VEIL": True},
@@ -205,7 +217,11 @@ CASES = {
     ),
     "multi_one_stat": (
         "calc/multi/calc.py",
-        {**MULTI_BASE, "ATTACKERS": [URSHIFU, RILLABOOM], "TUNER": {"priority": "hp"}},
+        {
+            **MULTI_BASE,
+            "ATTACKERS": [URSHIFU, RILLABOOM],
+            "TUNER": {"priority": "hp"},
+        },
     ),
     "multi_two_stat_auto": (
         "calc/multi/calc.py",
@@ -359,6 +375,13 @@ class ValidationTest(unittest.TestCase):
             "calc/single/calc.py",
             {**SINGLE_BASE, "DEFENDER_BOOSTED_STAT": "def"},
             "only Protosynthesis and Quark Drive",
+        )
+
+    def test_prior_damage_range(self):
+        self.assert_rejected(
+            "calc/multi/calc.py",
+            {**MULTI_BASE, "PRIOR_DAMAGE_PCT": 100},
+            "config.PRIOR_DAMAGE_PCT",
         )
 
     def test_single_tuner_priority_must_be_tracked(self):

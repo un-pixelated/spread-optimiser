@@ -11,8 +11,9 @@ from core.shared import (
     ROOT_DIR,
     OUTPUTS_FILE,
     iter_spreads,
+    chip_pct,
     meets_survival,
-    survival_line,
+    survival_lines,
 )
 
 from calc import parse_config, resolve_defender_natures, evaluate, spread_line
@@ -95,10 +96,10 @@ if __name__ == "__main__":
             print(spread_line(result, def_stat, f", total +{result['total']} SP"))
             print(
                 f"  Damage:  {result['DMG']} / {result['HP']} HP"
-                f"  ({pct:.1f}% dealt, {100 - pct:.1f}% remaining)"
+                f"  ({pct:.1f}% dealt, {100 - pct - chip_pct(result):.1f}% remaining)"
             )
-            if survive_rolls < 16:
-                print(survival_line(result["odds"]))
+            for line in survival_lines(result, survive_rolls):
+                print(line)
             print(f"  Desc:    {result['desc']}")
 
         if primary:

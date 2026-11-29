@@ -60,6 +60,12 @@ IS_AURORA_VEIL = False  # active for the defender's side
 IS_HELPING_HAND = False  # active for the attacker's side
 IS_FRIEND_GUARD = False  # active for the defender's side
 
+# Percent of max HP the defender has already lost before this hit (hazards,
+# recoil, an earlier attack). Survival checks then need the damage to stay
+# under the HP that's left. E.g. 12.5 = Stealth Rock (neutral), 25 = Stealth
+# Rock (2x weak), 10 = Life Orb recoil. 0 = full HP.
+PRIOR_DAMAGE_PCT = 0
+
 # How many of the 16 damage rolls the defender must survive for a spread to
 # count as surviving (survive.py, and TUNER without a tolerance). 16 = survive
 # even the max roll; 15 = may lose only to the single highest roll; and so on.

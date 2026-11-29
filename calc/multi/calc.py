@@ -18,12 +18,15 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_prior_damage,
+    chip_pct,
+    prior_damage,
     check_boosted_stat,
     check_other_sp,
     check_survive_rolls,
     TOTAL_CAP,
     meets_survival,
-    survival_line,
+    survival_lines,
     survival_odds,
     check_sp_cap,
     VALID_NATURES,
@@ -83,6 +86,7 @@ def parse_config_multi() -> dict:
         "config.DEFENDER_BOOSTED_STAT",
     )
     check_survive_rolls(config.SURVIVE_ROLLS)
+    check_prior_damage(config.PRIOR_DAMAGE_PCT)
 
     if config.TUNER is not None:
         # Priority must be a stat the search actually tracks: "hp" always,
@@ -160,6 +164,7 @@ def parse_config_multi() -> dict:
         "field": build_field(config),
         "tuner": config.TUNER,
         "survive_rolls": config.SURVIVE_ROLLS,
+        "prior_damage_pct": config.PRIOR_DAMAGE_PCT,
     }
 
 
@@ -213,7 +218,8 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     row["per_attacker"] = per_attacker
     row["total_dmg"] = total_dmg
     row["total_pct"] = total_dmg / HP
-    row["odds"] = survival_odds(rolls, HP)
+    row["chip"] = prior_damage(HP, parsed["prior_damage_pct"])
+    row["odds"] = survival_odds(rolls, HP - row["chip"])
     return row
 
 
@@ -352,10 +358,11 @@ def print_tuned_multi(result: dict, tuner: dict, survive_rolls: int):
         print_attacker_lines(tuned)
         print(
             f"  Combined:  {tuned['total_dmg']} / {tuned['HP']} HP"
-            f"  ({t_pct:.1f}% dealt, {100 - t_pct:.1f}% remaining, +{sacrifice:.2f}% vs optimal)"
+            f"  ({t_pct:.1f}% dealt, {100 - t_pct - chip_pct(tuned):.1f}% remaining,"
+            f" +{sacrifice:.2f}% vs optimal)"
         )
-        if survive_rolls < 16:
-            print(survival_line(tuned["odds"]))
+        for line in survival_lines(tuned, survive_rolls):
+            print(line)
 
 
 def select_nature(natures, metric):
@@ -379,8 +386,10 @@ def report_multi(result: dict, parsed: dict, primary: bool):
     total_pct = best["total_pct"] * 100
     print(
         f"  Combined:  {best['total_dmg']} / {best['HP']} HP"
-        f"  ({total_pct:.1f}% dealt, {100 - total_pct:.1f}% remaining)"
+        f"  ({total_pct:.1f}% dealt, {100 - total_pct - chip_pct(best):.1f}% remaining)"
     )
+    for line in survival_lines(best, parsed["survive_rolls"]):
+        print(line)
 
     if parsed["tuner"]:
         print_tuned_multi(result, parsed["tuner"], parsed["survive_rolls"])
