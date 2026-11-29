@@ -169,3 +169,35 @@ VALID_NATURES = {
 }
 
 VALID_STATUSES = {"slp", "psn", "brn", "frz", "par", "tox"}
+
+VALID_TERRAINS = {None, "Electric", "Grassy", "Misty", "Psychic"}
+
+
+def check_status(value, name):
+    assert value is None or value in VALID_STATUSES, (
+        f"{name} {value!r} is not a valid status "
+        "(use one of 'slp', 'psn', 'brn', 'frz', 'par', 'tox', or None)"
+    )
+
+
+def check_sp_cap(value, name):
+    # Checked upfront so a bad config value fails clearly instead of
+    # iter_spreads() silently filtering out every point in the sweep.
+    assert value <= PER_STAT_CAP, f"{name} {value!r} exceeds the 32-per-stat cap"
+
+
+def build_field(cfg) -> dict:
+    """The field payload from a config module -- single/ and multi/ share
+    the same field settings (weather/terrain/screens are global state)."""
+    assert (
+        cfg.TERRAIN in VALID_TERRAINS
+    ), "config.TERRAIN must be one of None, 'Electric', 'Grassy', 'Misty', 'Psychic'"
+    return {
+        "gameType": cfg.GAME_TYPE,
+        "weather": cfg.WEATHER,
+        "terrain": cfg.TERRAIN,
+        "isReflect": cfg.IS_REFLECT,
+        "isLightScreen": cfg.IS_LIGHT_SCREEN,
+        "isHelpingHand": cfg.IS_HELPING_HAND,
+        "isFriendGuard": cfg.IS_FRIEND_GUARD,
+    }

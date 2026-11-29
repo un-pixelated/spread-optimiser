@@ -16,8 +16,10 @@ from core.shared import (
     build_defender,
     budget_cap,
     iter_spreads,
+    build_field,
+    check_status,
+    check_sp_cap,
     VALID_NATURES,
-    VALID_STATUSES,
 )
 
 import config
@@ -54,26 +56,13 @@ def parse_config_multi() -> dict:
         assert (
             a["nature"] in VALID_NATURES
         ), f"config.ATTACKERS[{i}]['nature'] {a['nature']!r} is not a real nature"
-        assert a["status"] is None or a["status"] in VALID_STATUSES, (
-            f"config.ATTACKERS[{i}]['status'] {a['status']!r} is not a valid status "
-            "(use one of 'slp', 'psn', 'brn', 'frz', 'par', 'tox', or None)"
-        )
+        check_status(a["status"], f"config.ATTACKERS[{i}]['status']")
 
     assert config.DEFENDER_NATURE is None or config.DEFENDER_NATURE in VALID_NATURES, (
         f"config.DEFENDER_NATURE {config.DEFENDER_NATURE!r} is not a real nature "
         "(use the Python value None to auto-pick the best of Bold/Calm/Serious)"
     )
-    assert config.DEFENDER_STATUS is None or config.DEFENDER_STATUS in VALID_STATUSES, (
-        f"config.DEFENDER_STATUS {config.DEFENDER_STATUS!r} is not a valid status "
-        "(use one of 'slp', 'psn', 'brn', 'frz', 'par', 'tox', or None)"
-    )
-    assert config.TERRAIN in (
-        None,
-        "Electric",
-        "Grassy",
-        "Misty",
-        "Psychic",
-    ), "config.TERRAIN must be one of None, 'Electric', 'Grassy', 'Misty', 'Psychic'"
+    check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
 
     if config.TUNER is not None:
         # Priority must be a stat the search actually tracks: "hp" always,
@@ -85,17 +74,10 @@ def parse_config_multi() -> dict:
         )
 
     # Champions caps SP two ways: 32 per stat, 66 total across all stats on
-    # one Pokemon. Checked upfront so a bad config value fails clearly here
-    # instead of just silently filtering out every point in the search below.
-    assert (
-        config.EXISTING_HP_SP <= 32
-    ), f"config.EXISTING_HP_SP {config.EXISTING_HP_SP!r} exceeds the 32-per-stat cap"
-    assert (
-        config.EXISTING_DEF_SP <= 32
-    ), f"config.EXISTING_DEF_SP {config.EXISTING_DEF_SP!r} exceeds the 32-per-stat cap"
-    assert (
-        config.EXISTING_SPD_SP <= 32
-    ), f"config.EXISTING_SPD_SP {config.EXISTING_SPD_SP!r} exceeds the 32-per-stat cap"
+    # one Pokemon.
+    check_sp_cap(config.EXISTING_HP_SP, "config.EXISTING_HP_SP")
+    check_sp_cap(config.EXISTING_DEF_SP, "config.EXISTING_DEF_SP")
+    check_sp_cap(config.EXISTING_SPD_SP, "config.EXISTING_SPD_SP")
     existing_total = (
         config.EXISTING_HP_SP + config.EXISTING_DEF_SP + config.EXISTING_SPD_SP
     )
@@ -126,16 +108,6 @@ def parse_config_multi() -> dict:
             }
         )
 
-    field = {
-        "gameType": config.GAME_TYPE,
-        "weather": config.WEATHER,
-        "terrain": config.TERRAIN,
-        "isReflect": config.IS_REFLECT,
-        "isLightScreen": config.IS_LIGHT_SCREEN,
-        "isHelpingHand": config.IS_HELPING_HAND,
-        "isFriendGuard": config.IS_FRIEND_GUARD,
-    }
-
     return {
         "attackers": attackers,
         "defender_name": config.DEFENDER_NAME,
@@ -147,7 +119,7 @@ def parse_config_multi() -> dict:
         "existing_def": config.EXISTING_DEF_SP,
         "existing_spd": config.EXISTING_SPD_SP,
         "budget": config.BUDGET,
-        "field": field,
+        "field": build_field(config),
         "tuner": config.TUNER,
     }
 

@@ -14,8 +14,10 @@ from core.shared import (
     build_defender,
     budget_cap,
     iter_spreads,
+    build_field,
+    check_status,
+    check_sp_cap,
     VALID_NATURES,
-    VALID_STATUSES,
 )
 
 import config
@@ -244,13 +246,6 @@ def parse_config() -> dict:
         "def",
         "spd",
     ), "config.DEFENSIVE_STAT must be 'def' or 'spd'"
-    assert config.TERRAIN in (
-        None,
-        "Electric",
-        "Grassy",
-        "Misty",
-        "Psychic",
-    ), "config.TERRAIN must be one of None, 'Electric', 'Grassy', 'Misty', 'Psychic'"
     assert (
         config.ATTACKER_NATURE in VALID_NATURES
     ), f"config.ATTACKER_NATURE {config.ATTACKER_NATURE!r} is not a real nature"
@@ -258,25 +253,13 @@ def parse_config() -> dict:
         f"config.DEFENDER_NATURE {config.DEFENDER_NATURE!r} is not a real nature "
         '(use the Python value None, not the string "None", to auto-select one)'
     )
-    assert config.ATTACKER_STATUS is None or config.ATTACKER_STATUS in VALID_STATUSES, (
-        f"config.ATTACKER_STATUS {config.ATTACKER_STATUS!r} is not a valid status "
-        "(use one of 'slp', 'psn', 'brn', 'frz', 'par', 'tox', or None)"
-    )
-    assert config.DEFENDER_STATUS is None or config.DEFENDER_STATUS in VALID_STATUSES, (
-        f"config.DEFENDER_STATUS {config.DEFENDER_STATUS!r} is not a valid status "
-        "(use one of 'slp', 'psn', 'brn', 'frz', 'par', 'tox', or None)"
-    )
-    # Champions caps SP at 32 per stat (checked upfront so a bad config value
-    # fails clearly here rather than just silently filtering out every point
-    # in the sweep below). The 66-total-across-all-stats cap never needs a
-    # separate check here: this tool only ever tracks 2 stats at once
-    # (HP + DEFENSIVE_STAT), and 2 x 32 = 64 is already under 66.
-    assert (
-        config.EXISTING_HP_SP <= 32
-    ), f"config.EXISTING_HP_SP {config.EXISTING_HP_SP!r} exceeds the 32-per-stat cap"
-    assert (
-        config.EXISTING_DEF_SP <= 32
-    ), f"config.EXISTING_DEF_SP {config.EXISTING_DEF_SP!r} exceeds the 32-per-stat cap"
+    check_status(config.ATTACKER_STATUS, "config.ATTACKER_STATUS")
+    check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
+    # The 66-total-across-all-stats cap never needs a separate check here:
+    # this tool only ever tracks 2 stats at once (HP + DEFENSIVE_STAT), and
+    # 2 x 32 = 64 is already under 66.
+    check_sp_cap(config.EXISTING_HP_SP, "config.EXISTING_HP_SP")
+    check_sp_cap(config.EXISTING_DEF_SP, "config.EXISTING_DEF_SP")
 
     attacker = {
         "name": config.ATTACKER_NAME,
@@ -293,16 +276,6 @@ def parse_config() -> dict:
         "isCrit": config.MOVE_IS_CRIT,
     }
 
-    field = {
-        "gameType": config.GAME_TYPE,
-        "weather": config.WEATHER,
-        "terrain": config.TERRAIN,
-        "isReflect": config.IS_REFLECT,
-        "isLightScreen": config.IS_LIGHT_SCREEN,
-        "isHelpingHand": config.IS_HELPING_HAND,
-        "isFriendGuard": config.IS_FRIEND_GUARD,
-    }
-
     return {
         "attacker": attacker,
         "defender_name": config.DEFENDER_NAME,
@@ -316,7 +289,7 @@ def parse_config() -> dict:
         "existing_def": config.EXISTING_DEF_SP,
         "budget": config.BUDGET,
         "move": move,
-        "field": field,
+        "field": build_field(config),
         "tuner": config.TUNER,
     }
 
