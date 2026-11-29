@@ -224,6 +224,34 @@ class GoldenTest(unittest.TestCase):
                 self.assertEqual(actual, path.read_text(), f"{name}.{suffix}")
 
 
+class ValidationTest(unittest.TestCase):
+    def assert_rejected(self, script, values, message):
+        stdout, _, code, stderr = run_case(script, values)
+        self.assertNotEqual(code, 0)
+        self.assertIn(message, stderr)
+
+    def test_bad_weather(self):
+        for script, base in [
+            ("calc/single/calc.py", SINGLE_BASE),
+            ("calc/multi/calc.py", MULTI_BASE),
+        ]:
+            self.assert_rejected(script, {**base, "WEATHER": "Hail"}, "config.WEATHER")
+
+    def test_bad_game_type(self):
+        self.assert_rejected(
+            "calc/single/calc.py",
+            {**SINGLE_BASE, "GAME_TYPE": "doubles"},
+            "config.GAME_TYPE",
+        )
+
+    def test_single_tuner_priority_must_be_tracked(self):
+        self.assert_rejected(
+            "calc/single/calc.py",
+            {**SINGLE_BASE, "TUNER": {"priority": "spd"}},
+            "config.TUNER['priority']",
+        )
+
+
 def _make_test(name, script, values):
     def test(self):
         self.assert_golden(name, script, values)

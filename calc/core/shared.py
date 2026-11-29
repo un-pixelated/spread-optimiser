@@ -172,6 +172,20 @@ VALID_STATUSES = {"slp", "psn", "brn", "frz", "par", "tox"}
 
 VALID_TERRAINS = {None, "Electric", "Grassy", "Misty", "Psychic"}
 
+# @smogon/calc's gen-9 weathers (Hail was replaced by Snow in gen 9).
+VALID_WEATHERS = {
+    None,
+    "Sand",
+    "Sun",
+    "Rain",
+    "Snow",
+    "Harsh Sunshine",
+    "Heavy Rain",
+    "Strong Winds",
+}
+
+VALID_GAME_TYPES = {"Singles", "Doubles"}
+
 
 def check_status(value, name):
     assert value is None or value in VALID_STATUSES, (
@@ -192,6 +206,13 @@ def build_field(cfg) -> dict:
     assert (
         cfg.TERRAIN in VALID_TERRAINS
     ), "config.TERRAIN must be one of None, 'Electric', 'Grassy', 'Misty', 'Psychic'"
+    assert cfg.WEATHER in VALID_WEATHERS, (
+        f"config.WEATHER {cfg.WEATHER!r} must be one of None, 'Sand', 'Sun', 'Rain', "
+        "'Snow', 'Harsh Sunshine', 'Heavy Rain', 'Strong Winds'"
+    )
+    assert (
+        cfg.GAME_TYPE in VALID_GAME_TYPES
+    ), f"config.GAME_TYPE {cfg.GAME_TYPE!r} must be 'Singles' or 'Doubles'"
     return {
         "gameType": cfg.GAME_TYPE,
         "weather": cfg.WEATHER,

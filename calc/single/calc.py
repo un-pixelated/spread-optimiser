@@ -227,6 +227,12 @@ def parse_config() -> dict:
         f"config.DEFENDER_NATURE {config.DEFENDER_NATURE!r} is not a real nature "
         '(use the Python value None, not the string "None", to auto-select one)'
     )
+    if config.TUNER is not None:
+        tracked = ["hp", config.DEFENSIVE_STAT]
+        assert config.TUNER["priority"] in tracked, (
+            f"config.TUNER['priority'] {config.TUNER['priority']!r} must be one of "
+            f"{tracked} (HP or the DEFENSIVE_STAT being optimised)"
+        )
     check_status(config.ATTACKER_STATUS, "config.ATTACKER_STATUS")
     check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
     # The 66-total-across-all-stats cap never needs a separate check here:
