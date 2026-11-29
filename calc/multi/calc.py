@@ -45,10 +45,14 @@ def parse_config_multi() -> dict:
     ), f"config.ATTACKERS must have 2 to 4 entries, got {len(config.ATTACKERS)}"
 
     for i, a in enumerate(config.ATTACKERS):
+        # "def" covers Body Press, which hits off the attacker's own Defense
+        # (so a boost like Iron Defense must land on "def").
         assert a["attacking_stat"] in (
             "atk",
             "spa",
-        ), f"config.ATTACKERS[{i}]['attacking_stat'] must be 'atk' or 'spa'"
+            "def",
+            "spd",
+        ), f"config.ATTACKERS[{i}]['attacking_stat'] must be 'atk', 'spa', 'def', or 'spd'"
         assert a["defensive_stat"] in (
             "def",
             "spd",

@@ -172,6 +172,27 @@ CASES = {
             ],
         },
     ),
+    "multi_body_press": (
+        "calc/multi/calc.py",
+        {
+            **MULTI_BASE,
+            "ATTACKERS": [
+                {
+                    **attacker(
+                        "Corviknight",
+                        "Impish",
+                        None,
+                        "Mirror Armor",
+                        "def",
+                        "Body Press",
+                        "def",
+                    ),
+                    "boost": 1,
+                },
+                RILLABOOM,
+            ],
+        },
+    ),
     "multi_survive_auto": (
         "calc/multi/survive.py",
         {

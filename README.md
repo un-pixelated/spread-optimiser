@@ -35,7 +35,7 @@ Config fields, in order:
 3. **`EXISTING_HP_SP` / `EXISTING_DEF_SP`** — SPs the defender already has invested.
 4. **`BUDGET`** — additional SPs to spend across HP + the defensive stat (each capped at 32).
 5. **Attacker** — name, nature, item, ability, status, SPs (e.g. `{"atk": 32}`).
-6. **`ATTACKING_STAT`** — `"atk"`, `"spa"`, or `"def"` (e.g. Body Press). Plus `ATTACKER_BOOST` (-6 to +6) on that stat.
+6. **`ATTACKING_STAT`** — `"atk"`, `"spa"`, `"def"` (e.g. Body Press), or `"spd"`. Plus `ATTACKER_BOOST` (-6 to +6) on that stat.
 7. **Move** — name, crit flag.
 8. **`TERRAIN`** — `"Electric"`/`"Grassy"`/`"Misty"`/`"Psychic"`/`None`. Also applies from an ability (e.g. Hadron Engine + Electric terrain).
 9. **Field** — game type, weather, screens (`IS_REFLECT`, `IS_LIGHT_SCREEN`, `IS_AURORA_VEIL`), Helping Hand, Friend Guard.
@@ -63,7 +63,7 @@ python3 calc/multi/calc.py
 Config fields:
 
 1. **Defender** — as above, but nature `None` auto-picks the best of Bold/Calm/Serious by comparing total damage. Existing SPs: `EXISTING_HP_SP`, `EXISTING_DEF_SP`, `EXISTING_SPD_SP`. `BUDGET` is shared across all attackers. Champions caps SP at 32/stat and 66 total — both are validated.
-2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/status/SPs, `attacking_stat`, `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
+2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/status/SPs, `attacking_stat` — `"def"` for Body Press, same as single — `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
 3. **Field** — shared across all attackers.
 4. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal combined damage (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
 

@@ -1,0 +1,12 @@
+
+Defender nature: Careful
+
+OPTIMAL
+  Spread:  0 HP / 32 DEF  (+0 HP / +32 DEF)
+  Move 1 (Corviknight — Body Press):  130 / 170 HP  (76.5%)
+    +1 256+ Def Corviknight Body Press vs. 0 HP / 256 Def Incineroar: 110-130 (64.7 - 76.4%) -- guaranteed 2HKO
+  Move 2 (Rillaboom — Grassy Glide):  30 / 170 HP  (17.6%)
+    256+ Atk Miracle Seed Rillaboom Grassy Glide vs. 0 HP / 256 Def Incineroar: 25-30 (14.7 - 17.6%) -- possible 6HKO
+  Combined:  160 / 170 HP  (94.1% dealt, 5.9% remaining)
+
+Sweep log: outputs/tests/outputs.txt

@@ -30,7 +30,7 @@ ATTACKERS = [
         "ability": ...,  # or None
         "status": None,  # "slp", "psn", "brn", "frz", "par", "tox", or None
         "sp": {"atk": 32},  # e.g. {"atk": 32}
-        "attacking_stat": "atk",  # "atk" or "spa" — which stat this move uses
+        "attacking_stat": "atk",  # "atk", "spa", or "def" (Body Press) — which stat this move uses
         "boost": 0,  # attacker's stage boost (-6 to +6) on attacking_stat
         "move_name": ...,
         "move_is_crit": False,
