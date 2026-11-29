@@ -41,6 +41,8 @@ Config fields, in order:
 9. **Field** — game type, weather, screens (`IS_REFLECT`, `IS_LIGHT_SCREEN`, `IS_AURORA_VEIL`), Helping Hand, Friend Guard.
 10. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|DEFENSIVE_STAT, "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of optimal.
 
+11. **`SURVIVE_ROLLS`** — how many of the 16 damage rolls the defender must survive (default 16 = survive even the max roll; 15 = may lose only to the top roll, ...). Used by `survive.py` and by `TUNER` without a tolerance.
+
 **Output**: console prints the optimal spread; `outputs/outputs.txt` logs every split tried.
 
 ## Minimum SP to survive
@@ -49,7 +51,7 @@ Config fields, in order:
 python3 calc/single/survive.py
 ```
 
-Same config, ignoring `BUDGET`/`TUNER`. Searches every valid split from the existing SPs up and reports the smallest addition that survives the max damage roll — or says so if even 32/32 can't. Console-only.
+Same config, ignoring `BUDGET`/`TUNER`. Searches every valid split from the existing SPs up and reports the smallest addition that survives the hit (its max roll, or at least `SURVIVE_ROLLS` of 16 rolls) — or says so if even 32/32 can't. The full search goes to `outputs/outputs.txt`.
 
 ## Multiple attackers
 
@@ -66,6 +68,7 @@ Config fields:
 2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/status/SPs, `attacking_stat` — `"def"` for Body Press, same as single — `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
 3. **Field** — shared across all attackers.
 4. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal combined damage (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
+5. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below).
 
 Console-only; the full sweep also goes to `outputs/outputs.txt`.
 
@@ -75,7 +78,7 @@ For minimum SP to survive combined damage:
 python3 calc/multi/survive.py
 ```
 
-Same config, ignoring `BUDGET`/`TUNER`.
+Same config, ignoring `BUDGET`/`TUNER`. `SURVIVE_ROLLS` applies to the *combined* damage: every combination of the attackers' rolls is weighed exactly, and the chance of surviving must be at least `SURVIVE_ROLLS`/16.
 
 ## Tests
 

@@ -18,6 +18,10 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_survive_rolls,
+    meets_survival,
+    survival_line,
+    survival_odds,
     check_sp_cap,
     VALID_NATURES,
 )
@@ -67,6 +71,7 @@ def parse_config_multi() -> dict:
         "(use the Python value None to auto-pick the best of Bold/Calm/Serious)"
     )
     check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
+    check_survive_rolls(config.SURVIVE_ROLLS)
 
     if config.TUNER is not None:
         # Priority must be a stat the search actually tracks: "hp" always,
@@ -125,6 +130,7 @@ def parse_config_multi() -> dict:
         "budget": config.BUDGET,
         "field": build_field(config),
         "tuner": config.TUNER,
+        "survive_rolls": config.SURVIVE_ROLLS,
     }
 
 
@@ -154,6 +160,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     HP = None
     total_dmg = 0
     per_attacker = []
+    rolls = []
     for a in parsed["attackers"]:
         defender = build_defender(
             parsed["defender_name"],
@@ -170,6 +177,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
             HP = calc_hp(result["defenderBaseHp"], spread["hp"])
         dmg = result["max"]
         total_dmg += dmg
+        rolls.extend(result["rolls"])
         per_attacker.append(
             {
                 "name": a["attacker"]["name"],
@@ -183,6 +191,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     row["per_attacker"] = per_attacker
     row["total_dmg"] = total_dmg
     row["total_pct"] = total_dmg / HP
+    row["odds"] = survival_odds(rolls, HP)
     return row
 
 
@@ -264,12 +273,13 @@ def tune_multi(
     stats_used: list[str],
     priority: str,  # 'hp', 'def', or 'spd' (must be tracked)
     tolerance: float | None,  # percentage points, e.g. 0.5 means ±0.5%; or None
+    survive_rolls: int,
 ) -> dict | None:
     if not sweep:
         return None
 
     if tolerance is None:
-        candidates = [r for r in sweep if r["total_pct"] < 1]
+        candidates = [r for r in sweep if meets_survival(r["odds"], survive_rolls)]
     else:
         best_pct = min(r["total_pct"] for r in sweep) * 100
         threshold = best_pct + tolerance  # we accept up to this % damage
@@ -285,17 +295,20 @@ def tune_multi(
     )
 
 
-def print_tuned_multi(result: dict, tuner: dict):
+def print_tuned_multi(result: dict, tuner: dict, survive_rolls: int):
     stats_used = result["stats_used"]
     best = result["best"]
     priority = tuner["priority"]  # 'hp', 'def', or 'spd'
     tolerance = tuner.get("tolerance")  # percentage points, optional
 
-    tuned = tune_multi(result["sweep"], stats_used, priority, tolerance)
+    tuned = tune_multi(result["sweep"], stats_used, priority, tolerance, survive_rolls)
 
     print()
     if tolerance is None:
-        print(f"TUNED  (priority: {priority.upper()}, max SP among survivors)")
+        among = "survivors"
+        if survive_rolls < 16:
+            among += f" of >= {survive_rolls}/16 rolls"
+        print(f"TUNED  (priority: {priority.upper()}, max SP among {among})")
     else:
         print(f"TUNED  (priority: {priority.upper()}, tolerance: +{tolerance}%)")
 
@@ -318,6 +331,8 @@ def print_tuned_multi(result: dict, tuner: dict):
             f"  Combined:  {tuned['total_dmg']} / {tuned['HP']} HP"
             f"  ({t_pct:.1f}% dealt, {100 - t_pct:.1f}% remaining, +{sacrifice:.2f}% vs optimal)"
         )
+        if survive_rolls < 16:
+            print(survival_line(tuned["odds"]))
 
 
 def select_nature(natures, metric):
@@ -325,7 +340,7 @@ def select_nature(natures, metric):
     return min(natures, key=lambda n: (metric(n), NATURE_CANDIDATES.index(n)))
 
 
-def report_multi(result: dict, primary: bool, tuner: dict | None = None):
+def report_multi(result: dict, parsed: dict, primary: bool):
     stats_used = result["stats_used"]
     best = result["best"]
 
@@ -344,8 +359,8 @@ def report_multi(result: dict, primary: bool, tuner: dict | None = None):
         f"  ({total_pct:.1f}% dealt, {100 - total_pct:.1f}% remaining)"
     )
 
-    if tuner:
-        print_tuned_multi(result, tuner)
+    if parsed["tuner"]:
+        print_tuned_multi(result, parsed["tuner"], parsed["survive_rolls"])
 
     if primary:
         print()
@@ -362,7 +377,7 @@ if __name__ == "__main__":
         if result is None:
             print(NO_SPREAD_MSG)
         else:
-            report_multi(result, primary=True, tuner=parsed["tuner"])
+            report_multi(result, parsed, primary=True)
     else:
         candidates = {n: optimise_multi(parsed, n) for n in NATURE_CANDIDATES}
         valid = {nature: r for nature, r in candidates.items() if r is not None}
@@ -374,8 +389,8 @@ if __name__ == "__main__":
             print(
                 f"\nDefender nature: {winner}  (auto-selected, lowest total damage among Bold/Calm/Serious)"
             )
-            report_multi(valid[winner], primary=True, tuner=parsed["tuner"])
+            report_multi(valid[winner], parsed, primary=True)
 
             if winner != "Serious" and "Serious" in valid:
                 print("\nDefender nature: Serious  (neutral fallback, for comparison)")
-                report_multi(valid["Serious"], primary=False, tuner=parsed["tuner"])
+                report_multi(valid["Serious"], parsed, primary=False)

@@ -10,6 +10,8 @@ from core.shared import (
     budget_cap,
     calc_damage,
     iter_spreads,
+    meets_survival,
+    survival_odds,
 )
 
 
@@ -62,6 +64,26 @@ class BudgetCapTest(unittest.TestCase):
     def test_budget_trimmed_by_existing(self):
         self.assertEqual(budget_cap(40, 32, 64), 24)
         self.assertEqual(budget_cap(50, 32, 66), 16)
+
+
+class SurvivalTest(unittest.TestCase):
+    def test_odds_convolve_independent_hits(self):
+        # sums 2, 3, 3, 4 -> three of four combinations stay below 4
+        self.assertEqual(survival_odds([[1, 2], [1, 2]], 4), (3, 4))
+        self.assertEqual(survival_odds([[10]], 10), (0, 1))
+        self.assertEqual(survival_odds([[0]], 1), (1, 1))
+
+    def test_meets_survival_threshold(self):
+        self.assertTrue(meets_survival((3, 4), 12))  # 75% == 12/16
+        self.assertFalse(meets_survival((3, 4), 13))
+        self.assertTrue(meets_survival((16, 16), 16))
+        self.assertFalse(meets_survival((15, 16), 16))
+
+    def test_sixteen_matches_max_roll(self):
+        rolls = [list(range(80, 96)), list(range(40, 56))]
+        for hp in range(130, 160):
+            odds = survival_odds(rolls, hp)
+            self.assertEqual(meets_survival(odds, 16), 95 + 55 < hp)
 
 
 class BridgeTest(unittest.TestCase):

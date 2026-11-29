@@ -62,6 +62,13 @@ IS_AURORA_VEIL = False  # active for the defender's side
 IS_HELPING_HAND = False  # active for the attackers' side
 IS_FRIEND_GUARD = False  # active for the defender's side
 
+# How many of the 16 damage rolls the defender must survive for a spread to
+# count as surviving (survive.py, and TUNER without a tolerance). With several
+# attackers every roll combination is weighed exactly: the chance of surviving
+# their combined damage must be at least SURVIVE_ROLLS/16. 16 = survive even
+# the summed max rolls.
+SURVIVE_ROLLS = 16
+
 # Among all spreads within TOLERANCE percentage points of the optimal combined
 # damage, pick the one that maximises PRIORITY's SP instead of the outright
 # lowest-damage spread. Omit TOLERANCE to instead maximise PRIORITY's SP among

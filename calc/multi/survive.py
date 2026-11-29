@@ -1,12 +1,19 @@
 # Minimum-SP-to-survive finder for multi-attacker scenarios.
 # Finds the smallest total SP spend across HP + whichever of DEF/SPD are in
-# play where the combined max damage roll from all attackers doesn't KO.
+# play where the combined damage from all attackers doesn't KO -- on their
+# summed max rolls, or on at least config.SURVIVE_ROLLS/16 of roll outcomes.
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core.shared import ROOT_DIR, OUTPUTS_FILE, iter_spreads
+from core.shared import (
+    ROOT_DIR,
+    OUTPUTS_FILE,
+    iter_spreads,
+    meets_survival,
+    survival_line,
+)
 
 from calc import (
     parse_config_multi,
@@ -42,7 +49,7 @@ def find_min_sp_multi(parsed: dict, nature: str) -> dict:
             if best_effort is None or point["total_pct"] < best_effort["total_pct"]:
                 best_effort = point
 
-            if point["total_dmg"] < point["HP"]:
+            if meets_survival(point["odds"], parsed["survive_rolls"]):
                 survivors.append(point)
 
         if survivors:
@@ -55,7 +62,7 @@ def find_min_sp_multi(parsed: dict, nature: str) -> dict:
     return {"stats_used": stats_used, "best": best_effort, "evaluated": evaluated}
 
 
-def report(result, nature, primary: bool = True):
+def report(result, nature, survive_rolls, primary: bool = True):
     stats_used = result["stats_used"]
     best = result["best"]
 
@@ -63,7 +70,12 @@ def report(result, nature, primary: bool = True):
         OUTPUTS_FILE.write_text("".join(line + "\n" for line in result["evaluated"]))
 
     print(f"\nDefender nature: {nature}")
-    print("MINIMUM SP TO SURVIVE" if best["survives"] else "NOT SURVIVABLE")
+    if not best["survives"]:
+        print("NOT SURVIVABLE")
+    elif survive_rolls < 16:
+        print(f"MINIMUM SP TO SURVIVE >= {survive_rolls}/16 ROLLS")
+    else:
+        print("MINIMUM SP TO SURVIVE")
     print(f"  Spread:  {_spread_label(stats_used, best)}")
     print_attacker_lines(best)
     total_pct = best["total_dmg"] / best["HP"] * 100
@@ -71,6 +83,8 @@ def report(result, nature, primary: bool = True):
         f"  Combined:  {best['total_dmg']} / {best['HP']} HP"
         f"  ({total_pct:.1f}% dealt, {100 - total_pct:.1f}% remaining, total +{best['total']} SP)"
     )
+    if survive_rolls < 16:
+        print(survival_line(best["odds"]))
 
     if primary:
         print()
@@ -79,10 +93,11 @@ def report(result, nature, primary: bool = True):
 
 if __name__ == "__main__":
     parsed = parse_config_multi()
+    survive_rolls = parsed["survive_rolls"]
 
     if parsed["defender_nature"] is not None:
         nature = parsed["defender_nature"]
-        report(find_min_sp_multi(parsed, nature), nature, primary=True)
+        report(find_min_sp_multi(parsed, nature), nature, survive_rolls, primary=True)
     else:
         candidates = {n: find_min_sp_multi(parsed, n) for n in NATURE_CANDIDATES}
         survivable = {n: r for n, r in candidates.items() if r["best"]["survives"]}
@@ -96,7 +111,7 @@ if __name__ == "__main__":
                 candidates, lambda n: candidates[n]["best"]["total_pct"]
             )
 
-        report(candidates[winner], winner, primary=True)
+        report(candidates[winner], winner, survive_rolls, primary=True)
 
         if winner != "Serious":
-            report(candidates["Serious"], "Serious", primary=False)
+            report(candidates["Serious"], "Serious", survive_rolls, primary=False)

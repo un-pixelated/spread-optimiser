@@ -1,12 +1,19 @@
 # Minimum-SP-to-survive finder for Pokémon Champions
 # Ignores config.BUDGET/config.TUNER — finds the smallest total SP spend
-# (across HP + DEFENSIVE_STAT) where the max damage roll doesn't KO.
+# (across HP + DEFENSIVE_STAT) where the hit doesn't KO -- on its max roll, or
+# on at least config.SURVIVE_ROLLS of its 16 rolls.
 
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core.shared import ROOT_DIR, OUTPUTS_FILE, iter_spreads
+from core.shared import (
+    ROOT_DIR,
+    OUTPUTS_FILE,
+    iter_spreads,
+    meets_survival,
+    survival_line,
+)
 
 from calc import parse_config, resolve_defender_natures, evaluate, spread_line
 
@@ -44,7 +51,7 @@ def find_min_sp(
             if best is None or point["damage_dealt"] < best["damage_dealt"]:
                 best = point
 
-            if point["DMG"] < point["HP"]:
+            if meets_survival(point["odds"], parsed["survive_rolls"]):
                 survivors.append(point)
 
         if survivors:
@@ -64,6 +71,7 @@ def find_min_sp(
 if __name__ == "__main__":
     parsed = parse_config()
     def_stat = parsed["defensive_stat"]
+    survive_rolls = parsed["survive_rolls"]
     for nature, label, primary in resolve_defender_natures(
         parsed["defender_nature"], def_stat
     ):
@@ -77,12 +85,19 @@ if __name__ == "__main__":
             print("NOT SURVIVABLE")
         else:
             pct = result["DMG"] / result["HP"] * 100
-            print("MINIMUM SP TO SURVIVE" if result["survives"] else "NOT SURVIVABLE")
+            if not result["survives"]:
+                print("NOT SURVIVABLE")
+            elif survive_rolls < 16:
+                print(f"MINIMUM SP TO SURVIVE >= {survive_rolls}/16 ROLLS")
+            else:
+                print("MINIMUM SP TO SURVIVE")
             print(spread_line(result, def_stat, f", total +{result['total']} SP"))
             print(
                 f"  Damage:  {result['DMG']} / {result['HP']} HP"
                 f"  ({pct:.1f}% dealt, {100 - pct:.1f}% remaining)"
             )
+            if survive_rolls < 16:
+                print(survival_line(result["odds"]))
             print(f"  Desc:    {result['desc']}")
 
         if primary:

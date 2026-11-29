@@ -44,6 +44,7 @@ SINGLE_BASE = {
     "IS_HELPING_HAND": False,
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
+    "SURVIVE_ROLLS": 16,
 }
 
 FLUTTER_MANE = {
@@ -112,6 +113,7 @@ MULTI_BASE = {
     "IS_HELPING_HAND": False,
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
+    "SURVIVE_ROLLS": 16,
 }
 
 # case name -> (script, config)
@@ -137,6 +139,20 @@ CASES = {
             "EXISTING_DEF_SP": 20,
             "WEATHER": "Sand",
             "IS_REFLECT": True,
+        },
+    ),
+    "single_survive_rolls": (
+        "calc/single/survive.py",
+        {**SINGLE_BASE, "ATTACKER_BOOST": 2, "SURVIVE_ROLLS": 14},
+    ),
+    "single_tuner_rolls": (
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            "ATTACKER_BOOST": 2,
+            "BUDGET": 22,
+            "SURVIVE_ROLLS": 8,
+            "TUNER": {"priority": "hp"},
         },
     ),
     "single_aurora_veil": (
@@ -191,6 +207,14 @@ CASES = {
                 },
                 RILLABOOM,
             ],
+        },
+    ),
+    "multi_survive_rolls": (
+        "calc/multi/survive.py",
+        {
+            **MULTI_BASE,
+            "ATTACKERS": [{**URSHIFU, "item": None}, FLUTTER],
+            "SURVIVE_ROLLS": 14,
         },
     ),
     "multi_survive_auto": (

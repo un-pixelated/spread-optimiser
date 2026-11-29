@@ -42,6 +42,15 @@ function checkName(table, name, label) {
   if (name && !table.get(toID(name))) throw new Error(`unknown ${label} '${name}'`);
 }
 
+// result.damage as a list of independent hits, each a list of equally likely
+// rolls: a number is one fixed hit, a 16-roll array one hit, a short array
+// several fixed hits, and a nested array (e.g. Parental Bond) one list per hit.
+function rollDistributions(d) {
+  if (typeof d === "number") return [[d]];
+  if (typeof d[0] === "number") return d.length >= 16 ? [d] : d.map((x) => [x]);
+  return d;
+}
+
 function handle({ attacker, defender, move, field }) {
   for (const [p, role] of [[attacker, "attacker"], [defender, "defender"]]) {
     checkName(gen.species, p.name, `${role} Pokemon`);
@@ -74,7 +83,7 @@ function handle({ attacker, defender, move, field }) {
 
   const result = calculate(gen, atk, def, mv, fd);
   return {
-    rolls: result.damage,
+    rolls: rollDistributions(result.damage),
     max: result.range()[1],
     defenderBaseHp: def.species.baseStats.hp,
     // err=false: a 0-damage hit (immunity) must not throw while describing it

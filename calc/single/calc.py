@@ -16,6 +16,10 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_survive_rolls,
+    meets_survival,
+    survival_line,
+    survival_odds,
     check_sp_cap,
     VALID_NATURES,
 )
@@ -27,7 +31,8 @@ import config
 # optimum, pick the one that maximises the prioritised stat's SP.
 # Ties broken by maximising the other stat. If `tolerance` is omitted,
 # skip the near-optimal filter entirely and instead maximise the
-# prioritised stat's SP among only the spreads that survive the hit.
+# prioritised stat's SP among only the spreads that survive the hit
+# (at least `survive_rolls` of its 16 damage rolls).
 
 
 def tune(
@@ -35,12 +40,13 @@ def tune(
     def_stat: str,
     priority: str,  # 'hp' or def_stat
     tolerance: float | None,  # percentage points, e.g. 0.5 means ±0.5%; or None
+    survive_rolls: int,
 ) -> dict | None:
     if not results:
         return None
 
     if tolerance is None:
-        candidates = [r for r in results if r["damage_dealt"] < 1]
+        candidates = [r for r in results if meets_survival(r["odds"], survive_rolls)]
     else:
         best_pct = min(r["damage_dealt"] for r in results) * 100
         threshold = best_pct + tolerance  # we accept up to this % damage
@@ -81,6 +87,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
         "DMG": DMG,
         "HP": HP,
         "desc": result["desc"],
+        "odds": survival_odds(result["rolls"], HP),
     }
 
 
@@ -104,15 +111,18 @@ def print_optimal(optimal, def_stat):
     print(f"  Desc:    {optimal['desc']}")
 
 
-def print_tuned(rows, optimal, def_stat, tuner):
+def print_tuned(rows, optimal, def_stat, tuner, survive_rolls):
     priority = tuner["priority"]  # 'hp' or def_stat
     tolerance = tuner.get("tolerance")  # percentage points, optional
 
-    tuned = tune(rows, def_stat, priority, tolerance)
+    tuned = tune(rows, def_stat, priority, tolerance, survive_rolls)
 
     print()
     if tolerance is None:
-        print(f"TUNED  (priority: {priority.upper()}, max SP among survivors)")
+        among = "survivors"
+        if survive_rolls < 16:
+            among += f" of >= {survive_rolls}/16 rolls"
+        print(f"TUNED  (priority: {priority.upper()}, max SP among {among})")
     else:
         print(f"TUNED  (priority: {priority.upper()}, tolerance: +{tolerance}%)")
 
@@ -133,6 +143,8 @@ def print_tuned(rows, optimal, def_stat, tuner):
             f"  Damage:  {tuned['DMG']} / {tuned['HP']} HP"
             f"  ({t_pct:.1f}% dealt, {100 - t_pct:.1f}% remaining, +{sacrifice:.2f}% vs optimal)"
         )
+        if survive_rolls < 16:
+            print(survival_line(tuned["odds"]))
         print(f"  Desc:    {tuned['desc']}")
 
 
@@ -176,7 +188,7 @@ def optimise(
     print_optimal(optimal, def_stat)
 
     if parsed["tuner"]:
-        print_tuned(rows, optimal, def_stat, parsed["tuner"])
+        print_tuned(rows, optimal, def_stat, parsed["tuner"], parsed["survive_rolls"])
 
     if primary:
         print()
@@ -233,6 +245,7 @@ def parse_config() -> dict:
             f"config.TUNER['priority'] {config.TUNER['priority']!r} must be one of "
             f"{tracked} (HP or the DEFENSIVE_STAT being optimised)"
         )
+    check_survive_rolls(config.SURVIVE_ROLLS)
     check_status(config.ATTACKER_STATUS, "config.ATTACKER_STATUS")
     check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
     # The 66-total-across-all-stats cap never needs a separate check here:
@@ -271,6 +284,7 @@ def parse_config() -> dict:
         "move": move,
         "field": build_field(config),
         "tuner": config.TUNER,
+        "survive_rolls": config.SURVIVE_ROLLS,
     }
 
 

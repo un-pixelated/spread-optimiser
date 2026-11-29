@@ -85,6 +85,42 @@ def build_defender(name, nature, item, ability, status, sp, boost_stat, boost) -
     }
 
 
+def survival_odds(distributions, hp) -> tuple[int, int]:
+    """(surviving, total): of every equally likely combination of rolls across
+    `distributions` (independent hits, each a list of equally likely rolls),
+    how many sum to less than `hp`. Exact integer counts, so a multi-attacker
+    check never depends on float rounding."""
+    sums = {0: 1}
+    for dist in distributions:
+        combined = {}
+        for subtotal, count in sums.items():
+            for roll in dist:
+                combined[subtotal + roll] = combined.get(subtotal + roll, 0) + count
+        sums = combined
+    surviving = sum(count for subtotal, count in sums.items() if subtotal < hp)
+    return surviving, sum(sums.values())
+
+
+def meets_survival(odds, survive_rolls) -> bool:
+    """True if `odds` survives at least `survive_rolls` out of 16. At 16 this
+    is exactly "the max roll (summed across attackers) is below HP"."""
+    surviving, total = odds
+    return surviving * 16 >= survive_rolls * total
+
+
+def survival_line(odds) -> str:
+    """Console line for a spread's exact survival chance (shown only when
+    SURVIVE_ROLLS < 16 -- at 16 survival is all-or-nothing on the max roll)."""
+    surviving, total = odds
+    return f"  Survives:  {surviving / total * 100:.1f}% of damage rolls"
+
+
+def check_survive_rolls(value):
+    assert (
+        isinstance(value, int) and 1 <= value <= 16
+    ), f"config.SURVIVE_ROLLS {value!r} must be an integer from 1 to 16"
+
+
 def budget_cap(existing_total: int, budget: int, hard_cap: int) -> int:
     """SP a sweep may actually spend, given SPs already invested.
 
