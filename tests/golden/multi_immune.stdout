@@ -1,0 +1,12 @@
+
+Defender nature: Careful
+
+OPTIMAL
+  Spread:  1 HP / 31 DEF  (+1 HP / +31 DEF)
+  Move 1 (Garchomp — Earthquake):  0 / 174 HP  (0.0%)
+    Garchomp Earthquake vs. Corviknight: 0-0 (0 - 0%)
+  Move 2 (Urshifu-Rapid-Strike — Aqua Jet):  52 / 174 HP  (29.9%)
+    256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 8 HP / 248 Def Corviknight: 43-52 (24.7 - 29.8%) -- 0.3% chance to 4HKO after Leftovers recovery
+  Combined:  52 / 174 HP  (29.9% dealt, 70.1% remaining)
+
+Sweep log: outputs/tests/outputs.txt

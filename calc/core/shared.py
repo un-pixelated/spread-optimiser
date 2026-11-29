@@ -48,7 +48,16 @@ def calc_damage(attacker, defender, move, field) -> dict:
     )
     _node.stdin.write(payload)
     _node.stdin.flush()
-    return json.loads(_node.stdout.readline())
+    line = _node.stdout.readline()
+    if not line:
+        raise RuntimeError("damage-calc bridge (bridge.js) exited unexpectedly")
+    result = json.loads(line)
+    if "error" in result:
+        raise RuntimeError(
+            f"damage calc failed for {attacker['name']} {move['name']} -> "
+            f"{defender['name']}: {result['error']}"
+        )
+    return result
 
 
 def calc_hp(base: int, sp: int) -> int:

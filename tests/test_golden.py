@@ -153,6 +153,19 @@ CASES = {
             "TUNER": {"priority": "hp", "tolerance": 1.0},
         },
     ),
+    "multi_immune": (
+        "calc/multi/calc.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NAME": "Corviknight",
+            "DEFENDER_ITEM": "Leftovers",
+            "DEFENDER_ABILITY": "Pressure",
+            "ATTACKERS": [
+                attacker("Garchomp", "Jolly", None, None, "atk", "Earthquake", "def"),
+                URSHIFU,
+            ],
+        },
+    ),
     "multi_survive_auto": (
         "calc/multi/survive.py",
         {

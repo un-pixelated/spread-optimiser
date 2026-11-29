@@ -7,45 +7,51 @@ const {
   Pokemon,
   Move,
   Field,
+  toID,
 } = require("@smogon/calc");
 
 const gen = Generations.get(9);
 const readline = require("readline");
+
+// stdout is the response channel -- route any library logging to stderr.
+console.log = console.error;
 
 const rl = readline.createInterface({
   input: process.stdin,
   crlfDelay: Infinity,
 });
 
-rl.on("line", (line) => {
-  line = line.trim();
-  if (!line) return;
-
-  const { attacker, defender, move, field } = JSON.parse(line);
-
-  const atk = new Pokemon(gen, attacker.name, {
+// SP -> EV is x8; level is fixed at 50 (Champions).
+function makePokemon(p) {
+  return new Pokemon(gen, p.name, {
     level: 50,
-    nature: attacker.nature ?? "Hardy",
-    item: attacker.item,
-    ability: attacker.ability,
-    status: attacker.status,
+    nature: p.nature ?? "Hardy",
+    item: p.item,
+    ability: p.ability,
+    status: p.status,
     evs: Object.fromEntries(
-      Object.entries(attacker.sp ?? {}).map(([k, v]) => [k, v * 8]),
+      Object.entries(p.sp ?? {}).map(([k, v]) => [k, v * 8]),
     ),
-    boosts: attacker.boosts ?? {},
+    boosts: p.boosts ?? {},
   });
+}
 
-  const def = new Pokemon(gen, defender.name, {
-    level: 50,
-    nature: defender.nature ?? "Hardy",
-    item: defender.item,
-    ability: defender.ability,
-    status: defender.status,
-    evs: Object.fromEntries(
-      Object.entries(defender.sp ?? {}).map(([k, v]) => [k, v * 8]),
-    ),
-    boosts: defender.boosts ?? {},
-  });
+// @smogon/calc crashes opaquely on an unknown species and silently deals 0
+// damage with an unknown move/item/ability, so check every name up front.
+function checkName(table, name, label) {
+  if (name && !table.get(toID(name))) throw new Error(`unknown ${label} '${name}'`);
+}
+
+function handle({ attacker, defender, move, field }) {
+  for (const [p, role] of [[attacker, "attacker"], [defender, "defender"]]) {
+    checkName(gen.species, p.name, `${role} Pokemon`);
+    checkName(gen.items, p.item, `${role} item`);
+    checkName(gen.abilities, p.ability, `${role} ability`);
+  }
+  checkName(gen.moves, move.name, "move");
+
+  const atk = makePokemon(attacker);
+  const def = makePokemon(defender);
 
   const mv = new Move(gen, move.name, {
     isCrit: move.isCrit ?? false,
@@ -67,17 +73,24 @@ rl.on("line", (line) => {
   });
 
   const result = calculate(gen, atk, def, mv, fd);
-  const [min, max] = result.range();
+  return {
+    rolls: result.damage,
+    max: result.range()[1],
+    defenderBaseHp: def.species.baseStats.hp,
+    // err=false: a 0-damage hit (immunity) must not throw while describing it
+    desc: result.fullDesc("%", false),
+  };
+}
 
-  process.stdout.write(
-    JSON.stringify({
-      rolls: result.damage,
-      min,
-      max,
-      defenderBaseHp: def.species.baseStats.hp,
-      moveType: mv.type,
-      desc: result.desc(),
-      koChance: result.kochance().text,
-    }) + "\n",
-  );
+rl.on("line", (line) => {
+  line = line.trim();
+  if (!line) return;
+
+  let response;
+  try {
+    response = handle(JSON.parse(line));
+  } catch (e) {
+    response = { error: e.message };
+  }
+  process.stdout.write(JSON.stringify(response) + "\n");
 });

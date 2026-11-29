@@ -4,7 +4,13 @@ from math import comb
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "calc"))
-from core.shared import PER_STAT_CAP, TOTAL_CAP, budget_cap, iter_spreads
+from core.shared import (
+    PER_STAT_CAP,
+    TOTAL_CAP,
+    budget_cap,
+    calc_damage,
+    iter_spreads,
+)
 
 
 class IterSpreadsTest(unittest.TestCase):
@@ -56,6 +62,26 @@ class BudgetCapTest(unittest.TestCase):
     def test_budget_trimmed_by_existing(self):
         self.assertEqual(budget_cap(40, 32, 64), 24)
         self.assertEqual(budget_cap(50, 32, 66), 16)
+
+
+class BridgeTest(unittest.TestCase):
+    ATTACKER = {"name": "Garchomp", "sp": {"atk": 32}}
+    DEFENDER = {"name": "Corviknight", "sp": {}}
+
+    def test_unknown_name_raises_and_bridge_survives(self):
+        with self.assertRaisesRegex(RuntimeError, "unknown move 'Earthquak'"):
+            calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Earthquak"}, {})
+        with self.assertRaisesRegex(RuntimeError, "unknown defender Pokemon"):
+            calc_damage(
+                self.ATTACKER, {"name": "Corviknite"}, {"name": "Earthquake"}, {}
+            )
+        # the bridge process is still alive for the next request
+        result = calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Stone Edge"}, {})
+        self.assertGreater(result["max"], 0)
+
+    def test_immunity_is_zero_damage(self):
+        result = calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Earthquake"}, {})
+        self.assertEqual(result["max"], 0)
 
 
 if __name__ == "__main__":
