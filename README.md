@@ -38,7 +38,7 @@ Config fields, in order:
 6. **`ATTACKING_STAT`** — `"atk"`, `"spa"`, or `"def"` (e.g. Body Press). Plus `ATTACKER_BOOST` (-6 to +6) on that stat.
 7. **Move** — name, crit flag.
 8. **`TERRAIN`** — `"Electric"`/`"Grassy"`/`"Misty"`/`"Psychic"`/`None`. Also applies from an ability (e.g. Hadron Engine + Electric terrain).
-9. **Field** — game type, weather, screens, Helping Hand, Friend Guard.
+9. **Field** — game type, weather, screens (`IS_REFLECT`, `IS_LIGHT_SCREEN`, `IS_AURORA_VEIL`), Helping Hand, Friend Guard.
 10. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|DEFENSIVE_STAT, "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of optimal.
 
 **Output**: console prints the optimal spread; `outputs/outputs.txt` logs every split tried.

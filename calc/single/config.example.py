@@ -47,6 +47,7 @@ WEATHER = None  # "Sand", "Sun", "Rain", "Snow", "Harsh Sunshine", "Heavy Rain",
 TERRAIN = None  # "Electric", "Grassy", "Misty", "Psychic", or None
 IS_REFLECT = False
 IS_LIGHT_SCREEN = False
+IS_AURORA_VEIL = False  # active for the defender's side
 IS_HELPING_HAND = False  # active for the attacker's side
 IS_FRIEND_GUARD = False  # active for the defender's side
 

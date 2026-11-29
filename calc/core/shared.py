@@ -219,6 +219,7 @@ def build_field(cfg) -> dict:
         "terrain": cfg.TERRAIN,
         "isReflect": cfg.IS_REFLECT,
         "isLightScreen": cfg.IS_LIGHT_SCREEN,
+        "isAuroraVeil": cfg.IS_AURORA_VEIL,
         "isHelpingHand": cfg.IS_HELPING_HAND,
         "isFriendGuard": cfg.IS_FRIEND_GUARD,
     }

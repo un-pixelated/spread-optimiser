@@ -40,6 +40,7 @@ SINGLE_BASE = {
     "TERRAIN": None,
     "IS_REFLECT": False,
     "IS_LIGHT_SCREEN": False,
+    "IS_AURORA_VEIL": False,
     "IS_HELPING_HAND": False,
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
@@ -107,6 +108,7 @@ MULTI_BASE = {
     "TERRAIN": None,
     "IS_REFLECT": False,
     "IS_LIGHT_SCREEN": False,
+    "IS_AURORA_VEIL": False,
     "IS_HELPING_HAND": False,
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
@@ -136,6 +138,10 @@ CASES = {
             "WEATHER": "Sand",
             "IS_REFLECT": True,
         },
+    ),
+    "single_aurora_veil": (
+        "calc/single/calc.py",
+        {**SINGLE_BASE, "IS_AURORA_VEIL": True},
     ),
     "single_survive_auto": (
         "calc/single/survive.py",
