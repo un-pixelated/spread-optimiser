@@ -31,7 +31,7 @@ import config
 
 
 def tune(
-    results: list[dict],  # list of {HP_SP, DEF_SP, damage_dealt, DMG, HP, desc}
+    results: list[dict],  # evaluate() rows
     def_stat: str,
     priority: str,  # 'hp' or def_stat
     tolerance: float | None,  # percentage points, e.g. 0.5 means ±0.5%; or None
@@ -55,25 +55,60 @@ def tune(
         return max(candidates, key=lambda r: (r[f"{def_stat}_SP"], r["HP_SP"]))
 
 
-def print_optimal(optimal_stats, def_stat, minimum_dealt):
+def evaluate(parsed, nature, spread, deltas) -> dict:
+    """One sweep row: the attack's max roll against `spread`, keyed HP_SP /
+    <stat>_SP / delta_hp / delta_<stat> (shared with survive.py)."""
+    def_stat = parsed["defensive_stat"]
+    defender = build_defender(
+        parsed["defender_name"],
+        nature,
+        parsed["defender_item"],
+        parsed["defender_ability"],
+        parsed["defender_status"],
+        spread,
+        def_stat,
+        parsed["defender_boost"],
+    )
+    result = calc_damage(parsed["attacker"], defender, parsed["move"], parsed["field"])
+    HP = calc_hp(result["defenderBaseHp"], spread["hp"])
+    DMG = result["max"]
+    return {
+        "HP_SP": spread["hp"],
+        f"{def_stat}_SP": spread[def_stat],
+        "delta_hp": deltas["hp"],
+        f"delta_{def_stat}": deltas[def_stat],
+        "damage_dealt": DMG / HP,
+        "DMG": DMG,
+        "HP": HP,
+        "desc": result["desc"],
+    }
+
+
+def spread_line(row, def_stat, suffix="") -> str:
+    stat = def_stat.upper()
+    return (
+        f"  Spread:  {row['HP_SP']} HP / {row[f'{def_stat}_SP']} {stat}"
+        f"  (+{row['delta_hp']} HP / +{row[f'delta_{def_stat}']} {stat}{suffix})"
+    )
+
+
+def print_optimal(optimal, def_stat):
+    minimum_dealt = optimal["damage_dealt"]
     print()
     print("OPTIMAL")
+    print(spread_line(optimal, def_stat))
     print(
-        f"  Spread:  {optimal_stats['HP_SP']} HP / {optimal_stats['DEF_SP']} {def_stat.upper()}"
-        f"  (+{optimal_stats['delta_hp']} HP / +{optimal_stats['delta_def']} {def_stat.upper()})"
-    )
-    print(
-        f"  Damage:  {optimal_stats['DMG']} / {optimal_stats['HP']} HP"
+        f"  Damage:  {optimal['DMG']} / {optimal['HP']} HP"
         f"  ({minimum_dealt * 100:.1f}% dealt, {(1 - minimum_dealt) * 100:.1f}% remaining)"
     )
-    print(f"  Desc:    {optimal_stats['desc']}")
+    print(f"  Desc:    {optimal['desc']}")
 
 
-def print_tuned(all_results, optimal_stats, def_stat, minimum_dealt, tuner):
+def print_tuned(rows, optimal, def_stat, tuner):
     priority = tuner["priority"]  # 'hp' or def_stat
     tolerance = tuner.get("tolerance")  # percentage points, optional
 
-    tuned = tune(all_results, def_stat, priority, tolerance)
+    tuned = tune(rows, def_stat, priority, tolerance)
 
     print()
     if tolerance is None:
@@ -87,20 +122,13 @@ def print_tuned(all_results, optimal_stats, def_stat, minimum_dealt, tuner):
             if tolerance is None
             else "  No spread found within tolerance."
         )
-    elif (
-        tuned["HP_SP"] == optimal_stats["HP_SP"]
-        and tuned[f"{def_stat}_SP"] == optimal_stats["DEF_SP"]
-    ):
+    elif tuned is optimal:
         print("  No different spread found — same as optimal.")
     else:
         t_pct = tuned["damage_dealt"] * 100
-        opt_pct = minimum_dealt * 100
-        sacrifice = t_pct - opt_pct
+        sacrifice = t_pct - optimal["damage_dealt"] * 100
 
-        print(
-            f"  Spread:  {tuned['HP_SP']} HP / {tuned[f'{def_stat}_SP']} {def_stat.upper()}"
-            f"  (+{tuned['delta_hp']} HP / +{tuned[f'delta_{def_stat}']} {def_stat.upper()})"
-        )
+        print(spread_line(tuned, def_stat))
         print(
             f"  Damage:  {tuned['DMG']} / {tuned['HP']} HP"
             f"  ({t_pct:.1f}% dealt, {100 - t_pct:.1f}% remaining, +{sacrifice:.2f}% vs optimal)"
@@ -109,106 +137,52 @@ def print_tuned(all_results, optimal_stats, def_stat, minimum_dealt, tuner):
 
 
 def optimise(
-    attacker: dict,
-    defender_name: str,
-    defender_nature: str,
-    defender_ability: str,
-    defender_item: str | None,
-    def_stat: str,
-    defender_boost: int,
-    defender_status: str | None,
-    existing_hp: int,
-    existing_def: int,
-    budget: int,
-    move: dict,
-    field: dict,
-    tuner: (
-        dict | None
-    ) = None,  # {'priority': 'hp'|def_stat, 'tolerance': float?} or None
+    parsed: dict,
+    nature: str,
     primary: bool = True,  # writes outputs.txt; False for comparison-only runs
-) -> float:
-    all_results = []
-    log_lines = []
-    optimal_stats = {}
-    minimum_dealt = float("inf")
+) -> float | None:
+    def_stat = parsed["defensive_stat"]
+    existing_hp, existing_def = parsed["existing_hp"], parsed["existing_def"]
 
     # Spread enumeration + the 32/stat and 66-total caps live in iter_spreads;
     # this branch tracks only HP + def_stat, so budget_cap's 64 (2 x 32) ceiling
     # already keeps the total under 66. The user may forget to reduce the budget
     # after adding existing SPs -- budget_cap spends only what still fits.
     existing = {"hp": existing_hp, def_stat: existing_def}
-    cap = budget_cap(existing_hp + existing_def, budget, 64)
-    for spread, deltas in iter_spreads(existing, [def_stat], cap):
-        HP_SP = spread["hp"]
-        DEF_SP = spread[def_stat]
-        delta_hp = deltas["hp"]
-        delta_def = deltas[def_stat]
-
-        defender = build_defender(
-            defender_name,
-            defender_nature,
-            defender_item,
-            defender_ability,
-            defender_status,
-            spread,
-            def_stat,
-            defender_boost,
-        )
-        result = calc_damage(attacker, defender, move, field)
-        HP = calc_hp(result["defenderBaseHp"], HP_SP)
-        DMG = result["max"]
-        damage_dealt = DMG / HP
-
-        all_results.append(
-            {
-                "HP_SP": HP_SP,
-                f"{def_stat}_SP": DEF_SP,
-                "delta_hp": delta_hp,
-                f"delta_{def_stat}": delta_def,
-                "damage_dealt": damage_dealt,
-                "DMG": DMG,
-                "HP": HP,
-                "desc": result["desc"],
-            }
-        )
-
-        if primary:
-            log_lines.append(
-                f"+{delta_hp:>2} HP / +{delta_def:>2} {def_stat.upper()}  "
-                f"(totals {HP_SP}/{DEF_SP}) -> {damage_dealt * 100:.2f}%  [{result['desc']}]"
-            )
-
-        if damage_dealt < minimum_dealt:
-            minimum_dealt = damage_dealt
-            optimal_stats = {
-                "HP_SP": HP_SP,
-                "DEF_SP": DEF_SP,
-                "delta_hp": delta_hp,
-                "delta_def": delta_def,
-                "DMG": DMG,
-                "HP": HP,
-                "desc": result["desc"],
-            }
+    cap = budget_cap(existing_hp + existing_def, parsed["budget"], 64)
+    rows = [
+        evaluate(parsed, nature, spread, deltas)
+        for spread, deltas in iter_spreads(existing, [def_stat], cap)
+    ]
 
     if primary:
-        OUTPUTS_FILE.write_text("".join(line + "\n" for line in log_lines))
+        OUTPUTS_FILE.write_text(
+            "".join(
+                f"+{r['delta_hp']:>2} HP / +{r[f'delta_{def_stat}']:>2} {def_stat.upper()}  "
+                f"(totals {r['HP_SP']}/{r[f'{def_stat}_SP']}) -> {r['damage_dealt'] * 100:.2f}%"
+                f"  [{r['desc']}]\n"
+                for r in rows
+            )
+        )
 
-    if not optimal_stats:
+    if not rows:
         print(
             "No valid spread found — check your existing SPs / budget don't push either stat past 32."
         )
         return None
 
-    print_optimal(optimal_stats, def_stat, minimum_dealt)
+    # min() keeps the first of equal minima, same as a strict `<` scan
+    optimal = min(rows, key=lambda r: r["damage_dealt"])
+    print_optimal(optimal, def_stat)
 
-    if tuner:
-        print_tuned(all_results, optimal_stats, def_stat, minimum_dealt, tuner)
+    if parsed["tuner"]:
+        print_tuned(rows, optimal, def_stat, parsed["tuner"])
 
     if primary:
         print()
         print(f"Sweep log: {OUTPUTS_FILE.relative_to(ROOT_DIR)}")
 
-    return minimum_dealt
+    return optimal["damage_dealt"]
 
 
 # Natures that boost the stat a move actually hits. Any nature in this table is
@@ -301,20 +275,4 @@ if __name__ == "__main__":
     ):
         if label:
             print(f"\nDefender nature: {nature}  ({label})")
-        optimise(
-            parsed["attacker"],
-            parsed["defender_name"],
-            nature,
-            parsed["defender_ability"],
-            parsed["defender_item"],
-            parsed["defensive_stat"],
-            parsed["defender_boost"],
-            parsed["defender_status"],
-            parsed["existing_hp"],
-            parsed["existing_def"],
-            parsed["budget"],
-            parsed["move"],
-            parsed["field"],
-            tuner=parsed["tuner"],
-            primary=primary,
-        )
+        optimise(parsed, nature, primary=primary)

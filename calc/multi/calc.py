@@ -124,50 +124,44 @@ def parse_config_multi() -> dict:
     }
 
 
-def _hit(defender_name, nature, item, ability, status, spread, atk_entry, field):
-    defender = build_defender(
-        defender_name,
-        nature,
-        item,
-        ability,
-        status,
-        spread,
-        atk_entry["defensive_stat"],
-        atk_entry["defender_boost"],
-    )
-    return calc_damage(atk_entry["attacker"], defender, atk_entry["move"], field)
+def tracked(parsed):
+    """(stats_used, existing): HP plus only the defensive stats some attacker
+    actually hits -- 1 or 2 of DEF/SPD no matter how many attackers."""
+    stats_used = sorted({a["defensive_stat"] for a in parsed["attackers"]})
+    all_existing = {"def": parsed["existing_def"], "spd": parsed["existing_spd"]}
+    existing = {"hp": parsed["existing_hp"], **{s: all_existing[s] for s in stats_used}}
+    return stats_used, existing
 
 
-def evaluate(
-    attackers,
-    defender_name,
-    defender_nature,
-    defender_item,
-    defender_ability,
-    defender_status,
-    spread,
-    field,
-):
+def evaluate(parsed, nature, spread, deltas) -> dict:
     """Sum every attacker's max-roll damage against one spread.
 
-    Returns (HP, per_attacker, total_dmg). HP is computed once from the first
-    result's base HP and the spread's HP SP. Shared by optimise_multi() and
-    survive.py's find_min_sp_multi().
+    Returns a sweep row keyed HP_SP + delta_hp, plus <stat>_SP + delta_<stat>
+    for each tracked stat. HP is computed once from the first result's base HP
+    and the spread's HP SP. Shared by optimise_multi() and survive.py's
+    find_min_sp_multi().
     """
+    row = {"HP_SP": spread["hp"], "delta_hp": deltas["hp"]}
+    for stat in spread:
+        if stat != "hp":
+            row[f"{stat}_SP"] = spread[stat]
+            row[f"delta_{stat}"] = deltas[stat]
+
     HP = None
     total_dmg = 0
     per_attacker = []
-    for a in attackers:
-        result = _hit(
-            defender_name,
-            defender_nature,
-            defender_item,
-            defender_ability,
-            defender_status,
+    for a in parsed["attackers"]:
+        defender = build_defender(
+            parsed["defender_name"],
+            nature,
+            parsed["defender_item"],
+            parsed["defender_ability"],
+            parsed["defender_status"],
             spread,
-            a,
-            field,
+            a["defensive_stat"],
+            a["defender_boost"],
         )
+        result = calc_damage(a["attacker"], defender, a["move"], parsed["field"])
         if HP is None:
             HP = calc_hp(result["defenderBaseHp"], spread["hp"])
         dmg = result["max"]
@@ -180,71 +174,32 @@ def evaluate(
                 "desc": result["desc"],
             }
         )
-    return HP, per_attacker, total_dmg
 
-
-def _make_row(spread, deltas, HP, per_attacker, total_dmg, total_pct):
-    """Assemble a sweep row keyed the way _spread_label/report_multi expect:
-    HP_SP + delta_hp, plus <stat>_SP + delta_<stat> for each tracked stat."""
-    row = {"HP_SP": spread["hp"], "delta_hp": deltas["hp"]}
-    for stat in spread:
-        if stat == "hp":
-            continue
-        row[f"{stat}_SP"] = spread[stat]
-        row[f"delta_{stat}"] = deltas[stat]
     row["HP"] = HP
     row["per_attacker"] = per_attacker
     row["total_dmg"] = total_dmg
-    row["total_pct"] = total_pct
+    row["total_pct"] = total_dmg / HP
     return row
 
 
-def optimise_multi(
-    attackers: list[dict],
-    defender_name: str,
-    defender_nature: str,
-    defender_item: str | None,
-    defender_ability: str | None,
-    defender_status: str | None,
-    existing_hp: int,
-    existing_def: int,
-    existing_spd: int,
-    budget: int,
-    field: dict,
-) -> dict | None:
-    stats_used = sorted({a["defensive_stat"] for a in attackers})
-    # Track HP + only the defensive stats actually in play. With one stat the
-    # 2 x 32 = 64 ceiling already sits under the 66-total cap; with two, 66 is
-    # the binding ceiling (3 x 32 = 96 would overshoot it). iter_spreads owns
-    # the 32-per-stat and 66-total enforcement either way.
+def optimise_multi(parsed: dict, nature: str) -> dict | None:
+    stats_used, existing = tracked(parsed)
+    # With one tracked stat the 2 x 32 = 64 ceiling already sits under the
+    # 66-total cap; with two, 66 is the binding ceiling (3 x 32 = 96 would
+    # overshoot it). iter_spreads owns the 32-per-stat and 66-total
+    # enforcement either way.
     hard_cap = 64 if len(stats_used) == 1 else 66
-    all_existing = {"hp": existing_hp, "def": existing_def, "spd": existing_spd}
-    existing = {"hp": existing_hp, **{s: all_existing[s] for s in stats_used}}
-    cap = budget_cap(sum(existing.values()), budget, hard_cap)
+    cap = budget_cap(sum(existing.values()), parsed["budget"], hard_cap)
 
-    sweep = []
-    best = None
-    for spread, deltas in iter_spreads(existing, stats_used, cap):
-        HP, per_attacker, total_dmg = evaluate(
-            attackers,
-            defender_name,
-            defender_nature,
-            defender_item,
-            defender_ability,
-            defender_status,
-            spread,
-            field,
-        )
-        total_pct = total_dmg / HP
-        row = _make_row(spread, deltas, HP, per_attacker, total_dmg, total_pct)
-        sweep.append(row)
-
-        if best is None or total_pct < best["total_pct"]:
-            best = row
-
-    if best is None:
+    sweep = [
+        evaluate(parsed, nature, spread, deltas)
+        for spread, deltas in iter_spreads(existing, stats_used, cap)
+    ]
+    if not sweep:
         return None
 
+    # min() keeps the first of equal minima, same as a strict `<` scan
+    best = min(sweep, key=lambda r: r["total_pct"])
     return {"stats_used": stats_used, "sweep": sweep, "best": best}
 
 
@@ -371,9 +326,9 @@ def report_multi(result: dict, primary: bool, tuner: dict | None = None):
     best = result["best"]
 
     if primary:
-        with open(OUTPUTS_FILE, "w") as sweep_log:
-            for row in result["sweep"]:
-                sweep_log.write(sweep_log_line(stats_used, row) + "\n")
+        OUTPUTS_FILE.write_text(
+            "".join(sweep_log_line(stats_used, row) + "\n" for row in result["sweep"])
+        )
 
     print()
     print("OPTIMAL")
@@ -396,31 +351,16 @@ def report_multi(result: dict, primary: bool, tuner: dict | None = None):
 if __name__ == "__main__":
     parsed = parse_config_multi()
 
-    def run(nature):
-        return optimise_multi(
-            parsed["attackers"],
-            parsed["defender_name"],
-            nature,
-            parsed["defender_item"],
-            parsed["defender_ability"],
-            parsed["defender_status"],
-            parsed["existing_hp"],
-            parsed["existing_def"],
-            parsed["existing_spd"],
-            parsed["budget"],
-            parsed["field"],
-        )
-
     if parsed["defender_nature"] is not None:
         nature = parsed["defender_nature"]
         print(f"\nDefender nature: {nature}")
-        result = run(nature)
+        result = optimise_multi(parsed, nature)
         if result is None:
             print(NO_SPREAD_MSG)
         else:
             report_multi(result, primary=True, tuner=parsed["tuner"])
     else:
-        candidates = {nature: run(nature) for nature in NATURE_CANDIDATES}
+        candidates = {n: optimise_multi(parsed, n) for n in NATURE_CANDIDATES}
         valid = {nature: r for nature, r in candidates.items() if r is not None}
 
         if not valid:
