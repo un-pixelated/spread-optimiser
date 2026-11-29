@@ -19,6 +19,8 @@ SINGLE_BASE = {
     "DEFENDER_NATURE": "Impish",
     "DEFENDER_ITEM": None,
     "DEFENDER_ABILITY": "Rough Skin",
+    "DEFENDER_ABILITY_ON": False,
+    "DEFENDER_BOOSTED_STAT": None,
     "DEFENDER_STATUS": None,
     "DEFENSIVE_STAT": "def",
     "DEFENDER_BOOST": 0,
@@ -30,6 +32,8 @@ SINGLE_BASE = {
     "ATTACKER_NATURE": "Adamant",
     "ATTACKER_ITEM": "Black Glasses",
     "ATTACKER_ABILITY": "Supreme Overlord",
+    "ATTACKER_ABILITY_ON": False,
+    "ATTACKER_BOOSTED_STAT": None,
     "ATTACKER_STATUS": None,
     "ATTACKER_SP": {"atk": 32},
     "ATTACKING_STAT": "atk",
@@ -66,6 +70,8 @@ def attacker(name, nature, item, ability, stat, move, def_stat, **extra):
         "nature": nature,
         "item": item,
         "ability": ability,
+        "ability_on": False,
+        "boosted_stat": None,
         "status": None,
         "sp": {stat: 32},
         "attacking_stat": stat,
@@ -99,6 +105,8 @@ MULTI_BASE = {
     "DEFENDER_NATURE": "Careful",
     "DEFENDER_ITEM": "Sitrus Berry",
     "DEFENDER_ABILITY": "Intimidate",
+    "DEFENDER_ABILITY_ON": False,
+    "DEFENDER_BOOSTED_STAT": None,
     "DEFENDER_STATUS": None,
     "EXISTING_HP_SP": 0,
     "EXISTING_DEF_SP": 0,
@@ -167,6 +175,20 @@ CASES = {
             "DEFENDER_ITEM": "Booster Energy",
             "DEFENDER_ABILITY": "Protosynthesis",
             "DEFENDER_OTHER_SP": {"atk": 32, "spe": 2},
+            "ATTACKER_NAME": "Rillaboom",
+            "ATTACKER_ITEM": "Miracle Seed",
+            "ATTACKER_ABILITY": None,
+            "MOVE_NAME": "Wood Hammer",
+        },
+    ),
+    "single_forced_boosted_stat": (
+        # no Booster Energy or Sun, but the boost is forced onto Def
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            "DEFENDER_NAME": "Great Tusk",
+            "DEFENDER_ABILITY": "Protosynthesis",
+            "DEFENDER_BOOSTED_STAT": "def",
             "ATTACKER_NAME": "Rillaboom",
             "ATTACKER_ITEM": "Miracle Seed",
             "ATTACKER_ABILITY": None,
@@ -330,6 +352,13 @@ class ValidationTest(unittest.TestCase):
             "calc/single/calc.py",
             {**SINGLE_BASE, "GAME_TYPE": "doubles"},
             "config.GAME_TYPE",
+        )
+
+    def test_boosted_stat_needs_proto_or_quark(self):
+        self.assert_rejected(
+            "calc/single/calc.py",
+            {**SINGLE_BASE, "DEFENDER_BOOSTED_STAT": "def"},
+            "only Protosynthesis and Quark Drive",
         )
 
     def test_single_tuner_priority_must_be_tracked(self):

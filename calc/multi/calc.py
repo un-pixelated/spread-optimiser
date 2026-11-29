@@ -18,6 +18,7 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_boosted_stat,
     check_other_sp,
     check_survive_rolls,
     TOTAL_CAP,
@@ -67,12 +68,20 @@ def parse_config_multi() -> dict:
             a["nature"] in VALID_NATURES
         ), f"config.ATTACKERS[{i}]['nature'] {a['nature']!r} is not a real nature"
         check_status(a["status"], f"config.ATTACKERS[{i}]['status']")
+        check_boosted_stat(
+            a["boosted_stat"], a["ability"], f"config.ATTACKERS[{i}]['boosted_stat']"
+        )
 
     assert config.DEFENDER_NATURE is None or config.DEFENDER_NATURE in VALID_NATURES, (
         f"config.DEFENDER_NATURE {config.DEFENDER_NATURE!r} is not a real nature "
         "(use the Python value None to auto-pick the best of Bold/Calm/Serious)"
     )
     check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
+    check_boosted_stat(
+        config.DEFENDER_BOOSTED_STAT,
+        config.DEFENDER_ABILITY,
+        "config.DEFENDER_BOOSTED_STAT",
+    )
     check_survive_rolls(config.SURVIVE_ROLLS)
 
     if config.TUNER is not None:
@@ -119,6 +128,8 @@ def parse_config_multi() -> dict:
                     "nature": a["nature"],
                     "item": a["item"],
                     "ability": a["ability"],
+                    "abilityOn": a["ability_on"],
+                    "boostedStat": a["boosted_stat"],
                     "status": a["status"],
                     "sp": a["sp"],
                     "boosts": {a["attacking_stat"]: clamp_boost(a["boost"])},
@@ -138,6 +149,8 @@ def parse_config_multi() -> dict:
         "defender_nature": config.DEFENDER_NATURE,
         "defender_item": config.DEFENDER_ITEM,
         "defender_ability": config.DEFENDER_ABILITY,
+        "defender_ability_on": config.DEFENDER_ABILITY_ON,
+        "defender_boosted_stat": config.DEFENDER_BOOSTED_STAT,
         "defender_status": config.DEFENDER_STATUS,
         "existing_hp": config.EXISTING_HP_SP,
         "existing_def": config.EXISTING_DEF_SP,
@@ -179,14 +192,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     rolls = []
     for a in parsed["attackers"]:
         defender = build_defender(
-            parsed["defender_name"],
-            nature,
-            parsed["defender_item"],
-            parsed["defender_ability"],
-            parsed["defender_status"],
-            {**parsed["fixed_sp"], **spread},
-            a["defensive_stat"],
-            a["defender_boost"],
+            parsed, nature, spread, a["defensive_stat"], a["defender_boost"]
         )
         result = calc_damage(a["attacker"], defender, a["move"], parsed["field"])
         if HP is None:

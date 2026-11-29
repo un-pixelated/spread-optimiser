@@ -68,19 +68,23 @@ def clamp_boost(n: int) -> int:
     return max(-6, min(6, n))
 
 
-def build_defender(name, nature, item, ability, status, sp, boost_stat, boost) -> dict:
+def build_defender(parsed, nature, sp, boost_stat, boost) -> dict:
     """The @smogon/calc defender payload, built the same way everywhere.
 
-    `sp` is the already-assembled SP dict (e.g. {"hp": 12, "def": 20}); the
-    single stage boost lands on `boost_stat` (the stat the move hits).
+    `parsed` is either mode's parsed config (both use the same defender_*
+    keys); `sp` is the spread being tried, merged over the SP held fixed in
+    untracked stats. The single stage boost lands on `boost_stat` (the stat
+    the move hits).
     """
     return {
-        "name": name,
+        "name": parsed["defender_name"],
         "nature": nature,
-        "item": item,
-        "ability": ability,
-        "status": status,
-        "sp": sp,
+        "item": parsed["defender_item"],
+        "ability": parsed["defender_ability"],
+        "abilityOn": parsed["defender_ability_on"],
+        "boostedStat": parsed["defender_boosted_stat"],
+        "status": parsed["defender_status"],
+        "sp": {**parsed["fixed_sp"], **sp},
         "boosts": {boost_stat: boost},
     }
 
@@ -236,6 +240,19 @@ def check_sp_cap(value, name):
     # Checked upfront so a bad config value fails clearly instead of
     # iter_spreads() silently filtering out every point in the sweep.
     assert value <= PER_STAT_CAP, f"{name} {value!r} exceeds the 32-per-stat cap"
+
+
+def check_boosted_stat(value, ability, name):
+    """A forced Protosynthesis/Quark Drive stat. @smogon/calc applies a forced
+    boostedStat whatever the ability, so only allow it where it's real."""
+    assert value in (None, "atk", "def", "spa", "spd", "spe"), (
+        f"{name} {value!r} must be None (auto) or one of "
+        "'atk', 'def', 'spa', 'spd', 'spe'"
+    )
+    assert value is None or ability in ("Protosynthesis", "Quark Drive"), (
+        f"{name} is set but the ability is {ability!r} -- only Protosynthesis "
+        "and Quark Drive have a boosted stat"
+    )
 
 
 def check_other_sp(other_sp, allowed):

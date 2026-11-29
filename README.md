@@ -30,11 +30,11 @@ python3 calc/single/calc.py
 
 Config fields, in order:
 
-1. **Defender** — name, nature (`None` to auto-pick), item, ability, status (`"slp"`/`"psn"`/`"brn"`/`"frz"`/`"par"`/`"tox"`/`None`). Base HP is pulled from species data automatically.
+1. **Defender** — name, nature (`None` to auto-pick), item, ability (+ `DEFENDER_ABILITY_ON` for on/off abilities like Flash Fire/Unburden, `DEFENDER_BOOSTED_STAT` to force a Protosynthesis/Quark Drive stat; `None` = auto, active under Sun / Electric Terrain / Booster Energy), status (`"slp"`/`"psn"`/`"brn"`/`"frz"`/`"par"`/`"tox"`/`None`). Base HP is pulled from species data automatically.
 2. **`DEFENSIVE_STAT`** — `"def"` or `"spd"`, whichever the move hits (usually `def` for physical, `spd` for special; exceptions like Psyshock/Psystrike/Secret Sword hit `def`). Plus `DEFENDER_BOOST` (-6 to +6) on that stat.
 3. **`EXISTING_HP_SP` / `EXISTING_DEF_SP`** — SPs the defender already has invested. **`DEFENDER_OTHER_SP`** — SPs in stats that aren't being optimised (e.g. `{"atk": 32, "spe": 2}`): they count toward the 66-SP total (trimming `BUDGET` to fit) and decide which stat Protosynthesis / Quark Drive boosts.
 4. **`BUDGET`** — additional SPs to spend across HP + the defensive stat (each capped at 32).
-5. **Attacker** — name, nature, item, ability, status, SPs (e.g. `{"atk": 32}`).
+5. **Attacker** — name, nature, item, ability (+ `ATTACKER_ABILITY_ON` / `ATTACKER_BOOSTED_STAT`, as for the defender), status, SPs (e.g. `{"atk": 32}`).
 6. **`ATTACKING_STAT`** — `"atk"`, `"spa"`, `"def"` (e.g. Body Press), or `"spd"`. Plus `ATTACKER_BOOST` (-6 to +6) on that stat.
 7. **Move** — name, crit flag.
 8. **`TERRAIN`** — `"Electric"`/`"Grassy"`/`"Misty"`/`"Psychic"`/`None`. Also applies from an ability (e.g. Hadron Engine + Electric terrain).
@@ -65,7 +65,7 @@ python3 calc/multi/calc.py
 Config fields:
 
 1. **Defender** — as above, but nature `None` auto-picks the best of Bold/Calm/Serious by comparing total damage. Existing SPs: `EXISTING_HP_SP`, `EXISTING_DEF_SP`, `EXISTING_SPD_SP`, plus `DEFENDER_OTHER_SP` for Atk/SpA/Spe (as above; a defensive stat no attacker hits keeps its `EXISTING_*_SP`, which also counts toward 66). `BUDGET` is shared across all attackers. Champions caps SP at 32/stat and 66 total — both are validated.
-2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/status/SPs, `attacking_stat` — `"def"` for Body Press, same as single — `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
+2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/`ability_on`/`boosted_stat`/status/SPs, `attacking_stat` — `"def"` for Body Press, same as single — `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
 3. **Field** — shared across all attackers.
 4. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal combined damage (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
 5. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below).

@@ -16,6 +16,7 @@ from core.shared import (
     iter_spreads,
     build_field,
     check_status,
+    check_boosted_stat,
     check_other_sp,
     check_survive_rolls,
     TOTAL_CAP,
@@ -68,14 +69,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     <stat>_SP / delta_hp / delta_<stat> (shared with survive.py)."""
     def_stat = parsed["defensive_stat"]
     defender = build_defender(
-        parsed["defender_name"],
-        nature,
-        parsed["defender_item"],
-        parsed["defender_ability"],
-        parsed["defender_status"],
-        {**parsed["fixed_sp"], **spread},
-        def_stat,
-        parsed["defender_boost"],
+        parsed, nature, spread, def_stat, parsed["defender_boost"]
     )
     result = calc_damage(parsed["attacker"], defender, parsed["move"], parsed["field"])
     HP = calc_hp(result["defenderBaseHp"], spread["hp"])
@@ -249,6 +243,16 @@ def parse_config() -> dict:
             f"{tracked} (HP or the DEFENSIVE_STAT being optimised)"
         )
     check_survive_rolls(config.SURVIVE_ROLLS)
+    check_boosted_stat(
+        config.ATTACKER_BOOSTED_STAT,
+        config.ATTACKER_ABILITY,
+        "config.ATTACKER_BOOSTED_STAT",
+    )
+    check_boosted_stat(
+        config.DEFENDER_BOOSTED_STAT,
+        config.DEFENDER_ABILITY,
+        "config.DEFENDER_BOOSTED_STAT",
+    )
     check_status(config.ATTACKER_STATUS, "config.ATTACKER_STATUS")
     check_status(config.DEFENDER_STATUS, "config.DEFENDER_STATUS")
     check_sp_cap(config.EXISTING_HP_SP, "config.EXISTING_HP_SP")
@@ -270,6 +274,8 @@ def parse_config() -> dict:
         "nature": config.ATTACKER_NATURE,
         "item": config.ATTACKER_ITEM,
         "ability": config.ATTACKER_ABILITY,
+        "abilityOn": config.ATTACKER_ABILITY_ON,
+        "boostedStat": config.ATTACKER_BOOSTED_STAT,
         "status": config.ATTACKER_STATUS,
         "sp": config.ATTACKER_SP,
         "boosts": {config.ATTACKING_STAT: clamp_boost(config.ATTACKER_BOOST)},
@@ -284,6 +290,8 @@ def parse_config() -> dict:
         "attacker": attacker,
         "defender_name": config.DEFENDER_NAME,
         "defender_ability": config.DEFENDER_ABILITY,
+        "defender_ability_on": config.DEFENDER_ABILITY_ON,
+        "defender_boosted_stat": config.DEFENDER_BOOSTED_STAT,
         "defender_item": config.DEFENDER_ITEM,
         "defender_nature": config.DEFENDER_NATURE,
         "defensive_stat": config.DEFENSIVE_STAT,

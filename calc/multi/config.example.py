@@ -6,6 +6,8 @@ DEFENDER_NATURE = (
 )
 DEFENDER_ITEM = ...
 DEFENDER_ABILITY = ...
+DEFENDER_ABILITY_ON = False  # for abilities with an on/off state (Flash Fire, Unburden, Slow Start, Stakeout, Plus/Minus, ...)
+DEFENDER_BOOSTED_STAT = None  # force Protosynthesis/Quark Drive onto "atk"/"def"/"spa"/"spd"/"spe"; None = auto (needs Sun / Electric Terrain / Booster Energy)
 DEFENDER_STATUS = None  # "slp", "psn", "brn", "frz", "par", "tox", or None
 
 EXISTING_HP_SP = 0  # SPs the defender already has invested in HP
@@ -33,6 +35,8 @@ ATTACKERS = [
         "nature": ...,
         "item": ...,  # or None
         "ability": ...,  # or None
+        "ability_on": False,  # see DEFENDER_ABILITY_ON
+        "boosted_stat": None,  # see DEFENDER_BOOSTED_STAT
         "status": None,  # "slp", "psn", "brn", "frz", "par", "tox", or None
         "sp": {"atk": 32},  # e.g. {"atk": 32}
         "attacking_stat": "atk",  # "atk", "spa", or "def" (Body Press) — which stat this move uses
@@ -47,6 +51,8 @@ ATTACKERS = [
         "nature": ...,
         "item": ...,  # or None
         "ability": ...,  # or None
+        "ability_on": False,  # see DEFENDER_ABILITY_ON
+        "boosted_stat": None,  # see DEFENDER_BOOSTED_STAT
         "status": None,
         "sp": {"spa": 32},
         "attacking_stat": "spa",

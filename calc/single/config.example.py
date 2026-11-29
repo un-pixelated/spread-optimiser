@@ -5,6 +5,8 @@ DEFENDER_NATURE = "Adamant"  # or None to auto-pick a nature that boosts DEFENSI
 # (also runs and prints a second pass with the neutral "Serious" nature for comparison)
 DEFENDER_ITEM = "Life Orb"
 DEFENDER_ABILITY = "Multitype"
+DEFENDER_ABILITY_ON = False  # for abilities with an on/off state (Flash Fire, Unburden, Slow Start, Stakeout, Plus/Minus, ...)
+DEFENDER_BOOSTED_STAT = None  # force Protosynthesis/Quark Drive onto "atk"/"def"/"spa"/"spd"/"spe"; None = auto (needs Sun / Electric Terrain / Booster Energy)
 DEFENDER_STATUS = None  # "slp", "psn", "brn", "frz", "par", "tox", or None
 
 # Physical moves usually hit "def", special moves usually hit "spd" — but a few
@@ -30,6 +32,8 @@ ATTACKER_NAME = "Sneasler"
 ATTACKER_NATURE = "Adamant"
 ATTACKER_ITEM = "White Herb"  # or None
 ATTACKER_ABILITY = None
+ATTACKER_ABILITY_ON = False  # for abilities with an on/off state (Flash Fire, Unburden, Slow Start, Stakeout, Plus/Minus, ...)
+ATTACKER_BOOSTED_STAT = None  # force Protosynthesis/Quark Drive onto "atk"/"def"/"spa"/"spd"/"spe"; None = auto (needs Sun / Electric Terrain / Booster Energy)
 ATTACKER_STATUS = None  # "slp", "psn", "brn", "frz", "par", "tox", or None
 ATTACKER_SP = {"atk": 32}  # e.g. {"atk": 32}
 
