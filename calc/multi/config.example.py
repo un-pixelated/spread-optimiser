@@ -75,6 +75,12 @@ ATTACKERS = [
     },
 ]
 
+# How the attackers combine. "sum": they all hit in the same turn, so the
+# defender must take their damage together (e.g. a doubles double-target).
+# "each": separate threats -- the defender must take each hit on its own, so
+# the spread minimises the worst single hit instead of the total.
+COMBINE = "sum"
+
 GAME_TYPE = "Singles"  # "Singles" or "Doubles"
 WEATHER = None  # "Sand", "Sun", "Rain", "Snow", "Harsh Sunshine", "Heavy Rain", "Strong Winds", or None
 TERRAIN = None  # "Electric", "Grassy", "Misty", "Psychic", or None

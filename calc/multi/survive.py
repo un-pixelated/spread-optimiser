@@ -1,7 +1,8 @@
 # Minimum-SP-to-survive finder for multi-attacker scenarios.
 # Finds the smallest total SP spend across HP + whichever of DEF/SPD are in
-# play where the combined damage from all attackers doesn't KO -- on their
-# summed max rolls, or on at least config.SURVIVE_ROLLS/16 of roll outcomes.
+# play where the combined damage from all attackers (or, with COMBINE =
+# "each", every attacker's hit on its own) doesn't KO -- on the max rolls, or
+# on at least config.SURVIVE_ROLLS/16 of roll outcomes.
 
 import sys
 from pathlib import Path
@@ -11,7 +12,6 @@ from core.shared import (
     ROOT_DIR,
     OUTPUTS_FILE,
     iter_spreads,
-    chip_pct,
     meets_survival,
     survival_lines,
 )
@@ -21,6 +21,8 @@ from calc import (
     NATURE_CANDIDATES,
     tracked,
     evaluate,
+    objective,
+    damage_line,
     select_nature,
     print_attacker_lines,
     sweep_log_line,
@@ -43,12 +45,14 @@ def find_min_sp_multi(parsed: dict, nature: str) -> dict:
         for spread, deltas in iter_spreads(existing, stats_used, total, fixed):
             point = evaluate(parsed, nature, spread, deltas)
             point["total"] = total
-            evaluated.append(sweep_log_line(stats_used, point))
+            evaluated.append(sweep_log_line(stats_used, point, parsed))
 
             # tracked across the whole sweep as a fallback for the
             # not-survivable case, where the best available spread (lowest
             # % dealt) is more useful than a bare "not survivable".
-            if best_effort is None or point["total_pct"] < best_effort["total_pct"]:
+            if best_effort is None or objective(point, parsed) < objective(
+                best_effort, parsed
+            ):
                 best_effort = point
 
             if meets_survival(point["odds"], parsed["survive_rolls"]):
@@ -64,9 +68,11 @@ def find_min_sp_multi(parsed: dict, nature: str) -> dict:
     return {"stats_used": stats_used, "best": best_effort, "evaluated": evaluated}
 
 
-def report(result, nature, survive_rolls, primary: bool = True):
+def report(result, nature, parsed, primary: bool = True):
     stats_used = result["stats_used"]
     best = result["best"]
+    survive_rolls = parsed["survive_rolls"]
+    each = " EACH HIT" if parsed["combine"] == "each" else ""
 
     if primary:
         OUTPUTS_FILE.write_text("".join(line + "\n" for line in result["evaluated"]))
@@ -75,17 +81,12 @@ def report(result, nature, survive_rolls, primary: bool = True):
     if not best["survives"]:
         print("NOT SURVIVABLE")
     elif survive_rolls < 16:
-        print(f"MINIMUM SP TO SURVIVE >= {survive_rolls}/16 ROLLS")
+        print(f"MINIMUM SP TO SURVIVE{each} >= {survive_rolls}/16 ROLLS")
     else:
-        print("MINIMUM SP TO SURVIVE")
+        print(f"MINIMUM SP TO SURVIVE{each}")
     print(f"  Spread:  {_spread_label(stats_used, best)}")
     print_attacker_lines(best)
-    total_pct = best["total_dmg"] / best["HP"] * 100
-    print(
-        f"  Combined:  {best['total_dmg']} / {best['HP']} HP"
-        f"  ({total_pct:.1f}% dealt, {100 - total_pct - chip_pct(best):.1f}% remaining,"
-        f" total +{best['total']} SP)"
-    )
+    print(damage_line(best, parsed, f", total +{best['total']} SP"))
     for line in survival_lines(best, survive_rolls):
         print(line)
 
@@ -96,11 +97,10 @@ def report(result, nature, survive_rolls, primary: bool = True):
 
 if __name__ == "__main__":
     parsed = parse_config_multi()
-    survive_rolls = parsed["survive_rolls"]
 
     if parsed["defender_nature"] is not None:
         nature = parsed["defender_nature"]
-        report(find_min_sp_multi(parsed, nature), nature, survive_rolls, primary=True)
+        report(find_min_sp_multi(parsed, nature), nature, parsed, primary=True)
     else:
         candidates = {n: find_min_sp_multi(parsed, n) for n in NATURE_CANDIDATES}
         survivable = {n: r for n, r in candidates.items() if r["best"]["survives"]}
@@ -109,12 +109,12 @@ if __name__ == "__main__":
             winner = select_nature(survivable, lambda n: survivable[n]["best"]["total"])
         else:
             # nothing survives under any candidate nature — fall back to
-            # whichever candidate deals the least combined damage instead.
+            # whichever candidate deals the least damage instead.
             winner = select_nature(
-                candidates, lambda n: candidates[n]["best"]["total_pct"]
+                candidates, lambda n: objective(candidates[n]["best"], parsed)
             )
 
-        report(candidates[winner], winner, survive_rolls, primary=True)
+        report(candidates[winner], winner, parsed, primary=True)
 
         if winner != "Serious":
-            report(candidates["Serious"], "Serious", survive_rolls, primary=False)
+            report(candidates["Serious"], "Serious", parsed, primary=False)

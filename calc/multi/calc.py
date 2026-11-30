@@ -1,9 +1,11 @@
 # Multi-attack defensive optimiser for Pokémon Champions
-# Minimises the summed damage from 2-4 attackers against one shared defender.
+# Minimises the damage from 2-4 attackers against one shared defender: their
+# summed damage (COMBINE = "sum"), or the worst single hit (COMBINE = "each").
 # Uses @smogon/calc via bridge.js for damage calculation. Console output plus
 # a full sweep log at outputs/outputs.txt.
 
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -104,6 +106,10 @@ def parse_config_multi() -> dict:
     )
     check_survive_rolls(config.SURVIVE_ROLLS)
     check_prior_damage(config.PRIOR_DAMAGE_PCT)
+    assert config.COMBINE in (
+        "sum",
+        "each",
+    ), f"config.COMBINE {config.COMBINE!r} must be 'sum' or 'each'"
 
     if config.TUNER is not None:
         # Priority must be a stat the search actually tracks: "hp" always,
@@ -180,6 +186,7 @@ def parse_config_multi() -> dict:
         "budget": config.BUDGET,
         "field": build_field(config),
         "tuner": config.TUNER,
+        "combine": config.COMBINE,
         "survive_rolls": config.SURVIVE_ROLLS,
         "prior_damage_pct": config.PRIOR_DAMAGE_PCT,
     }
@@ -195,12 +202,14 @@ def tracked(parsed):
 
 
 def evaluate(parsed, nature, spread, deltas) -> dict:
-    """Sum every attacker's max-roll damage against one spread.
+    """Every attacker's max-roll damage against one spread.
 
     Returns a sweep row keyed HP_SP + delta_hp, plus <stat>_SP + delta_<stat>
     for each tracked stat. HP is computed once from the first result's base HP
-    and the spread's HP SP. Shared by optimise_multi() and survive.py's
-    find_min_sp_multi().
+    and the spread's HP SP. `odds` is the survival odds against the combined
+    rolls (COMBINE = "sum") or against the hardest-hitting attacker on its own
+    ("each") -- surviving each hit separately means surviving the worst one.
+    Shared by optimise_multi() and survive.py's find_min_sp_multi().
     """
     row = {"HP_SP": spread["hp"], "delta_hp": deltas["hp"]}
     for stat in spread:
@@ -228,6 +237,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
                 "move": a["move"]["name"],
                 "dmg": dmg,
                 "desc": result["desc"],
+                "rolls": result["rolls"],
             }
         )
 
@@ -235,9 +245,37 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     row["per_attacker"] = per_attacker
     row["total_dmg"] = total_dmg
     row["total_pct"] = total_dmg / HP
+    row["worst_pct"] = max(pa["dmg"] for pa in per_attacker) / HP
     row["chip"] = prior_damage(HP, parsed["prior_damage_pct"])
-    row["odds"] = survival_odds(rolls, HP - row["chip"])
+    if parsed["combine"] == "each":
+        row["odds"] = min(
+            (survival_odds(pa["rolls"], HP - row["chip"]) for pa in per_attacker),
+            key=lambda odds: Fraction(*odds),
+        )
+    else:
+        row["odds"] = survival_odds(rolls, HP - row["chip"])
     return row
+
+
+def objective(row, parsed) -> float:
+    """What the search minimises: summed damage % (COMBINE = "sum") or the
+    worst single attacker's damage % ("each")."""
+    return row["worst_pct"] if parsed["combine"] == "each" else row["total_pct"]
+
+
+def damage_line(row, parsed, suffix="") -> str:
+    """The summary damage line: `Combined:` in sum mode, `Worst:` (the
+    hardest-hitting attacker) in each mode."""
+    if parsed["combine"] == "each":
+        worst = max(row["per_attacker"], key=lambda pa: pa["dmg"])
+        label, dmg = f"Worst:     {worst['move']}, ", worst["dmg"]
+    else:
+        label, dmg = "Combined:  ", row["total_dmg"]
+    pct = objective(row, parsed) * 100
+    return (
+        f"  {label}{dmg} / {row['HP']} HP"
+        f"  ({pct:.1f}% dealt, {100 - pct - chip_pct(row):.1f}% remaining{suffix})"
+    )
 
 
 def optimise_multi(parsed: dict, nature: str) -> dict | None:
@@ -258,7 +296,7 @@ def optimise_multi(parsed: dict, nature: str) -> dict | None:
         return None
 
     # min() keeps the first of equal minima, same as a strict `<` scan
-    best = min(sweep, key=lambda r: r["total_pct"])
+    best = min(sweep, key=lambda r: objective(r, parsed))
     return {"stats_used": stats_used, "sweep": sweep, "best": best}
 
 
@@ -275,9 +313,10 @@ def _spread_label(stats_used, row, prefix="") -> str:
     )
 
 
-def sweep_log_line(stats_used, row) -> str:
+def sweep_log_line(stats_used, row, parsed) -> str:
     """One outputs.txt sweep line for `row` (a calc row or a survive point):
-    HP/stat deltas, running totals, each move's %, and the summed %."""
+    HP/stat deltas, running totals, each move's %, and the summed % (or the
+    worst move's %, in each mode)."""
     if len(stats_used) == 1:
         stat = stats_used[0]
         head = f"+{row['delta_hp']:>2} HP / +{row[f'delta_{stat}']:>2} {stat.upper()}"
@@ -293,6 +332,8 @@ def sweep_log_line(stats_used, row) -> str:
         f"move{i}={pa['dmg'] / row['HP'] * 100:.1f}%"
         for i, pa in enumerate(row["per_attacker"], 1)
     )
+    if parsed["combine"] == "each":
+        return f"{head}  (totals {totals})  {move_pcts}  worst={row['worst_pct'] * 100:.2f}%"
     sum_pct = row["total_dmg"] / row["HP"] * 100
     return f"{head}  (totals {totals})  {move_pcts}  sum={sum_pct:.2f}%"
 
@@ -307,11 +348,12 @@ def print_attacker_lines(best):
 
 
 # ── tuner ────────────────────────────────────────────────
-# Among all spreads whose combined damage % is within `tolerance` pp of the
-# optimum, pick the one that maximises the prioritised stat's SP. Ties broken
-# by maximising the remaining tracked stats. If `tolerance` is omitted, skip
-# the near-optimal filter entirely and instead maximise the prioritised
-# stat's SP among only the spreads that survive the combined damage.
+# Among all spreads whose damage % (combined, or worst hit in each mode) is
+# within `tolerance` pp of the optimum, pick the one that maximises the
+# prioritised stat's SP. Ties broken by maximising the remaining tracked
+# stats. If `tolerance` is omitted, skip the near-optimal filter entirely and
+# instead maximise the prioritised stat's SP among only the spreads that
+# survive.
 
 
 def tune_multi(
@@ -319,17 +361,18 @@ def tune_multi(
     stats_used: list[str],
     priority: str,  # 'hp', 'def', or 'spd' (must be tracked)
     tolerance: float | None,  # percentage points, e.g. 0.5 means ±0.5%; or None
-    survive_rolls: int,
+    parsed: dict,
 ) -> dict | None:
     if not sweep:
         return None
 
     if tolerance is None:
+        survive_rolls = parsed["survive_rolls"]
         candidates = [r for r in sweep if meets_survival(r["odds"], survive_rolls)]
     else:
-        best_pct = min(r["total_pct"] for r in sweep) * 100
+        best_pct = min(objective(r, parsed) for r in sweep) * 100
         threshold = best_pct + tolerance  # we accept up to this % damage
-        candidates = [r for r in sweep if r["total_pct"] * 100 <= threshold]
+        candidates = [r for r in sweep if objective(r, parsed) * 100 <= threshold]
 
     if not candidates:
         return None
@@ -341,13 +384,15 @@ def tune_multi(
     )
 
 
-def print_tuned_multi(result: dict, tuner: dict, survive_rolls: int):
+def print_tuned_multi(result: dict, parsed: dict):
     stats_used = result["stats_used"]
     best = result["best"]
+    tuner = parsed["tuner"]
+    survive_rolls = parsed["survive_rolls"]
     priority = tuner["priority"]  # 'hp', 'def', or 'spd'
     tolerance = tuner.get("tolerance")  # percentage points, optional
 
-    tuned = tune_multi(result["sweep"], stats_used, priority, tolerance, survive_rolls)
+    tuned = tune_multi(result["sweep"], stats_used, priority, tolerance, parsed)
 
     print()
     if tolerance is None:
@@ -367,17 +412,13 @@ def print_tuned_multi(result: dict, tuner: dict, survive_rolls: int):
     elif tuned is best:
         print("  No different spread found — same as optimal.")
     else:
-        t_pct = tuned["total_pct"] * 100
-        opt_pct = best["total_pct"] * 100
+        t_pct = objective(tuned, parsed) * 100
+        opt_pct = objective(best, parsed) * 100
         sacrifice = t_pct - opt_pct
 
         print(f"  Spread:  {_spread_label(stats_used, tuned)}")
         print_attacker_lines(tuned)
-        print(
-            f"  Combined:  {tuned['total_dmg']} / {tuned['HP']} HP"
-            f"  ({t_pct:.1f}% dealt, {100 - t_pct - chip_pct(tuned):.1f}% remaining,"
-            f" +{sacrifice:.2f}% vs optimal)"
-        )
+        print(damage_line(tuned, parsed, f", +{sacrifice:.2f}% vs optimal"))
         for line in survival_lines(tuned, survive_rolls):
             print(line)
 
@@ -393,23 +434,22 @@ def report_multi(result: dict, parsed: dict, primary: bool):
 
     if primary:
         OUTPUTS_FILE.write_text(
-            "".join(sweep_log_line(stats_used, row) + "\n" for row in result["sweep"])
+            "".join(
+                sweep_log_line(stats_used, row, parsed) + "\n"
+                for row in result["sweep"]
+            )
         )
 
     print()
     print("OPTIMAL")
     print(f"  Spread:  {_spread_label(stats_used, best)}")
     print_attacker_lines(best)
-    total_pct = best["total_pct"] * 100
-    print(
-        f"  Combined:  {best['total_dmg']} / {best['HP']} HP"
-        f"  ({total_pct:.1f}% dealt, {100 - total_pct - chip_pct(best):.1f}% remaining)"
-    )
+    print(damage_line(best, parsed))
     for line in survival_lines(best, parsed["survive_rolls"]):
         print(line)
 
     if parsed["tuner"]:
-        print_tuned_multi(result, parsed["tuner"], parsed["survive_rolls"])
+        print_tuned_multi(result, parsed)
 
     if primary:
         print()
@@ -434,9 +474,10 @@ if __name__ == "__main__":
         if not valid:
             print(NO_SPREAD_MSG)
         else:
-            winner = select_nature(valid, lambda n: valid[n]["best"]["total_pct"])
+            winner = select_nature(valid, lambda n: objective(valid[n]["best"], parsed))
+            lowest = "worst-hit" if parsed["combine"] == "each" else "total"
             print(
-                f"\nDefender nature: {winner}  (auto-selected, lowest total damage among Bold/Calm/Serious)"
+                f"\nDefender nature: {winner}  (auto-selected, lowest {lowest} damage among Bold/Calm/Serious)"
             )
             report_multi(valid[winner], parsed, primary=True)
 
