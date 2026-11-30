@@ -267,6 +267,20 @@ CASES = {
             "TUNER": {"priority": "def"},
         },
     ),
+    "single_frontier": (
+        "calc/single/frontier.py",
+        {**SINGLE_BASE, "DEFENDER_NATURE": None, "ATTACKER_BOOST": 2},
+    ),
+    "multi_frontier": (
+        "calc/multi/frontier.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NATURE": None,
+            "COMBINE": "each",
+            "ATTACKERS": [{**URSHIFU, "boost": 1}, {**FLUTTER, "boost": 1}],
+            "SURVIVE_ROLLS": 14,
+        },
+    ),
     "multi_one_stat": (
         "calc/multi/calc.py",
         {

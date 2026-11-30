@@ -56,6 +56,15 @@ python3 calc/single/survive.py
 
 Same config, ignoring `BUDGET`/`TUNER`. Searches every valid split from the existing SPs up and reports the smallest addition that survives the hit (its max roll, or at least `SURVIVE_ROLLS` of 16 rolls) — or says so if even 32/32 can't. The full search goes to `outputs/outputs.txt`.
 
+## SP frontier
+
+```bash
+python3 calc/single/frontier.py
+python3 calc/multi/frontier.py
+```
+
+Same config as the optimiser, nothing new to set. Shows the best spread at every total SP added — where surviving first becomes possible, where it meets `SURVIVE_ROLLS`, where it becomes certain, and how much each extra SP past that point still buys. Handy for deciding whether the last 20 SP are better spent on Speed or Attack. The console shows every 8 SP plus those milestones; the full frontier goes to `outputs/outputs.txt`.
+
 ## Multiple attackers
 
 For several threats (multiple attackers, or one attacker with multiple moves) — minimising their _combined_ damage, or treating each as a separate hit to survive:

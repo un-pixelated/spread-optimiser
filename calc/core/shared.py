@@ -5,6 +5,7 @@
 
 import math
 import os
+from fractions import Fraction
 import re
 import subprocess
 import json
@@ -191,6 +192,77 @@ def survival_lines(row, survive_rolls) -> list[str]:
             f"  Survives:  {hits}{surviving / total * 100:.1f}% of damage rolls{effects}"
         )
     return lines
+
+
+def frontier_key(objective):
+    """Ranks the spreads at one total SP for the frontier: most likely to
+    survive first (so its survival milestones match survive.py exactly), then
+    lowest `objective(row)` damage -- once survival is certain that is just the
+    lowest-damage spread, same as OPTIMAL."""
+    return lambda row: (-Fraction(*row["odds"]), objective(row))
+
+
+def report_frontier(points, label, pct, survive_rolls):
+    """Print the SP frontier and write all of it to the sweep log.
+
+    `points` is [(total, row)], ascending: the best spread at each total SP
+    added, ranked by frontier_key(). `label(row)` gives the spread ("4 HP / 12 DEF"), `pct(row)`
+    the damage fraction the search minimises. The console shows only the rows
+    worth reading -- every 8 SP for the overall shape, plus the totals where
+    survival first becomes possible, first meets SURVIVE_ROLLS, and first
+    becomes certain -- then one line on what the SP past that point buys.
+    """
+
+    def line(total, row, note=""):
+        surviving, total_combos = row["odds"]
+        return (
+            f"+{total:<3} {label(row):<24} {pct(row) * 100:5.1f}%"
+            f"   survives {surviving / total_combos * 100:5.1f}%{note}"
+        )
+
+    OUTPUTS_FILE.write_text("".join(line(t, r) + "\n" for t, r in points))
+
+    def first(test):
+        return next((t for t, r in points if test(r)), None)
+
+    meets = first(lambda r: meets_survival(r["odds"], survive_rolls))
+    milestones = [(first(lambda r: r["odds"][0] > 0), "can survive")]
+    if survive_rolls < 16:
+        milestones += [
+            (meets, f"survives {survive_rolls}/16 rolls"),
+            (first(lambda r: r["odds"][0] == r["odds"][1]), "always survives"),
+        ]
+    else:  # meeting 16/16 *is* always surviving
+        milestones.append((meets, "always survives"))
+    notes = {}
+    for total, note in milestones:
+        if total is not None:
+            notes.setdefault(total, []).append(note)
+    last = points[-1][0]
+
+    hits = points[0][1]["hits"]
+    print()
+    print(
+        "FRONTIER  (best spread at each total SP added"
+        + (f"; survival over {hits} hits)" if hits > 1 else ")")
+    )
+    for total, row in points:
+        if total % 8 == 0 or total == last or total in notes:
+            note = f"   <- {', '.join(notes[total])}" if total in notes else ""
+            print("  " + line(total, row, note))
+
+    by_total = dict(points)
+    print()
+    if meets is None:
+        print(f"Nothing up to +{last} SP survives.")
+    elif meets < last:
+        per_sp = (pct(by_total[meets]) - pct(by_total[last])) * 100 / (last - meets)
+        print(
+            f"Survives from +{meets} SP; past that, each extra SP lowers "
+            f"damage by {per_sp:.2f}% on average."
+        )
+    else:
+        print(f"Survives only at +{last} SP.")
 
 
 def check_prior_damage(value):
