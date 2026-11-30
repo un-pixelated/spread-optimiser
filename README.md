@@ -96,6 +96,45 @@ python3 calc/multi/survive.py
 
 Same config, ignoring `BUDGET`/`TUNER`. `SURVIVE_ROLLS` applies to the *combined* damage: every combination of the attackers' rolls is weighed exactly, and the chance of surviving must be at least `SURVIVE_ROLLS`/16. With `COMBINE = "each"` it finds the cheapest spread that survives every attacker's hit separately.
 
+## Full-spread solver
+
+The question it answers: *"I want this Pokémon to outspeed X, OHKO Y, and survive Z — what's the cheapest spread and nature, and how much SP is left?"* Those goals compete for the same 66 SP and the same nature, so tuning one by hand breaks another.
+
+```bash
+cp calc/build/config.example.py calc/build/config.py
+python3 calc/build/build.py
+```
+
+Paste your Pokémon (species/item/ability; leave out the Nature line to try all 25) and a list of `GOALS`, each naming the other Pokémon as a pasted Showdown/PKHeX set:
+
+```python
+GOALS = [
+    {"outspeed": URSHIFU},
+    {"ko": FLUTTER_MANE, "move": "Iron Head"},
+    {"survive": KINGAMBIT, "move": "Kowtow Cleave"},
+    {"survive": KINGAMBIT, "move": "Kowtow Cleave", "hits": 2, "rolls": 15},  # optional knobs
+]
+```
+
+Which stat each move uses or hits is detected automatically (Psyshock hits Def, Body Press, ...). The answer prints as a ready-to-paste set, followed by every goal re-checked against the full spread:
+
+```
+Garchomp @ Clear Amulet
+Ability: Rough Skin
+SPs: 12 Atk / 28 Spe
+Jolly Nature
+
+Nature:   Jolly  (also works: Naive, Hasty)
+SP used:  40 of 66  (26 left to spend)
+
+GOALS
+  ok     Outspeed Urshifu-Rapid-Strike  165 vs 163 Speed
+  ok     KO Flutter Mane                Iron Head: up to 118.2%, 100.0% to OHKO
+  ok     Survive Kingambit              Kowtow Cleave: up to 67.2%, survives 100.0% of rolls
+```
+
+If nothing fits, it says which goal is impossible on its own, or how far over 66 the cheapest combination is.
+
 ## Tests
 
 ```bash

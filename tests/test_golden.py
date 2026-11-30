@@ -135,6 +135,42 @@ MULTI_BASE = {
     "PRIOR_DAMAGE_PCT": 0,
 }
 
+
+def set_text(*lines):
+    return "\n".join(lines) + "\n"
+
+
+URSHIFU_SET = set_text(
+    "Urshifu-Rapid-Strike @ Choice Band",
+    "Ability: Unseen Fist",
+    "SPs: 32 Atk / 32 Spe",
+    "Jolly Nature",
+)
+FLUTTER_SET = set_text(
+    "Flutter Mane @ Booster Energy",
+    "Ability: Protosynthesis",
+    "SPs: 2 HP / 32 SpA / 32 Spe",
+    "Timid Nature",
+)
+KINGAMBIT_SET = set_text(
+    "Kingambit @ Black Glasses",
+    "Ability: Supreme Overlord",
+    "SPs: 32 Atk / 32 Spe",
+    "Adamant Nature",
+)
+
+BUILD_BASE = {
+    "POKEMON": set_text("Garchomp @ Clear Amulet", "Ability: Rough Skin"),
+    "GOALS": [
+        {"outspeed": URSHIFU_SET},
+        {"ko": FLUTTER_SET, "move": "Iron Head"},
+        {"survive": KINGAMBIT_SET, "move": "Kowtow Cleave"},
+    ],
+    "GAME_TYPE": "Doubles",
+    "WEATHER": None,
+    "TERRAIN": None,
+}
+
 # case name -> (script, config)
 CASES = {
     "single_def_tolerance": (
@@ -279,6 +315,46 @@ CASES = {
             "COMBINE": "each",
             "ATTACKERS": [{**URSHIFU, "boost": 1}, {**FLUTTER, "boost": 1}],
             "SURVIVE_ROLLS": 14,
+        },
+    ),
+    "build_basic": ("calc/build/build.py", BUILD_BASE),
+    "build_full_budget": (
+        # four goals that only just fit: the answer spends all 66 SP
+        "calc/build/build.py",
+        {
+            **BUILD_BASE,
+            "GOALS": [
+                *BUILD_BASE["GOALS"],
+                {"survive": FLUTTER_SET, "move": "Moonblast"},
+            ],
+        },
+    ),
+    "build_bulk_two_stats": (
+        # survive goals on both Def and SpD; Surging Strikes hits 3 times, so
+        # the Sitrus Berry can trigger mid-move
+        "calc/build/build.py",
+        {
+            **BUILD_BASE,
+            "POKEMON": set_text("Incineroar @ Sitrus Berry", "Ability: Intimidate"),
+            "GOALS": [
+                {
+                    "survive": URSHIFU_SET.replace("Choice Band", "Focus Sash"),
+                    "move": "Surging Strikes",
+                },
+                {"survive": FLUTTER_SET, "move": "Moonblast", "rolls": 15},
+                {"survive": KINGAMBIT_SET, "move": "Kowtow Cleave", "hits": 2},
+            ],
+        },
+    ),
+    "build_impossible": (
+        "calc/build/build.py",
+        {
+            **BUILD_BASE,
+            "POKEMON": set_text("Incineroar @ Sitrus Berry", "Ability: Intimidate"),
+            "GOALS": [
+                {"survive": URSHIFU_SET, "move": "Surging Strikes"},
+                {"survive": FLUTTER_SET, "move": "Moonblast"},
+            ],
         },
     ),
     "multi_one_stat": (
@@ -499,6 +575,20 @@ class ValidationTest(unittest.TestCase):
             "calc/multi/calc.py",
             {**MULTI_BASE, "COMBINE": "both"},
             "config.COMBINE",
+        )
+
+    def test_build_goal_needs_one_kind(self):
+        self.assert_rejected(
+            "calc/build/build.py",
+            {**BUILD_BASE, "GOALS": [{"move": "Iron Head"}]},
+            "config.GOALS[0] needs exactly one of",
+        )
+
+    def test_build_goal_unknown_key(self):
+        self.assert_rejected(
+            "calc/build/build.py",
+            {**BUILD_BASE, "GOALS": [{"outspeed": URSHIFU_SET, "rolls": 15}]},
+            "unknown keys ['rolls']",
         )
 
     def test_single_tuner_priority_must_be_tracked(self):
