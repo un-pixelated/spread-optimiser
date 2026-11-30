@@ -96,6 +96,13 @@ IS_FRIEND_GUARD = False  # active for the defender's side
 # Rock (2x weak), 10 = Life Orb recoil. 0 = full HP.
 PRIOR_DAMAGE_PCT = 0
 
+# How many times the attack lands before the defender gets to act again
+# (in multi: how many turns every attacker hits). Between hits a held Sitrus
+# Berry heals 1/4 HP once it drops to half, and between turns Leftovers /
+# Black Sludge / Grassy Terrain / sandstorm / burn / poison apply -- all read
+# from the fields above. Survival checks then mean surviving every hit.
+HITS = 1
+
 # How many of the 16 damage rolls the defender must survive for a spread to
 # count as surviving (survive.py, and TUNER without a tolerance). With several
 # attackers every roll combination is weighed exactly: the chance of surviving
