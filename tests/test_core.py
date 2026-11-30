@@ -87,9 +87,42 @@ class BudgetCapTest(unittest.TestCase):
 class SurvivalTest(unittest.TestCase):
     def test_odds_convolve_independent_hits(self):
         # sums 2, 3, 3, 4 -> three of four combinations stay below 4
-        self.assertEqual(survival_odds([[1, 2], [1, 2]], 4), (3, 4))
-        self.assertEqual(survival_odds([[10]], 10), (0, 1))
-        self.assertEqual(survival_odds([[0]], 1), (1, 1))
+        self.assertEqual(survival_odds([[[1, 2], [1, 2]]], 4), (3, 4))
+        self.assertEqual(survival_odds([[[10]]], 10), (0, 1))
+        self.assertEqual(survival_odds([[[0]]], 1), (1, 1))
+
+    def test_sitrus_heals_once_at_half(self):
+        # 100 HP: a 50 leaves exactly half -> Sitrus heals 25 -> survives 74
+        self.assertEqual(survival_odds([[[50]], [[74]]], 100, 100, sitrus=True), (1, 1))
+        self.assertEqual(survival_odds([[[50]], [[74]]], 100, 100), (0, 1))
+        # 49 leaves 51 (> half): no berry yet, so the second 51 KOs
+        self.assertEqual(survival_odds([[[49]], [[51]]], 100, 100, sitrus=True), (0, 1))
+        # one berry only: 50 -> heal to 75, 40 -> 35 (no second heal), 35 KOs
+        self.assertEqual(
+            survival_odds([[[50]], [[40]], [[35]]], 100, 100, sitrus=True), (0, 1)
+        )
+
+    def test_sitrus_between_hits_of_one_turn(self):
+        self.assertEqual(survival_odds([[[60], [60]]], 100, 100, sitrus=True), (1, 1))
+
+    def test_end_of_turn_between_turns_only(self):
+        # Leftovers-style +6 lets 50 + 55 survive at 100 HP
+        self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100, eot=6), (1, 1))
+        self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100), (0, 1))
+        # chip that KOs at end of turn 1
+        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=-6), (0, 1))
+        # toxic: turn ends cost 6, then 12 (n * HP // 16): 100 -> 60 -> 54 -> 14
+        # -> 2 -> KO by the last 2; at 101 HP the same leaves 1
+        self.assertEqual(
+            survival_odds([[[40]], [[40]], [[2]]], 100, 100, toxic=True), (0, 1)
+        )
+        self.assertEqual(
+            survival_odds([[[40]], [[40]], [[2]]], 101, 101, toxic=True), (1, 1)
+        )
+
+    def test_multi_turn_counts_every_combination(self):
+        # two turns of a 2-roll hit at 10 HP: sums 8, 9, 9, 10 -> 3 of 4 survive
+        self.assertEqual(survival_odds([[[4, 5]], [[4, 5]]], 10, 10), (3, 4))
 
     def test_meets_survival_threshold(self):
         self.assertTrue(meets_survival((3, 4), 12))  # 75% == 12/16
@@ -100,7 +133,7 @@ class SurvivalTest(unittest.TestCase):
     def test_sixteen_matches_max_roll(self):
         rolls = [list(range(80, 96)), list(range(40, 56))]
         for hp in range(130, 160):
-            odds = survival_odds(rolls, hp)
+            odds = survival_odds([rolls], hp)
             self.assertEqual(meets_survival(odds, 16), 95 + 55 < hp)
 
 

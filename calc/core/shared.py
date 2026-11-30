@@ -5,6 +5,7 @@
 
 import math
 import os
+from fractions import Fraction
 import re
 import subprocess
 import json
@@ -91,20 +92,67 @@ def build_defender(parsed, nature, sp, boost_stat, boost) -> dict:
     }
 
 
-def survival_odds(distributions, hp) -> tuple[int, int]:
-    """(surviving, total): of every equally likely combination of rolls across
-    `distributions` (independent hits, each a list of equally likely rolls),
-    how many sum to less than `hp`. Exact integer counts, so a multi-attacker
-    check never depends on float rounding."""
-    sums = {0: 1}
-    for dist in distributions:
-        combined = {}
-        for subtotal, count in sums.items():
-            for roll in dist:
-                combined[subtotal + roll] = combined.get(subtotal + roll, 0) + count
-        sums = combined
-    surviving = sum(count for subtotal, count in sums.items() if subtotal < hp)
-    return surviving, sum(sums.values())
+def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=0, toxic=False):
+    """(surviving, total): of every equally likely combination of rolls, how
+    many leave the defender standing after the last hit. Exact integer counts,
+    so a multi-hit check never depends on float rounding.
+
+    `turns` is a list of turns, each a list of independent hits (each a list of
+    equally likely rolls); the defender starts at `hp`. A Sitrus Berry
+    (`sitrus`) heals max_hp // 4 once, as soon as HP drops to half or below --
+    between hits of one turn too. Between turns (not after the last), HP
+    changes by `eot` (end-of-turn healing minus chip, from the bridge) and, if
+    `toxic`, by -(n * max_hp // 16) on the n-th turn end.
+    """
+    states = {(hp, False): 1}  # (HP left, berry eaten) -> combinations
+
+    def eat_berry(states):
+        if not sitrus:
+            return states
+        out = {}
+        for (left, eaten), count in states.items():
+            if not eaten and 2 * left <= max_hp:
+                left, eaten = min(max_hp, left + max_hp // 4), True
+            out[(left, eaten)] = out.get((left, eaten), 0) + count
+        return out
+
+    total = 1
+    for turn_no, turn in enumerate(turns, 1):
+        for dist in turn:
+            total *= len(dist)
+            hit = {}
+            for (left, eaten), count in states.items():
+                for roll in dist:
+                    if roll < left:
+                        key = (left - roll, eaten)
+                        hit[key] = hit.get(key, 0) + count
+            states = eat_berry(hit)
+        if turn_no < len(turns):
+            change = eot - (turn_no * max_hp // 16 if toxic else 0)
+            after = {}
+            for (left, eaten), count in states.items():
+                left = min(max_hp, left + change)
+                if left > 0:
+                    after[(left, eaten)] = after.get((left, eaten), 0) + count
+            states = eat_berry(after)
+    return sum(states.values()), total
+
+
+def turn_odds(parsed, turn, max_hp, chip, result):
+    """Survival odds against `turn` (one turn's hit distributions) landing
+    parsed["hits"] times, with the defender's Sitrus Berry and the end-of-turn
+    effects in `result` (a bridge response) applied in between. Returns
+    (odds, effects) -- `effects` names what actually came into play, for
+    survival_lines()."""
+    hits = parsed["hits"]
+    sitrus = parsed["defender_item"] == "Sitrus Berry"
+    effects = ["Sitrus Berry"] if sitrus and (hits > 1 or len(turn) > 1) else []
+    if hits > 1:
+        effects += result["eotEffects"]
+    odds = survival_odds(
+        [turn] * hits, max_hp - chip, max_hp, sitrus, result["eot"], result["toxic"]
+    )
+    return odds, effects
 
 
 def meets_survival(odds, survive_rolls) -> bool:
@@ -128,23 +176,105 @@ def chip_pct(row) -> float:
 def survival_lines(row, survive_rolls) -> list[str]:
     """Console lines qualifying a spread's survival: prior chip damage (when
     PRIOR_DAMAGE_PCT > 0) and its exact survival chance (when SURVIVE_ROLLS
-    < 16 -- at 16 survival is all-or-nothing on the max roll)."""
+    < 16, HITS > 1, or a Sitrus Berry / end-of-turn effect was applied --
+    otherwise survival is all-or-nothing on the summed max roll)."""
     lines = []
     if row["chip"]:
         lines.append(
             f"  Prior:     {row['chip']} HP already lost, "
             f"{row['HP'] - row['chip']} HP left before the hit"
         )
-    if survive_rolls < 16:
+    if survive_rolls < 16 or row["hits"] > 1 or row["effects"]:
         surviving, total = row["odds"]
-        lines.append(f"  Survives:  {surviving / total * 100:.1f}% of damage rolls")
+        hits = f"{row['hits']} hits on " if row["hits"] > 1 else ""
+        effects = f"  (with {', '.join(row['effects'])})" if row["effects"] else ""
+        lines.append(
+            f"  Survives:  {hits}{surviving / total * 100:.1f}% of damage rolls{effects}"
+        )
     return lines
+
+
+def frontier_key(objective):
+    """Ranks the spreads at one total SP for the frontier: most likely to
+    survive first (so its survival milestones match survive.py exactly), then
+    lowest `objective(row)` damage -- once survival is certain that is just the
+    lowest-damage spread, same as OPTIMAL."""
+    return lambda row: (-Fraction(*row["odds"]), objective(row))
+
+
+def report_frontier(points, label, pct, survive_rolls):
+    """Print the SP frontier and write all of it to the sweep log.
+
+    `points` is [(total, row)], ascending: the best spread at each total SP
+    added, ranked by frontier_key(). `label(row)` gives the spread ("4 HP / 12 DEF"), `pct(row)`
+    the damage fraction the search minimises. The console shows only the rows
+    worth reading -- every 8 SP for the overall shape, plus the totals where
+    survival first becomes possible, first meets SURVIVE_ROLLS, and first
+    becomes certain -- then one line on what the SP past that point buys.
+    """
+
+    def line(total, row, note=""):
+        surviving, total_combos = row["odds"]
+        return (
+            f"+{total:<3} {label(row):<24} {pct(row) * 100:5.1f}%"
+            f"   survives {surviving / total_combos * 100:5.1f}%{note}"
+        )
+
+    OUTPUTS_FILE.write_text("".join(line(t, r) + "\n" for t, r in points))
+
+    def first(test):
+        return next((t for t, r in points if test(r)), None)
+
+    meets = first(lambda r: meets_survival(r["odds"], survive_rolls))
+    milestones = [(first(lambda r: r["odds"][0] > 0), "can survive")]
+    if survive_rolls < 16:
+        milestones += [
+            (meets, f"survives {survive_rolls}/16 rolls"),
+            (first(lambda r: r["odds"][0] == r["odds"][1]), "always survives"),
+        ]
+    else:  # meeting 16/16 *is* always surviving
+        milestones.append((meets, "always survives"))
+    notes = {}
+    for total, note in milestones:
+        if total is not None:
+            notes.setdefault(total, []).append(note)
+    last = points[-1][0]
+
+    hits = points[0][1]["hits"]
+    print()
+    print(
+        "FRONTIER  (best spread at each total SP added"
+        + (f"; survival over {hits} hits)" if hits > 1 else ")")
+    )
+    for total, row in points:
+        if total % 8 == 0 or total == last or total in notes:
+            note = f"   <- {', '.join(notes[total])}" if total in notes else ""
+            print("  " + line(total, row, note))
+
+    by_total = dict(points)
+    print()
+    if meets is None:
+        print(f"Nothing up to +{last} SP survives.")
+    elif meets < last:
+        per_sp = (pct(by_total[meets]) - pct(by_total[last])) * 100 / (last - meets)
+        print(
+            f"Survives from +{meets} SP; past that, each extra SP lowers "
+            f"damage by {per_sp:.2f}% on average."
+        )
+    else:
+        print(f"Survives only at +{last} SP.")
 
 
 def check_prior_damage(value):
     assert (
         isinstance(value, (int, float)) and 0 <= value < 100
     ), f"config.PRIOR_DAMAGE_PCT {value!r} must be a number from 0 up to (not including) 100"
+
+
+def check_hits(value):
+    assert (
+        isinstance(value, int) and 1 <= value <= 10
+    ), f"config.HITS {value!r} must be an integer from 1 to 10"
 
 
 def check_survive_rolls(value):

@@ -72,7 +72,12 @@ def report(result, nature, parsed, primary: bool = True):
     stats_used = result["stats_used"]
     best = result["best"]
     survive_rolls = parsed["survive_rolls"]
-    each = " EACH HIT" if parsed["combine"] == "each" else ""
+    # e.g. "", " EACH HIT", " 2 TURNS", " 2 HITS OF EACH ATTACK"
+    hits = parsed["hits"]
+    if parsed["combine"] == "each":
+        each = f" {hits} HITS OF EACH ATTACK" if hits > 1 else " EACH HIT"
+    else:
+        each = f" {hits} TURNS" if hits > 1 else ""
 
     if primary:
         OUTPUTS_FILE.write_text("".join(line + "\n" for line in result["evaluated"]))

@@ -52,6 +52,7 @@ SINGLE_BASE = {
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
     "SURVIVE_ROLLS": 16,
+    "HITS": 1,
     "PRIOR_DAMAGE_PCT": 0,
 }
 
@@ -130,6 +131,7 @@ MULTI_BASE = {
     "TUNER": None,
     "COMBINE": "sum",
     "SURVIVE_ROLLS": 16,
+    "HITS": 1,
     "PRIOR_DAMAGE_PCT": 0,
 }
 
@@ -243,6 +245,41 @@ CASES = {
     "single_survive_auto": (
         "calc/single/survive.py",
         {**SINGLE_BASE, "DEFENDER_NATURE": None, "ATTACKER_BOOST": 2},
+    ),
+    "single_survive_two_hits_sitrus": (
+        "calc/single/survive.py",
+        {
+            **SINGLE_BASE,
+            "DEFENDER_ITEM": "Sitrus Berry",
+            "ATTACKER_BOOST": 1,
+            "HITS": 2,
+        },
+    ),
+    "single_two_hits_leftovers": (
+        # Garchomp is sand-immune, so only Leftovers applies between hits
+        "calc/single/calc.py",
+        {
+            **SINGLE_BASE,
+            "DEFENDER_ITEM": "Leftovers",
+            "WEATHER": "Sand",
+            "HITS": 2,
+            "SURVIVE_ROLLS": 12,
+            "TUNER": {"priority": "def"},
+        },
+    ),
+    "single_frontier": (
+        "calc/single/frontier.py",
+        {**SINGLE_BASE, "DEFENDER_NATURE": None, "ATTACKER_BOOST": 2},
+    ),
+    "multi_frontier": (
+        "calc/multi/frontier.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NATURE": None,
+            "COMBINE": "each",
+            "ATTACKERS": [{**URSHIFU, "boost": 1}, {**FLUTTER, "boost": 1}],
+            "SURVIVE_ROLLS": 14,
+        },
     ),
     "multi_one_stat": (
         "calc/multi/calc.py",

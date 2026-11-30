@@ -26,7 +26,8 @@ from core.shared import (
     TOTAL_CAP,
     meets_survival,
     survival_lines,
-    survival_odds,
+    turn_odds,
+    check_hits,
     check_sp_cap,
     VALID_NATURES,
 )
@@ -89,7 +90,10 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
         "desc": result["desc"],
     }
     row["chip"] = prior_damage(HP, parsed["prior_damage_pct"])
-    row["odds"] = survival_odds(result["rolls"], HP - row["chip"])
+    row["hits"] = parsed["hits"]
+    row["odds"], row["effects"] = turn_odds(
+        parsed, result["rolls"], HP, row["chip"], result
+    )
     return row
 
 
@@ -266,6 +270,7 @@ def parse_config() -> dict:
             f"{tracked} (HP or the DEFENSIVE_STAT being optimised)"
         )
     check_survive_rolls(config.SURVIVE_ROLLS)
+    check_hits(config.HITS)
     check_prior_damage(config.PRIOR_DAMAGE_PCT)
     check_boosted_stat(
         config.ATTACKER_BOOSTED_STAT,
@@ -329,6 +334,7 @@ def parse_config() -> dict:
         "field": build_field(config),
         "tuner": config.TUNER,
         "survive_rolls": config.SURVIVE_ROLLS,
+        "hits": config.HITS,
         "prior_damage_pct": config.PRIOR_DAMAGE_PCT,
     }
 

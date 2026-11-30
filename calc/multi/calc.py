@@ -30,7 +30,8 @@ from core.shared import (
     TOTAL_CAP,
     meets_survival,
     survival_lines,
-    survival_odds,
+    turn_odds,
+    check_hits,
     check_sp_cap,
     VALID_NATURES,
 )
@@ -105,6 +106,7 @@ def parse_config_multi() -> dict:
         "config.DEFENDER_BOOSTED_STAT",
     )
     check_survive_rolls(config.SURVIVE_ROLLS)
+    check_hits(config.HITS)
     check_prior_damage(config.PRIOR_DAMAGE_PCT)
     assert config.COMBINE in (
         "sum",
@@ -188,6 +190,7 @@ def parse_config_multi() -> dict:
         "tuner": config.TUNER,
         "combine": config.COMBINE,
         "survive_rolls": config.SURVIVE_ROLLS,
+        "hits": config.HITS,
         "prior_damage_pct": config.PRIOR_DAMAGE_PCT,
     }
 
@@ -209,6 +212,8 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     and the spread's HP SP. `odds` is the survival odds against the combined
     rolls (COMBINE = "sum") or against the hardest-hitting attacker on its own
     ("each") -- surviving each hit separately means surviving the worst one.
+    In sum mode the attackers hit in config order, which matters for when a
+    Sitrus Berry triggers.
     Shared by optimise_multi() and survive.py's find_min_sp_multi().
     """
     row = {"HP_SP": spread["hp"], "delta_hp": deltas["hp"]}
@@ -228,6 +233,7 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
         result = calc_damage(a["attacker"], defender, a["move"], parsed["field"])
         if HP is None:
             HP = calc_hp(result["defenderBaseHp"], spread["hp"])
+            first = result  # end-of-turn effects are the defender's own
         dmg = result["max"]
         total_dmg += dmg
         rolls.extend(result["rolls"])
@@ -247,13 +253,17 @@ def evaluate(parsed, nature, spread, deltas) -> dict:
     row["total_pct"] = total_dmg / HP
     row["worst_pct"] = max(pa["dmg"] for pa in per_attacker) / HP
     row["chip"] = prior_damage(HP, parsed["prior_damage_pct"])
+    row["hits"] = parsed["hits"]
     if parsed["combine"] == "each":
-        row["odds"] = min(
-            (survival_odds(pa["rolls"], HP - row["chip"]) for pa in per_attacker),
-            key=lambda odds: Fraction(*odds),
+        row["odds"], row["effects"] = min(
+            (
+                turn_odds(parsed, pa["rolls"], HP, row["chip"], first)
+                for pa in per_attacker
+            ),
+            key=lambda odds_effects: Fraction(*odds_effects[0]),
         )
     else:
-        row["odds"] = survival_odds(rolls, HP - row["chip"])
+        row["odds"], row["effects"] = turn_odds(parsed, rolls, HP, row["chip"], first)
     return row
 
 

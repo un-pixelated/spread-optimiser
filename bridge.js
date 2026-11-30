@@ -10,6 +10,8 @@ const {
   toID,
 } = require("@smogon/calc");
 
+const { isGrounded } = require("@smogon/calc/dist/mechanics/util");
+
 const gen = Generations.get(9);
 const readline = require("readline");
 
@@ -56,6 +58,56 @@ function rollDistributions(d) {
   return d;
 }
 
+// The defender's net HP change at each end of turn (healing positive), for
+// HITS > 1. Mirrors the common cases of @smogon/calc's getEndOfTurn
+// (src/desc.ts), which isn't exported: sand, Leftovers / Black Sludge, Grassy
+// Terrain, poison / burn. Toxic escalates each turn, so it's only flagged
+// here and applied per turn on the Python side.
+function endOfTurn(def, field) {
+  const hp = def.maxHP();
+  let eot = 0;
+  const effects = [];
+  if (
+    field.hasWeather("Sand") &&
+    !def.hasType("Rock", "Ground", "Steel") &&
+    !def.hasAbility("Magic Guard", "Overcoat", "Sand Force", "Sand Rush", "Sand Veil") &&
+    !def.hasItem("Safety Goggles")
+  ) {
+    eot -= Math.floor(hp / 16);
+    effects.push("sandstorm");
+  }
+  if (def.hasItem("Leftovers")) {
+    eot += Math.floor(hp / 16);
+    effects.push("Leftovers");
+  } else if (def.hasItem("Black Sludge")) {
+    if (def.hasType("Poison")) {
+      eot += Math.floor(hp / 16);
+      effects.push("Black Sludge");
+    } else if (!def.hasAbility("Magic Guard", "Klutz")) {
+      eot -= Math.floor(hp / 8);
+      effects.push("Black Sludge");
+    }
+  }
+  if (field.hasTerrain("Grassy") && isGrounded(def, field)) {
+    eot += Math.floor(hp / 16);
+    effects.push("Grassy Terrain");
+  }
+  const toxic = def.hasStatus("tox") && !def.hasAbility("Magic Guard", "Poison Heal");
+  if (def.hasStatus("psn", "tox") && def.hasAbility("Poison Heal")) {
+    eot += Math.floor(hp / 8);
+    effects.push("Poison Heal");
+  } else if (def.hasStatus("psn") && !def.hasAbility("Magic Guard")) {
+    eot -= Math.floor(hp / 8);
+    effects.push("poison");
+  } else if (toxic) {
+    effects.push("toxic");
+  } else if (def.hasStatus("brn") && !def.hasAbility("Magic Guard")) {
+    eot -= Math.floor(hp / (def.hasAbility("Heatproof") ? 32 : 16));
+    effects.push("burn");
+  }
+  return { eot, eotEffects: effects, toxic };
+}
+
 function handle({ attacker, defender, move, field }) {
   for (const [p, role] of [[attacker, "attacker"], [defender, "defender"]]) {
     checkName(gen.species, p.name, `${role} Pokemon`);
@@ -93,6 +145,7 @@ function handle({ attacker, defender, move, field }) {
     defenderBaseHp: def.species.baseStats.hp,
     // err=false: a 0-damage hit (immunity) must not throw while describing it
     desc: result.fullDesc("%", false),
+    ...endOfTurn(def, fd),
   };
 }
 

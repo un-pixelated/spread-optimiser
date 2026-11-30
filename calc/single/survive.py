@@ -74,6 +74,7 @@ if __name__ == "__main__":
     parsed = parse_config()
     def_stat = parsed["defensive_stat"]
     survive_rolls = parsed["survive_rolls"]
+    hits = f" {parsed['hits']} HITS" if parsed["hits"] > 1 else ""
     for nature, label, primary in resolve_defender_natures(
         parsed["defender_nature"], def_stat
     ):
@@ -90,9 +91,9 @@ if __name__ == "__main__":
             if not result["survives"]:
                 print("NOT SURVIVABLE")
             elif survive_rolls < 16:
-                print(f"MINIMUM SP TO SURVIVE >= {survive_rolls}/16 ROLLS")
+                print(f"MINIMUM SP TO SURVIVE{hits} >= {survive_rolls}/16 ROLLS")
             else:
-                print("MINIMUM SP TO SURVIVE")
+                print(f"MINIMUM SP TO SURVIVE{hits}")
             print(spread_line(result, def_stat, f", total +{result['total']} SP"))
             print(
                 f"  Damage:  {result['DMG']} / {result['HP']} HP"

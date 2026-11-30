@@ -1,0 +1,19 @@
+
+Defender nature: Bold  (auto-selected optimal nature)
+
+FRONTIER  (best spread at each total SP added)
+  +0   0 HP / 0 DEF             121.3%   survives   0.0%
+  +4   0 HP / 4 DEF             116.9%   survives   6.2%   <- can survive
+  +8   1 HP / 7 DEF             113.0%   survives  25.0%
+  +16  0 HP / 16 DEF            105.5%   survives  62.5%
+  +24  1 HP / 23 DEF            100.0%   survives  93.8%
+  +25  0 HP / 25 DEF             98.9%   survives 100.0%   <- always survives
+  +32  2 HP / 30 DEF             94.6%   survives 100.0%
+  +40  10 HP / 30 DEF            90.7%   survives 100.0%
+  +48  18 HP / 30 DEF            87.1%   survives 100.0%
+  +56  26 HP / 30 DEF            83.7%   survives 100.0%
+  +64  32 HP / 32 DEF            80.9%   survives 100.0%
+
+Survives from +25 SP; past that, each extra SP lowers damage by 0.46% on average.
+
+Full frontier: outputs/tests/outputs.txt

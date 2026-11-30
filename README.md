@@ -43,7 +43,8 @@ Config fields, in order:
 
 11. **`SURVIVE_ROLLS`** — how many of the 16 damage rolls the defender must survive (default 16 = survive even the max roll; 15 = may lose only to the top roll, ...). Used by `survive.py` and by `TUNER` without a tolerance.
 12. **`PRIOR_DAMAGE_PCT`** — % of max HP already lost before the hit (12.5 = neutral Stealth Rock, 25 = 2× Stealth Rock, 10 = Life Orb recoil). Survival checks then use the HP that's left; "% remaining" accounts for it.
-13. **`ATTACKER_SET` / `DEFENDER_SET`** (optional) — paste a set exported from PKHeX ("Export Showdown") or the Showdown teambuilder instead of filling the fields by hand. Every field the set contains (species, item, ability, nature, SPs) replaces the config value; moves are ignored. For the defender, the set's HP and `DEFENSIVE_STAT` SPs are ignored (they're what gets optimised) and its other SPs become `DEFENDER_OTHER_SP`, so the optimiser re-spends whatever is left under 66. An `SPs:` line is read as SP; an `EVs:` line is read as SP when it fits the Champions caps (≤32 each, ≤66 total), otherwise as mainline EVs converted to the same level-50 stat (EV ÷ 8, so 252 → 31).
+13. **`HITS`** — how many times the attack lands (default 1). With 2+, survival means surviving every hit: a held Sitrus Berry heals ¼ HP once the defender drops to half (exactly, roll by roll — something the Showdown calc's KO text doesn't model), and between turns Leftovers / Black Sludge / Grassy Terrain / sandstorm / burn / poison / toxic apply, all read from the fields you've already set.
+14. **`ATTACKER_SET` / `DEFENDER_SET`** (optional) — paste a set exported from PKHeX ("Export Showdown") or the Showdown teambuilder instead of filling the fields by hand. Every field the set contains (species, item, ability, nature, SPs) replaces the config value; moves are ignored. For the defender, the set's HP and `DEFENSIVE_STAT` SPs are ignored (they're what gets optimised) and its other SPs become `DEFENDER_OTHER_SP`, so the optimiser re-spends whatever is left under 66. An `SPs:` line is read as SP; an `EVs:` line is read as SP when it fits the Champions caps (≤32 each, ≤66 total), otherwise as mainline EVs converted to the same level-50 stat (EV ÷ 8, so 252 → 31).
 
 **Output**: console prints the optimal spread; `outputs/outputs.txt` logs every split tried.
 
@@ -54,6 +55,15 @@ python3 calc/single/survive.py
 ```
 
 Same config, ignoring `BUDGET`/`TUNER`. Searches every valid split from the existing SPs up and reports the smallest addition that survives the hit (its max roll, or at least `SURVIVE_ROLLS` of 16 rolls) — or says so if even 32/32 can't. The full search goes to `outputs/outputs.txt`.
+
+## SP frontier
+
+```bash
+python3 calc/single/frontier.py
+python3 calc/multi/frontier.py
+```
+
+Same config as the optimiser, nothing new to set. Shows the best spread at every total SP added — where surviving first becomes possible, where it meets `SURVIVE_ROLLS`, where it becomes certain, and how much each extra SP past that point still buys. Handy for deciding whether the last 20 SP are better spent on Speed or Attack. The console shows every 8 SP plus those milestones; the full frontier goes to `outputs/outputs.txt`.
 
 ## Multiple attackers
 
@@ -73,7 +83,8 @@ Config fields:
 5. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal damage (combined, or worst hit with `COMBINE = "each"`) (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
 6. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below) — or, with `COMBINE = "each"`, over each attacker's rolls separately.
 7. **`PRIOR_DAMAGE_PCT`** — as in single mode.
-8. **`DEFENDER_SET`** and per-attacker **`"set"`** — pasted PKHeX/Showdown sets, as in single mode (the defender keeps only its Atk/SpA/Spe SPs).
+8. **`HITS`** — as in single mode: how many turns every attacker hits. A Sitrus Berry also triggers *between attackers* in the same turn (they hit in list order), even at `HITS = 1`.
+9. **`DEFENDER_SET`** and per-attacker **`"set"`** — pasted PKHeX/Showdown sets, as in single mode (the defender keeps only its Atk/SpA/Spe SPs).
 
 Console-only; the full sweep also goes to `outputs/outputs.txt`.
 

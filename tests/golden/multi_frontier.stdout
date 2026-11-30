@@ -1,0 +1,19 @@
+
+Defender nature: Bold  (auto-selected, best at full investment)
+
+FRONTIER  (best spread at each total SP added)
+  +0   0 HP / 0 DEF / 0 SPD     117.6%   survives   6.2%   <- can survive
+  +8   1 HP / 7 DEF / 0 SPD     109.9%   survives  50.0%
+  +16  1 HP / 15 DEF / 0 SPD    102.9%   survives  87.5%   <- survives 14/16 rolls
+  +21  1 HP / 20 DEF / 0 SPD     99.4%   survives 100.0%   <- always survives
+  +24  0 HP / 24 DEF / 0 SPD     96.5%   survives 100.0%
+  +32  0 HP / 32 DEF / 0 SPD     91.8%   survives 100.0%
+  +40  8 HP / 32 DEF / 0 SPD     87.6%   survives 100.0%
+  +48  16 HP / 32 DEF / 0 SPD    83.9%   survives 100.0%
+  +56  24 HP / 32 DEF / 0 SPD    80.4%   survives 100.0%
+  +64  32 HP / 32 DEF / 0 SPD    77.2%   survives 100.0%
+  +66  32 HP / 32 DEF / 2 SPD    77.2%   survives 100.0%
+
+Survives from +16 SP; past that, each extra SP lowers damage by 0.51% on average.
+
+Full frontier: outputs/tests/outputs.txt
