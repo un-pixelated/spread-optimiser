@@ -1,7 +1,9 @@
 
+Defender nature: Impish
+
 OPTIMAL
-  Spread:  32 HP / 32 DEF  (+12 HP / +12 DEF)
-  Damage:  44 / 215 HP  (20.5% dealt, 79.5% remaining)
-  Desc:    256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 256 HP / 256+ Def Garchomp through Reflect: 37-44 (17.2 - 20.4%) -- possible 5HKO
+  Spread:    32 HP / 32 DEF  (+12 HP / +12 DEF)
+  Damage:    44 / 215 HP  (20.5% dealt, 79.5% remaining)
+  Calc:      256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 256 HP / 256+ Def Garchomp through Reflect: 37-44 (17.2 - 20.4%) -- possible 5HKO
 
 Sweep log: outputs/tests/outputs.txt

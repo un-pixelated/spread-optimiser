@@ -6,7 +6,10 @@ node_modules/
 
 # Python
 __pycache__
-config.py
+
+# Personal configs (the *.example.py templates are tracked)
+config/*.py
+!config/*.example.py
 
 # Generated output
 outputs/

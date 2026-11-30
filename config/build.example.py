@@ -1,4 +1,5 @@
-# config.py — edit these values, then run `python3 calc/build/build.py`.
+# Settings for `python3 spread.py build`.
+# Copy this file to config/build.py (spread.py does it for you on first run).
 #
 # Finds the cheapest SP spread (all six stats, 66 total, 32 per stat) and
 # nature that meets every goal below, and prints it as a set you can paste
@@ -23,14 +24,12 @@ Ability: Rough Skin
 #                 such as Leftovers apply in between, as with HITS elsewhere)
 #   "rolls": 14   on at least 14 of the 16 damage rolls (default 16 = always)
 GOALS = [
-    {
-        "outspeed": """
+    {"outspeed": """
 Urshifu-Rapid-Strike @ Choice Band
 Ability: Unseen Fist
 SPs: 32 Atk / 32 Spe
 Jolly Nature
-"""
-    },
+"""},
     {
         "ko": """
 Flutter Mane @ Booster Energy

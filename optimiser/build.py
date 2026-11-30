@@ -1,36 +1,75 @@
-# Full-spread solver for Pokémon Champions: the cheapest SP spread and nature
-# that meets every goal in calc/build/config.py -- outspeed X, KO Y, survive Z
-# -- searched across all six stats, the 66-SP cap and every nature.
+"""Full-spread solver: the cheapest SP spread and nature that meets every goal
+in config/build.py -- outspeed X, KO Y, survive Z -- across all six stats, the
+66-SP cap and every nature.
 
-import sys
-from pathlib import Path
-from types import SimpleNamespace
+Each goal depends on one stat group (Spe, Atk, SpA, or HP + Def/SpD for all
+survive goals together), so each group is solved on its own per nature
+modifier, and a final pass re-checks every goal against the whole spread.
+"""
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import config
-from core.shared import (
+from .bridge import calc_damage, calc_speed
+from .config import BUILD_SETTINGS, build_field, settings
+from .errors import CalcError, ConfigError, require
+from .rules import (
     NATURE_EFFECTS,
+    NATURES,
     PER_STAT_CAP,
-    SHOWDOWN_STATS,
     TOTAL_CAP,
-    VALID_NATURES,
-    build_field,
-    calc_damage,
     calc_hp,
-    calc_speed,
     iter_spreads,
-    meets_survival,
+    max_total,
     nature_modifier,
-    parse_showdown_set,
-    turn_odds,
 )
+from .sets import SHOWDOWN_STATS, parse_showdown_set
+from .survival import meets_survival, turn_odds
 
 GOAL_KINDS = ("outspeed", "ko", "survive")
 SHOWDOWN_NAMES = {stat: name for name, stat in SHOWDOWN_STATS.items()}
 
 
+def run(cfg: dict):
+    """Solve a build config and print the answer."""
+    cfg = settings(cfg, BUILD_SETTINGS)
+    require(cfg["POKEMON"], "POKEMON is missing", hint="paste your Pokémon's set")
+    base = parse_set(cfg["POKEMON"], "POKEMON")
+    # Screens / Helping Hand / Friend Guard would land on whichever side is
+    # defending in each calc, which flips between goals, so builds leave them off.
+    field = build_field(cfg)
+    try:
+        calc_speed(mon(base, base["nature"], {}), field)
+    except CalcError as e:
+        raise ConfigError(f"POKEMON: {e}") from None
+    require(
+        isinstance(cfg["GOALS"], list | tuple) and cfg["GOALS"],
+        "GOALS is empty -- add at least one goal",
+        hint='e.g. GOALS = [{"outspeed": URSHIFU}]',
+    )
+    goals = [parse_goal(i, g, base, field) for i, g in enumerate(cfg["GOALS"], 1)]
+    natures = [base["nature"]] if base["nature"] else sorted(NATURES)
+
+    groups = group_goals(goals)
+    results = solve(groups, base, natures, field)
+    feasible = {
+        n: sp
+        for n, sp in results.items()
+        if sp is not None and sum(sp.values()) <= TOTAL_CAP
+    }
+    if not feasible:
+        report_infeasible(groups, results, base, natures, field)
+        return
+
+    used = min(sum(sp.values()) for sp in feasible.values())
+    winners = sorted(
+        (n for n in feasible if sum(feasible[n].values()) == used),
+        key=nature_preference(goals),
+    )
+    nature, sp = winners[0], feasible[winners[0]]
+    report_build(base, nature, sp, winners, natures, used)
+    report_goals(goals, base, nature, sp, field)
+
+
 def mon(base, nature, sp) -> dict:
-    """A bridge Pokemon payload from a parsed set, overriding nature / SP."""
+    """A bridge Pokémon payload from a parsed set, overriding nature / SP."""
     return {
         "name": base["name"],
         "nature": nature,
@@ -41,60 +80,69 @@ def mon(base, nature, sp) -> dict:
 
 
 def parse_set(text, where) -> dict:
-    parsed = parse_showdown_set(text)
-    assert parsed["nature"] is None or parsed["nature"] in VALID_NATURES, (
-        f"{where}: {parsed['nature']!r} is not a real nature"
+    require(isinstance(text, str), f"{where} must be a pasted set (a string)")
+    parsed = parse_showdown_set(text, where)
+    require(
+        parsed["nature"] is None or parsed["nature"] in NATURES,
+        f"{where}: {parsed['nature']!r} isn't a nature",
     )
     return parsed
 
 
 def parse_goal(i, goal, base, field) -> dict:
-    """Validate one GOALS entry and probe the stat it depends on (each goal
-    depends on exactly one stat group, which is what makes the search fast)."""
-    where = f"config.GOALS[{i}]"
+    """Validate one GOALS entry and probe the stat it depends on."""
+    where = f"goal {i}"
+    require(isinstance(goal, dict), f"{where} must be a dict like {{'outspeed': SET}}")
     kinds = [k for k in GOAL_KINDS if k in goal]
-    assert len(kinds) == 1, f"{where} needs exactly one of {', '.join(GOAL_KINDS)}"
+    require(len(kinds) == 1, f"{where} needs exactly one of {', '.join(GOAL_KINDS)}")
     kind = kinds[0]
     allowed = {kind} if kind == "outspeed" else {kind, "move", "hits", "rolls"}
     unknown = sorted(set(goal) - allowed)
-    assert not unknown, f"{where} has unknown keys {unknown} (allowed: {sorted(allowed)})"
+    require(
+        not unknown, f"{where} has unknown keys {unknown} (allowed: {sorted(allowed)})"
+    )
     other = parse_set(goal[kind], where)
-    g = {"kind": kind, "other": other, "label": f"{kind.capitalize()} {other['name']}"}
-    if kind == "ko":
-        g["label"] = f"KO {other['name']}"
-    if kind == "outspeed":
-        g["speed"] = calc_speed(mon(other, other["nature"], other["sp"]), field)
-        g["stats"] = ["spe"]
-        return g
-
-    assert "move" in goal, f"{where} needs a 'move'"
-    g["move"] = {"name": goal["move"], "isCrit": False}
-    g["hits"] = goal.get("hits", 1)
-    g["rolls"] = goal.get("rolls", 16)
-    assert (
-        isinstance(g["hits"], int) and 1 <= g["hits"] <= 10
-    ), f"{where}['hits'] must be an integer from 1 to 10"
-    assert (
-        isinstance(g["rolls"], int) and 1 <= g["rolls"] <= 16
-    ), f"{where}['rolls'] must be an integer from 1 to 16"
-
+    label = "KO" if kind == "ko" else kind.capitalize()
+    g = {"kind": kind, "other": other, "label": f"{label} {other['name']}"}
+    them = mon(other, other["nature"], other["sp"])
     me = mon(base, None, {})
-    if kind == "ko":
-        probe = calc_damage(me, mon(other, other["nature"], other["sp"]), g["move"], field)
-        stat = probe["offensiveStat"]
-        assert not probe["usesTargetAttack"] and stat in ("atk", "spa"), (
-            f"{where}: {goal['move']} doesn't scale with your Atk or SpA, so SP "
-            "can't buy this KO -- leave this goal out"
+    try:
+        if kind == "outspeed":
+            g["speed"] = calc_speed(them, field)
+            g["stats"] = ["spe"]
+            return g
+
+        require("move" in goal, f"{where} needs a 'move'")
+        g["move"] = {"name": goal["move"], "isCrit": False}
+        g["hits"] = goal.get("hits", 1)
+        g["rolls"] = goal.get("rolls", 16)
+        require(
+            isinstance(g["hits"], int) and 1 <= g["hits"] <= 10,
+            f"{where}'s 'hits' must be a whole number from 1 to 10",
         )
-        g["stats"] = [stat]
-    else:
-        probe = calc_damage(mon(other, other["nature"], other["sp"]), me, g["move"], field)
-        g["stats"] = ["hp", probe["defensiveStat"]]
+        require(
+            isinstance(g["rolls"], int) and 1 <= g["rolls"] <= 16,
+            f"{where}'s 'rolls' must be a whole number from 1 to 16",
+        )
+        if kind == "ko":
+            probe = calc_damage(me, them, g["move"], field)
+            stat = probe["offensiveStat"]
+            require(
+                not probe["usesTargetAttack"] and stat in ("atk", "spa"),
+                f"{where}: {goal['move']} doesn't scale with your Atk or SpA, so SP "
+                "can't buy this KO -- leave this goal out",
+            )
+            g["stats"] = [stat]
+        else:
+            probe = calc_damage(them, me, g["move"], field)
+            g["stats"] = ["hp", probe["defensiveStat"]]
+    except CalcError as e:
+        raise ConfigError(f"{where}: {e}") from None
     return g
 
 
 def check(goal, base, nature, sp, field) -> tuple[bool, str]:
-    """(met, detail) for one goal against our Pokemon with `nature` / `sp`."""
+    """(met, detail) for one goal against our Pokémon with `nature` / `sp`."""
     me = mon(base, nature, sp)
     other = goal["other"]
     them = mon(other, other["nature"], other["sp"])
@@ -105,17 +153,16 @@ def check(goal, base, nature, sp, field) -> tuple[bool, str]:
     move, hits = goal["move"]["name"], goal["hits"]
     if goal["kind"] == "ko":
         result = calc_damage(me, them, goal["move"], field)
-        HP = calc_hp(result["defenderBaseHp"], other["sp"].get("hp", 0))
+        hp = calc_hp(result["defenderBaseHp"], other["sp"].get("hp", 0))
         holder = other
     else:
         result = calc_damage(them, me, goal["move"], field)
-        HP = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
+        hp = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
         holder = base
-    (surviving, total), _ = turn_odds(
-        {"hits": hits, "defender_item": holder["item"]}, result["rolls"], HP, 0, result
-    )
+    sitrus = holder["item"] == "Sitrus Berry"
+    (surviving, total), _ = turn_odds(result["rolls"], hp, 0, result, hits, sitrus)
     times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
-    up_to = f"up to {result['max'] / HP * 100:.1f}%{each}"
+    up_to = f"up to {result['max'] / hp * 100:.1f}%{each}"
     if goal["kind"] == "ko":
         kos = total - surviving
         what = "OHKO" if hits == 1 else f"{hits}HKO"
@@ -145,7 +192,9 @@ def min_hp_curve(goals, stat, base, nature, field) -> list[int | None]:
         if not passes(goals, base, nature, {"hp": hp, stat: value}, field):
             curve.append(None)  # only before the first pass, so hp is still 32
             continue
-        while hp > 0 and passes(goals, base, nature, {"hp": hp - 1, stat: value}, field):
+        while hp > 0 and passes(
+            goals, base, nature, {"hp": hp - 1, stat: value}, field
+        ):
             hp -= 1
         curve.append(hp)
     return curve
@@ -158,8 +207,8 @@ def cheapest(goals, stats, base, nature, field) -> dict | None:
     One stat (Spe / Atk / SpA): the least SP that works. Bulk (HP + Def and/or
     SpD): each defensive stat's goals give a min-HP staircase, and the cheapest
     spread above every staircase is found by walking total SP upward through
-    iter_spreads (which owns the 32/66 caps) -- no further calcs needed. Ties
-    go to the most HP, like survive.py.
+    iter_spreads -- no further calcs needed. Ties go to the most HP, like
+    survive.
     """
     if stats[0] != "hp":
         for value in range(PER_STAT_CAP + 1):
@@ -182,7 +231,7 @@ def cheapest(goals, stats, base, nature, field) -> dict | None:
         )
 
     existing = {stat: 0 for stat in stats}
-    for total in range(min(PER_STAT_CAP * len(stats), TOTAL_CAP) + 1):
+    for total in range(max_total(existing) + 1):
         passing = [s for s, _ in iter_spreads(existing, hit, total) if survives(s)]
         if passing:
             return max(passing, key=lambda s: s["hp"])
@@ -241,72 +290,14 @@ def nature_preference(goals):
 
 
 def sp_line(sp) -> str:
-    parts = [f"{sp[s]} {SHOWDOWN_NAMES[s]}" for s in SHOWDOWN_STATS.values() if sp.get(s)]
+    parts = [
+        f"{sp[s]} {SHOWDOWN_NAMES[s]}" for s in SHOWDOWN_STATS.values() if sp.get(s)
+    ]
     return "SPs: " + (" / ".join(parts) if parts else "none")
 
 
-def report_infeasible(groups, results, base, natures, field):
-    print()
-    print("NO SPREAD MEETS EVERY GOAL")
-    reachable = {n: sp for n, sp in results.items() if sp is not None}
-    if reachable:
-        nature = min(reachable, key=lambda n: sum(reachable[n].values()))
-        sp = reachable[nature]
-        need = sum(sp.values())
-        print(f"  Cheapest: {need} SP with {nature} -- {need - TOTAL_CAP} over the 66 cap")
-        print(f"  {sp_line(sp)}")
-        return
-    # some group can't be met at all: name the goals that are impossible alone
-    impossible = [
-        g["label"]
-        for stats, goals in groups
-        for g in goals
-        if all(sp is None for sp in solve([(stats, [g])], base, natures, field).values())
-    ]
-    for label in impossible:
-        print(f"  Impossible even at max SP: {label}")
-    if not impossible:
-        print("  Each goal is possible alone, but not all together within the caps")
-
-
-if __name__ == "__main__":
-    base = parse_set(config.POKEMON, "config.POKEMON")
-    # Screens / Helping Hand / Friend Guard would land on whichever side is
-    # defending in each calc, which flips between goals, so builds leave them off.
-    field = build_field(
-        SimpleNamespace(
-            GAME_TYPE=config.GAME_TYPE,
-            WEATHER=config.WEATHER,
-            TERRAIN=config.TERRAIN,
-            IS_REFLECT=False,
-            IS_LIGHT_SCREEN=False,
-            IS_AURORA_VEIL=False,
-            IS_HELPING_HAND=False,
-            IS_FRIEND_GUARD=False,
-        )
-    )
-    assert config.GOALS, "config.GOALS is empty -- add at least one goal"
-    goals = [parse_goal(i, g, base, field) for i, g in enumerate(config.GOALS)]
-    natures = [base["nature"]] if base["nature"] else sorted(VALID_NATURES)
-
-    groups = group_goals(goals)
-    results = solve(groups, base, natures, field)
-    feasible = {
-        n: sp
-        for n, sp in results.items()
-        if sp is not None and sum(sp.values()) <= TOTAL_CAP
-    }
-    if not feasible:
-        report_infeasible(groups, results, base, natures, field)
-        sys.exit()
-
-    used = min(sum(sp.values()) for sp in feasible.values())
-    winners = sorted(
-        (n for n in feasible if sum(feasible[n].values()) == used),
-        key=nature_preference(goals),
-    )
-    nature, sp = winners[0], feasible[winners[0]]
-
+def report_build(base, nature, sp, winners, natures, used):
+    """The answer as a ready-to-paste set, then the nature and SP summary."""
     item = f" @ {base['item']}" if base["item"] else ""
     print()
     print("BEST SPREAD")
@@ -327,9 +318,11 @@ if __name__ == "__main__":
         print(f"Nature:   {nature}")
     print(f"SP used:  {used} of {TOTAL_CAP}  ({TOTAL_CAP - used} left to spend)")
 
-    # Verification pass: every goal against the whole spread at once. The
-    # per-group search can't see couplings like Protosynthesis boosting the
-    # highest stat, so this is what actually reports success.
+
+def report_goals(goals, base, nature, sp, field):
+    """Re-check every goal against the whole spread. The per-group search
+    can't see couplings like Protosynthesis boosting the highest stat, so this
+    is what actually reports success."""
     print()
     print("GOALS")
     failed = False
@@ -345,3 +338,31 @@ if __name__ == "__main__":
             " usually an ability that depends on the full spread (e.g. Protosynthesis"
             " boosting the highest stat). Adjust that stat by hand."
         )
+
+
+def report_infeasible(groups, results, base, natures, field):
+    print()
+    print("NO SPREAD MEETS EVERY GOAL")
+    reachable = {n: sp for n, sp in results.items() if sp is not None}
+    if reachable:
+        nature = min(reachable, key=lambda n: sum(reachable[n].values()))
+        sp = reachable[nature]
+        need = sum(sp.values())
+        print(
+            f"  Cheapest: {need} SP with {nature} -- {need - TOTAL_CAP} over the 66 cap"
+        )
+        print(f"  {sp_line(sp)}")
+        return
+    # some group can't be met at all: name the goals that are impossible alone
+    impossible = [
+        g["label"]
+        for stats, goals in groups
+        for g in goals
+        if all(
+            sp is None for sp in solve([(stats, [g])], base, natures, field).values()
+        )
+    ]
+    for label in impossible:
+        print(f"  Impossible even at max SP: {label}")
+    if not impossible:
+        print("  Each goal is possible alone, but not all together within the caps")

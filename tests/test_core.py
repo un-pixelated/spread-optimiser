@@ -1,24 +1,21 @@
-import sys
+"""Unit tests for the rules, survival odds, set parsing and the bridge."""
+
 import unittest
 from math import comb
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "calc"))
-from core.shared import (
+from optimiser.bridge import calc_damage, calc_speed
+from optimiser.errors import CalcError
+from optimiser.rules import (
     NATURE_EFFECTS,
+    NATURES,
     PER_STAT_CAP,
     TOTAL_CAP,
-    VALID_NATURES,
-    budget_cap,
-    calc_damage,
-    calc_speed,
     iter_spreads,
-    meets_survival,
+    max_total,
     nature_modifier,
-    parse_showdown_set,
-    set_overrides,
-    survival_odds,
 )
+from optimiser.sets import parse_showdown_set, set_overrides
+from optimiser.survival import meets_survival, survival_odds
 
 
 class IterSpreadsTest(unittest.TestCase):
@@ -75,17 +72,19 @@ class IterSpreadsTest(unittest.TestCase):
         return spreads
 
 
-class BudgetCapTest(unittest.TestCase):
-    def test_budget_fits(self):
-        self.assertEqual(budget_cap(0, 32, 64), 32)
+class MaxTotalTest(unittest.TestCase):
+    def test_one_stat_tops_out_at_64(self):
+        self.assertEqual(max_total({"hp": 0, "def": 0}), 64)
+        self.assertEqual(max_total({"hp": 20, "def": 20}), 24)
 
-    def test_budget_trimmed_by_existing(self):
-        self.assertEqual(budget_cap(40, 32, 64), 24)
-        self.assertEqual(budget_cap(50, 32, 66), 16)
+    def test_two_stats_top_out_at_66(self):
+        self.assertEqual(max_total({"hp": 0, "def": 0, "spd": 0}), 66)
+        self.assertEqual(max_total({"hp": 30, "def": 10, "spd": 10}), 16)
 
-    def test_budget_trimmed_by_fixed_sp(self):
-        self.assertEqual(budget_cap(0, 32, 64, fixed=40), 26)
-        self.assertEqual(budget_cap(0, 32, 64, fixed=34), 32)
+    def test_fixed_sp_count_toward_66(self):
+        self.assertEqual(max_total({"hp": 0, "def": 0}, fixed=40), 26)
+        self.assertEqual(max_total({"hp": 0, "def": 0}, fixed=34), 32)
+        self.assertEqual(max_total({"hp": 0, "def": 0, "spd": 0}, fixed=2), 64)
 
 
 class SurvivalTest(unittest.TestCase):
@@ -143,12 +142,12 @@ class SurvivalTest(unittest.TestCase):
 
 class NatureTest(unittest.TestCase):
     def test_every_nature_covered(self):
-        self.assertLessEqual(set(NATURE_EFFECTS), VALID_NATURES)
-        neutral = VALID_NATURES - set(NATURE_EFFECTS)
+        self.assertLessEqual(set(NATURE_EFFECTS), NATURES)
+        neutral = NATURES - set(NATURE_EFFECTS)
         self.assertEqual(neutral, {"Bashful", "Docile", "Hardy", "Quirky", "Serious"})
         # each stat is raised by four natures and lowered by four
         for stat in ("atk", "def", "spa", "spd", "spe"):
-            mods = [nature_modifier(n, stat) for n in VALID_NATURES]
+            mods = [nature_modifier(n, stat) for n in NATURES]
             self.assertEqual((mods.count(1), mods.count(-1)), (4, 4))
 
     def test_modifier(self):
@@ -209,9 +208,11 @@ class BridgeTest(unittest.TestCase):
     DEFENDER = {"name": "Corviknight", "sp": {}}
 
     def test_unknown_name_raises_and_bridge_survives(self):
-        with self.assertRaisesRegex(RuntimeError, "unknown move 'Earthquak'"):
+        with self.assertRaisesRegex(
+            CalcError, "unknown move 'Earthquak' -- did you mean 'Earthquake'?"
+        ):
             calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Earthquak"}, {})
-        with self.assertRaisesRegex(RuntimeError, "unknown defender Pokemon"):
+        with self.assertRaisesRegex(CalcError, "unknown Pokémon 'Corviknite'"):
             calc_damage(
                 self.ATTACKER, {"name": "Corviknite"}, {"name": "Earthquake"}, {}
             )
