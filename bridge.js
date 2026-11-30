@@ -10,7 +10,7 @@ const {
   toID,
 } = require("@smogon/calc");
 
-const { isGrounded } = require("@smogon/calc/dist/mechanics/util");
+const { isGrounded, getFinalSpeed } = require("@smogon/calc/dist/mechanics/util");
 
 const gen = Generations.get(9);
 const readline = require("readline");
@@ -108,22 +108,14 @@ function endOfTurn(def, field) {
   return { eot, eotEffects: effects, toxic };
 }
 
-function handle({ attacker, defender, move, field }) {
-  for (const [p, role] of [[attacker, "attacker"], [defender, "defender"]]) {
-    checkName(gen.species, p.name, `${role} Pokemon`);
-    checkName(gen.items, p.item, `${role} item`);
-    checkName(gen.abilities, p.ability, `${role} ability`);
-  }
-  checkName(gen.moves, move.name, "move");
+function checkPokemon(p, role) {
+  checkName(gen.species, p.name, `${role} Pokemon`);
+  checkName(gen.items, p.item, `${role} item`);
+  checkName(gen.abilities, p.ability, `${role} ability`);
+}
 
-  const atk = makePokemon(attacker);
-  const def = makePokemon(defender);
-
-  const mv = new Move(gen, move.name, {
-    isCrit: move.isCrit ?? false,
-  });
-
-  const fd = new Field({
+function makeField(field) {
+  return new Field({
     gameType: field?.gameType ?? "Singles",
     weather: field?.weather,
     terrain: field?.terrain,
@@ -137,8 +129,31 @@ function handle({ attacker, defender, move, field }) {
       isHelpingHand: field?.isHelpingHand ?? false,
     },
   });
+}
 
+// {kind: "speed", pokemon, field} -> the Pokemon's final in-battle Speed
+// (nature, SP, item, ability, weather/terrain all applied).
+function speed({ pokemon, field }) {
+  checkPokemon(pokemon, "speed");
+  const fd = makeField(field);
+  return { speed: getFinalSpeed(gen, makePokemon(pokemon), fd, fd.attackerSide) };
+}
+
+function handle({ attacker, defender, move, field }) {
+  checkPokemon(attacker, "attacker");
+  checkPokemon(defender, "defender");
+  checkName(gen.moves, move.name, "move");
+
+  const atk = makePokemon(attacker);
+  const def = makePokemon(defender);
+
+  const mv = new Move(gen, move.name, {
+    isCrit: move.isCrit ?? false,
+  });
+
+  const fd = makeField(field);
   const result = calculate(gen, atk, def, mv, fd);
+  const special = mv.category === "Special";
   return {
     rolls: rollDistributions(result.damage),
     max: result.range()[1],
@@ -146,6 +161,11 @@ function handle({ attacker, defender, move, field }) {
     // err=false: a 0-damage hit (immunity) must not throw while describing it
     desc: result.fullDesc("%", false),
     ...endOfTurn(def, fd),
+    // which of the attacker's / defender's stats the move uses (Body Press,
+    // Psyshock...); Foul Play-style moves use the *target's* attacking stat
+    offensiveStat: mv.overrideOffensiveStat ?? (special ? "spa" : "atk"),
+    defensiveStat: mv.overrideDefensiveStat ?? (special ? "spd" : "def"),
+    usesTargetAttack: mv.overrideOffensivePokemon === "target",
   };
 }
 
@@ -155,7 +175,8 @@ rl.on("line", (line) => {
 
   let response;
   try {
-    response = handle(JSON.parse(line));
+    const request = JSON.parse(line);
+    response = request.kind === "speed" ? speed(request) : handle(request);
   } catch (e) {
     response = { error: e.message };
   }

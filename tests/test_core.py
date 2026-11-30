@@ -7,10 +7,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "calc"))
 from core.shared import (
     PER_STAT_CAP,
     TOTAL_CAP,
+    NATURE_EFFECTS,
+    VALID_NATURES,
     budget_cap,
     calc_damage,
+    calc_speed,
     iter_spreads,
     meets_survival,
+    nature_modifier,
     parse_showdown_set,
     set_overrides,
     survival_odds,
@@ -137,6 +141,23 @@ class SurvivalTest(unittest.TestCase):
             self.assertEqual(meets_survival(odds, 16), 95 + 55 < hp)
 
 
+class NatureTest(unittest.TestCase):
+    def test_every_nature_covered(self):
+        self.assertLessEqual(set(NATURE_EFFECTS), VALID_NATURES)
+        neutral = VALID_NATURES - set(NATURE_EFFECTS)
+        self.assertEqual(neutral, {"Bashful", "Docile", "Hardy", "Quirky", "Serious"})
+        # each stat is raised by four natures and lowered by four
+        for stat in ("atk", "def", "spa", "spd", "spe"):
+            mods = [nature_modifier(n, stat) for n in VALID_NATURES]
+            self.assertEqual((mods.count(1), mods.count(-1)), (4, 4))
+
+    def test_modifier(self):
+        self.assertEqual(nature_modifier("Jolly", "spe"), 1)
+        self.assertEqual(nature_modifier("Jolly", "spa"), -1)
+        self.assertEqual(nature_modifier("Jolly", "atk"), 0)
+        self.assertEqual(nature_modifier("Serious", "spe"), 0)
+
+
 class ShowdownSetTest(unittest.TestCase):
     def test_sp_format(self):
         parsed = parse_showdown_set("""
@@ -197,6 +218,12 @@ class BridgeTest(unittest.TestCase):
         # the bridge process is still alive for the next request
         result = calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Stone Edge"}, {})
         self.assertGreater(result["max"], 0)
+
+    def test_speed_applies_nature_sp_and_item(self):
+        # base 102 + 20 + 32 SP = 154; Jolly 1.1x = 169; Choice Scarf 1.5x = 253
+        jolly = {"name": "Garchomp", "nature": "Jolly", "sp": {"spe": 32}}
+        self.assertEqual(calc_speed(jolly, {}), 169)
+        self.assertEqual(calc_speed({**jolly, "item": "Choice Scarf"}, {}), 253)
 
     def test_immunity_is_zero_damage(self):
         result = calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Earthquake"}, {})

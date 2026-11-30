@@ -37,30 +37,29 @@ _node = subprocess.Popen(
 )
 
 
-def calc_damage(attacker, defender, move, field) -> dict:
-    payload = (
-        json.dumps(
-            {
-                "attacker": attacker,
-                "defender": defender,
-                "move": move,
-                "field": field,
-            }
-        )
-        + "\n"
-    )
-    _node.stdin.write(payload)
+def _request(request, what) -> dict:
+    _node.stdin.write(json.dumps(request) + "\n")
     _node.stdin.flush()
     line = _node.stdout.readline()
     if not line:
         raise RuntimeError("damage-calc bridge (bridge.js) exited unexpectedly")
     result = json.loads(line)
     if "error" in result:
-        raise RuntimeError(
-            f"damage calc failed for {attacker['name']} {move['name']} -> "
-            f"{defender['name']}: {result['error']}"
-        )
+        raise RuntimeError(f"{what} failed: {result['error']}")
     return result
+
+
+def calc_damage(attacker, defender, move, field) -> dict:
+    return _request(
+        {"attacker": attacker, "defender": defender, "move": move, "field": field},
+        f"damage calc for {attacker['name']} {move['name']} -> {defender['name']}",
+    )
+
+
+def calc_speed(pokemon, field) -> int:
+    """`pokemon`'s final Speed on `field` (item, ability and weather applied)."""
+    request = {"kind": "speed", "pokemon": pokemon, "field": field}
+    return _request(request, f"speed calc for {pokemon['name']}")["speed"]
 
 
 def calc_hp(base: int, sp: int) -> int:
@@ -367,6 +366,38 @@ VALID_NATURES = {
     "Serious",
     "Timid",
 }
+
+# (raised, lowered) stat of every non-neutral nature; the other five
+# (Bashful, Docile, Hardy, Quirky, Serious) change nothing.
+NATURE_EFFECTS = {
+    "Lonely": ("atk", "def"),
+    "Brave": ("atk", "spe"),
+    "Adamant": ("atk", "spa"),
+    "Naughty": ("atk", "spd"),
+    "Bold": ("def", "atk"),
+    "Relaxed": ("def", "spe"),
+    "Impish": ("def", "spa"),
+    "Lax": ("def", "spd"),
+    "Timid": ("spe", "atk"),
+    "Hasty": ("spe", "def"),
+    "Jolly": ("spe", "spa"),
+    "Naive": ("spe", "spd"),
+    "Modest": ("spa", "atk"),
+    "Mild": ("spa", "def"),
+    "Quiet": ("spa", "spe"),
+    "Rash": ("spa", "spd"),
+    "Calm": ("spd", "atk"),
+    "Gentle": ("spd", "def"),
+    "Sassy": ("spd", "spe"),
+    "Careful": ("spd", "spa"),
+}
+
+
+def nature_modifier(nature, stat) -> int:
+    """+1 if `nature` raises `stat`, -1 if it lowers it, else 0."""
+    raised, lowered = NATURE_EFFECTS.get(nature, (None, None))
+    return (stat == raised) - (stat == lowered)
+
 
 VALID_STATUSES = {"slp", "psn", "brn", "frz", "par", "tox"}
 
