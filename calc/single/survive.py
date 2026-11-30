@@ -8,15 +8,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.shared import (
-    ROOT_DIR,
     OUTPUTS_FILE,
-    iter_spreads,
+    ROOT_DIR,
     chip_pct,
+    iter_spreads,
     meets_survival,
     survival_lines,
 )
 
-from calc import parse_config, resolve_defender_natures, evaluate, spread_line
+from calc import evaluate, parse_config, resolve_defender_natures, spread_line
 
 
 def find_min_sp(

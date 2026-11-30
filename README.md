@@ -135,6 +135,13 @@ GOALS
 
 If nothing fits, it says which goal is impossible on its own, or how far over 66 the cheapest combination is.
 
+## Formatting
+
+```bash
+pip install black ruff && npm install
+black . && ruff check --fix . && npx prettier --write bridge.js
+```
+
 ## Tests
 
 ```bash

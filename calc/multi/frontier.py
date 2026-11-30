@@ -9,21 +9,21 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.shared import (
-    ROOT_DIR,
     OUTPUTS_FILE,
-    iter_spreads,
+    ROOT_DIR,
     frontier_key,
+    iter_spreads,
     report_frontier,
 )
 
 from calc import (
-    parse_config_multi,
     NATURE_CANDIDATES,
-    tracked,
     evaluate,
     objective,
     optimise_multi,
+    parse_config_multi,
     select_nature,
+    tracked,
 )
 
 

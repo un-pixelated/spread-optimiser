@@ -8,14 +8,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.shared import (
-    ROOT_DIR,
     OUTPUTS_FILE,
-    iter_spreads,
+    ROOT_DIR,
     frontier_key,
+    iter_spreads,
     report_frontier,
 )
 
-from calc import parse_config, resolve_defender_natures, evaluate
+from calc import evaluate, parse_config, resolve_defender_natures
 
 
 def frontier(parsed: dict, nature: str) -> list[tuple[int, dict]]:
