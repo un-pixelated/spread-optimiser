@@ -128,6 +128,7 @@ MULTI_BASE = {
     "IS_HELPING_HAND": False,
     "IS_FRIEND_GUARD": False,
     "TUNER": None,
+    "COMBINE": "sum",
     "SURVIVE_ROLLS": 16,
     "PRIOR_DAMAGE_PCT": 0,
 }
@@ -346,6 +347,24 @@ CASES = {
             "SURVIVE_ROLLS": 14,
         },
     ),
+    "multi_each": (
+        "calc/multi/calc.py",
+        {
+            **MULTI_BASE,
+            "DEFENDER_NATURE": None,
+            "COMBINE": "each",
+            "TUNER": {"priority": "hp", "tolerance": 1.0},
+        },
+    ),
+    "multi_each_survive": (
+        "calc/multi/survive.py",
+        {
+            **MULTI_BASE,
+            "COMBINE": "each",
+            "ATTACKERS": [{**URSHIFU, "boost": 1}, {**FLUTTER, "boost": 1}],
+            "SURVIVE_ROLLS": 14,
+        },
+    ),
     "multi_survive_auto": (
         "calc/multi/survive.py",
         {
@@ -436,6 +455,13 @@ class ValidationTest(unittest.TestCase):
             "calc/multi/calc.py",
             {**MULTI_BASE, "PRIOR_DAMAGE_PCT": 100},
             "config.PRIOR_DAMAGE_PCT",
+        )
+
+    def test_bad_combine(self):
+        self.assert_rejected(
+            "calc/multi/calc.py",
+            {**MULTI_BASE, "COMBINE": "both"},
+            "config.COMBINE",
         )
 
     def test_single_tuner_priority_must_be_tracked(self):

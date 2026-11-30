@@ -1,0 +1,12 @@
+
+Defender nature: Careful
+MINIMUM SP TO SURVIVE EACH HIT >= 14/16 ROLLS
+  Spread:  1 HP / 27 DEF / 0 SPD  (+1 HP / +27 DEF / +0 SPD)
+  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  176 / 171 HP  (102.9%)
+    +1 256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 8 HP / 216 Def Incineroar: 150-176 (87.7 - 102.9%) -- 12.5% chance to OHKO
+  Move 2 (Flutter Mane — Dazzling Gleam):  133 / 171 HP  (77.8%)
+    +1 256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 8 HP / 0+ SpD Incineroar: 110-133 (64.3 - 77.7%) -- guaranteed 2HKO
+  Worst:     Aqua Jet, 176 / 171 HP  (102.9% dealt, -2.9% remaining, total +28 SP)
+  Survives:  87.5% of damage rolls
+
+Sweep log: outputs/tests/outputs.txt

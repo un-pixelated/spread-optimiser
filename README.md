@@ -57,7 +57,7 @@ Same config, ignoring `BUDGET`/`TUNER`. Searches every valid split from the exis
 
 ## Multiple attackers
 
-For several simultaneous threats (multiple attackers, or one attacker with multiple moves), minimising _combined_ damage:
+For several threats (multiple attackers, or one attacker with multiple moves) — minimising their _combined_ damage, or treating each as a separate hit to survive:
 
 ```bash
 cp calc/multi/config.example.py calc/multi/config.py
@@ -69,10 +69,11 @@ Config fields:
 1. **Defender** — as above, but nature `None` auto-picks the best of Bold/Calm/Serious by comparing total damage. Existing SPs: `EXISTING_HP_SP`, `EXISTING_DEF_SP`, `EXISTING_SPD_SP`, plus `DEFENDER_OTHER_SP` for Atk/SpA/Spe (as above; a defensive stat no attacker hits keeps its `EXISTING_*_SP`, which also counts toward 66). `BUDGET` is shared across all attackers. Champions caps SP at 32/stat and 66 total — both are validated.
 2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/`ability_on`/`boosted_stat`/status/SPs, `attacking_stat` — `"def"` for Body Press, same as single — `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
 3. **Field** — shared across all attackers.
-4. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal combined damage (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
-5. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below).
-6. **`PRIOR_DAMAGE_PCT`** — as in single mode.
-7. **`DEFENDER_SET`** and per-attacker **`"set"`** — pasted PKHeX/Showdown sets, as in single mode (the defender keeps only its Atk/SpA/Spe SPs).
+4. **`COMBINE`** — `"sum"` (default): the attackers hit in the same turn, so their damage is added together. `"each"`: separate threats — the spread minimises the *worst single hit*, and surviving means surviving every attacker's hit on its own (e.g. "live Moonblast and, separately, Kowtow Cleave").
+5. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal damage (combined, or worst hit with `COMBINE = "each"`) (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
+6. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below) — or, with `COMBINE = "each"`, over each attacker's rolls separately.
+7. **`PRIOR_DAMAGE_PCT`** — as in single mode.
+8. **`DEFENDER_SET`** and per-attacker **`"set"`** — pasted PKHeX/Showdown sets, as in single mode (the defender keeps only its Atk/SpA/Spe SPs).
 
 Console-only; the full sweep also goes to `outputs/outputs.txt`.
 
@@ -82,7 +83,7 @@ For minimum SP to survive combined damage:
 python3 calc/multi/survive.py
 ```
 
-Same config, ignoring `BUDGET`/`TUNER`. `SURVIVE_ROLLS` applies to the *combined* damage: every combination of the attackers' rolls is weighed exactly, and the chance of surviving must be at least `SURVIVE_ROLLS`/16.
+Same config, ignoring `BUDGET`/`TUNER`. `SURVIVE_ROLLS` applies to the *combined* damage: every combination of the attackers' rolls is weighed exactly, and the chance of surviving must be at least `SURVIVE_ROLLS`/16. With `COMBINE = "each"` it finds the cheapest spread that survives every attacker's hit separately.
 
 ## Tests
 
