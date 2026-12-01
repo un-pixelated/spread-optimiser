@@ -5,9 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "calc"))
 from core.shared import (
+    NATURE_EFFECTS,
     PER_STAT_CAP,
     TOTAL_CAP,
-    NATURE_EFFECTS,
     VALID_NATURES,
     budget_cap,
     calc_damage,

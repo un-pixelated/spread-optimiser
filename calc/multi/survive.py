@@ -9,24 +9,24 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core.shared import (
-    ROOT_DIR,
     OUTPUTS_FILE,
+    ROOT_DIR,
     iter_spreads,
     meets_survival,
     survival_lines,
 )
 
 from calc import (
-    parse_config_multi,
     NATURE_CANDIDATES,
-    tracked,
+    _spread_label,
+    damage_line,
     evaluate,
     objective,
-    damage_line,
-    select_nature,
+    parse_config_multi,
     print_attacker_lines,
+    select_nature,
     sweep_log_line,
-    _spread_label,
+    tracked,
 )
 
 

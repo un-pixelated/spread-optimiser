@@ -7,10 +7,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import config
 from core.shared import (
+    NATURE_EFFECTS,
     PER_STAT_CAP,
-    TOTAL_CAP,
     SHOWDOWN_STATS,
+    TOTAL_CAP,
     VALID_NATURES,
     build_field,
     calc_damage,
@@ -19,12 +21,9 @@ from core.shared import (
     iter_spreads,
     meets_survival,
     nature_modifier,
-    NATURE_EFFECTS,
     parse_showdown_set,
     turn_odds,
 )
-
-import config
 
 GOAL_KINDS = ("outspeed", "ko", "survive")
 SHOWDOWN_NAMES = {stat: name for name, stat in SHOWDOWN_STATS.items()}

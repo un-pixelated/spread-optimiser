@@ -3,12 +3,12 @@
 # Nothing here is mode-specific — no config parsing, no nature auto-pick
 # heuristics (single and multi each have their own, with different logic).
 
+import json
 import math
 import os
-from fractions import Fraction
 import re
 import subprocess
-import json
+from fractions import Fraction
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -329,7 +329,7 @@ def iter_spreads(existing, stats_used, total, fixed=0):
         delta_hp = total - sum(stat_deltas)
         deltas = {"hp": delta_hp}
         spread = {"hp": existing["hp"] + delta_hp}
-        for stat, d in zip(stats_used, stat_deltas):
+        for stat, d in zip(stats_used, stat_deltas, strict=True):
             deltas[stat] = d
             spread[stat] = existing[stat] + d
         if any(v > PER_STAT_CAP for v in spread.values()):

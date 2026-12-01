@@ -10,7 +10,10 @@ const {
   toID,
 } = require("@smogon/calc");
 
-const { isGrounded, getFinalSpeed } = require("@smogon/calc/dist/mechanics/util");
+const {
+  isGrounded,
+  getFinalSpeed,
+} = require("@smogon/calc/dist/mechanics/util");
 
 const gen = Generations.get(9);
 const readline = require("readline");
@@ -46,7 +49,8 @@ function makePokemon(p) {
 // @smogon/calc crashes opaquely on an unknown species and silently deals 0
 // damage with an unknown move/item/ability, so check every name up front.
 function checkName(table, name, label) {
-  if (name && !table.get(toID(name))) throw new Error(`unknown ${label} '${name}'`);
+  if (name && !table.get(toID(name)))
+    throw new Error(`unknown ${label} '${name}'`);
 }
 
 // result.damage as a list of independent hits, each a list of equally likely
@@ -70,7 +74,13 @@ function endOfTurn(def, field) {
   if (
     field.hasWeather("Sand") &&
     !def.hasType("Rock", "Ground", "Steel") &&
-    !def.hasAbility("Magic Guard", "Overcoat", "Sand Force", "Sand Rush", "Sand Veil") &&
+    !def.hasAbility(
+      "Magic Guard",
+      "Overcoat",
+      "Sand Force",
+      "Sand Rush",
+      "Sand Veil",
+    ) &&
     !def.hasItem("Safety Goggles")
   ) {
     eot -= Math.floor(hp / 16);
@@ -92,7 +102,8 @@ function endOfTurn(def, field) {
     eot += Math.floor(hp / 16);
     effects.push("Grassy Terrain");
   }
-  const toxic = def.hasStatus("tox") && !def.hasAbility("Magic Guard", "Poison Heal");
+  const toxic =
+    def.hasStatus("tox") && !def.hasAbility("Magic Guard", "Poison Heal");
   if (def.hasStatus("psn", "tox") && def.hasAbility("Poison Heal")) {
     eot += Math.floor(hp / 8);
     effects.push("Poison Heal");
@@ -136,7 +147,9 @@ function makeField(field) {
 function speed({ pokemon, field }) {
   checkPokemon(pokemon, "speed");
   const fd = makeField(field);
-  return { speed: getFinalSpeed(gen, makePokemon(pokemon), fd, fd.attackerSide) };
+  return {
+    speed: getFinalSpeed(gen, makePokemon(pokemon), fd, fd.attackerSide),
+  };
 }
 
 function handle({ attacker, defender, move, field }) {
