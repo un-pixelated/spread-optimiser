@@ -368,6 +368,19 @@ class BridgeTest(unittest.TestCase):
         self.assertFalse(unnerve["eatsItem"])
         self.assertNotIn("noItemRolls", calc_damage(fire, scizor, move, {}))
 
+    def test_rolls_without_the_item_use_official_names(self):
+        fire = {"name": "Chi-Yu", "sp": {"spa": 32}}
+        move = {"name": "Flamethrower"}
+        mamoswine = {"name": "Mamoswine", "item": "Occa Berry"}
+
+        def without_item(ability):
+            defender = {**mamoswine, "ability": ability}
+            return calc_damage(fire, defender, move, {}, no_item=True)["noItemRolls"]
+
+        # Thick Fat still halves the hit once the berry is gone
+        self.assertEqual(without_item("thick fat"), without_item("Thick Fat"))
+        self.assertLess(max(without_item("Thick Fat")[0]), max(without_item(None)[0]))
+
     def test_knock_off_flags_a_removable_item(self):
         kingambit = {"name": "Kingambit", "sp": {"atk": 32}}
         move = {"name": "Knock Off"}
