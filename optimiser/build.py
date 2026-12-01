@@ -9,6 +9,7 @@ modifier, and a final pass re-checks every goal against the whole spread.
 
 from .bridge import calc_damage, calc_speed
 from .config import BUILD_SETTINGS, build_field, settings
+from .effects import holder
 from .errors import CalcError, ConfigError, require
 from .rules import (
     NATURE_EFFECTS,
@@ -157,8 +158,8 @@ def check(goal, base, nature, sp, field) -> tuple[bool, str]:
     else:
         result = calc_damage(them, me, goal["move"], field)
         hp = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
-    sitrus = result["sitrus"]
-    (surviving, total), _ = turn_odds(result["rolls"], hp, 0, result, hits, sitrus)
+    defender = holder(result, field, result["unnerve"])
+    (surviving, total), _ = turn_odds(result["rolls"], hp, 0, defender, hits)
     times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
     up_to = f"up to {result['max'] / hp * 100:.1f}%{each}"
     if goal["kind"] == "ko":

@@ -227,6 +227,18 @@ CASES = {
             "HITS": 2,
         },
     ),
+    "single_survive_three_hits_harvest": (
+        # Harvest regrows the eaten Sitrus Berry half the time at each turn end
+        "survive",
+        {
+            **SINGLE,
+            "DEFENDER_NAME": "Tropius",
+            "DEFENDER_ITEM": "Sitrus Berry",
+            "DEFENDER_ABILITY": "Harvest",
+            "HITS": 3,
+            "SURVIVE_ROLLS": 8,
+        },
+    ),
     "single_two_hits_leftovers": (
         # Garchomp is sand-immune, so only Leftovers applies between hits
         "optimise",

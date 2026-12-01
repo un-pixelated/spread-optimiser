@@ -82,10 +82,17 @@ ATTACKERS = [
 - **`SURVIVE_ROLLS`**: how many of the 16 damage rolls the defender must
   survive (16 = even the max roll). With several attackers, every combination
   of their rolls is weighed exactly.
-- **`HITS`**: how many times every attack lands. Between hits a Sitrus Berry
-  heals ¼ HP once the defender drops to half, roll by roll (the Showdown calc's
-  KO text doesn't model this). Between turns, Leftovers, Black Sludge, Grassy
-  Terrain, sandstorm, burn, poison and toxic apply.
+- **`HITS`**: how many times every attack lands. Between hits the defender's
+  berry heals as soon as HP drops low enough, roll by roll (the Showdown calc's
+  KO text doesn't model this): Sitrus (¼ HP) and Oran (10 HP) at half, and
+  Figy / Wiki / Mago / Aguav / Iapapa (⅓ HP) at a quarter, or at half with
+  Gluttony. Ripen doubles the heal, Cheek Pouch adds ⅓, Harvest regrows an
+  eaten berry half the time each turn (always in sun), and Klutz or an
+  attacker's Unnerve / As One stops it. Between turns, in game order:
+  sandstorm, Rain Dish / Dry Skin / Ice Body / Solar Power, Grassy Terrain,
+  Leftovers / Black Sludge, then poison / toxic / burn (Poison Heal, Magic
+  Guard, Heatproof, Overcoat, Safety Goggles, Utility Umbrella and Klutz
+  respected). The rules live in `optimiser/effects.py`.
 - **`PRIOR_DAMAGE_PCT`**: % of max HP already lost (12.5 = Stealth Rock, 10 =
   Life Orb recoil). Survival checks then use the HP that's left.
 - **`TUNER`** (`optimise` only): `{"priority": "hp", "tolerance": 0.5}` picks,
