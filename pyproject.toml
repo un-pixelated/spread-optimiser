@@ -1,0 +1,14 @@
+[tool.black]
+line-length = 88
+target-version = ["py310"]
+# config files line up their trailing comments by hand; black would undo it
+extend-exclude = "^/config/"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# Long f-string output lines and docstrings are left to black's judgement.
+ignore = ["E501"]

@@ -1,0 +1,9 @@
+{
+  "license": "MIT",
+  "dependencies": {
+    "@smogon/calc": "^0.12.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}
