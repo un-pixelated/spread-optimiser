@@ -263,6 +263,17 @@ CASES = {
             "GAME_TYPE": "Doubles",
         },
     ),
+    "single_survive_knock_off_sitrus": (
+        # the first Knock Off takes the Sitrus Berry before it can be eaten;
+        # the second is 1x, with nothing left to knock off
+        "survive",
+        {
+            **SINGLE,
+            "DEFENDER_ITEM": "Sitrus Berry",
+            "ATTACKERS": [{**KINGAMBIT, "move": "Knock Off"}],
+            "HITS": 2,
+        },
+    ),
     "single_two_hits_leftovers": (
         # Garchomp is sand-immune, so only Leftovers applies between hits
         "optimise",

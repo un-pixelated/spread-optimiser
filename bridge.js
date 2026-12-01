@@ -166,6 +166,13 @@ function damage({ attacker, defender, move, field, desc, noItem }) {
     max: result.range()[1],
     // a resist berry the calc used to cut this move's first hit: it's eaten
     eatsItem: !!item?.isBerry && result.rawDesc.defenderItem === def.item,
+    // Knock Off removes the item when the calc boosts it for having one it can
+    // lose (its own list: not a Mega Stone, active Booster Energy, ...), unless
+    // Sticky Hold holds on (Knock Off is still boosted then)
+    knocksOff:
+      mv.named("Knock Off") &&
+      result.rawDesc.moveBP !== undefined &&
+      !def.hasAbility("Sticky Hold"),
     noItemRolls: without ? rollDistributions(without.damage) : undefined,
     defenderBaseHp: def.species.baseStats.hp,
     holder: holderFacts(def, fd),

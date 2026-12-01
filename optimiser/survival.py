@@ -6,24 +6,31 @@ from dataclasses import dataclass
 
 from . import effects
 
+# What the defender's item is doing: still held, eaten (a berry, which
+# Harvest can regrow), or knocked off (gone for good).
+HELD, EATEN, GONE = "held", "eaten", "gone"
+
 
 @dataclass(frozen=True)
 class Hit:
     """One hit's equally likely rolls while the defender still holds its item,
-    its rolls once the item is gone (None: the same), and whether it eats a
-    held resist berry (the calc's rolls already include the berry's cut)."""
+    its rolls once the item is gone (None: the same), whether it eats a held
+    resist berry (the calc's rolls already include the berry's cut), and
+    whether it knocks the item off (Knock Off)."""
 
     rolls: list[int]
     lost: list[int] | None = None
     eats: bool = False
+    knocks: bool = False
 
 
 def hits_of(result, berry) -> list[Hit]:
     """A bridge damage response as hits. With the item tracked (`noItemRolls`)
-    each hit also has its rolls without it, and the first hit eats a resist
-    berry the calc says it weakens -- unless `berry` (the defender's, from
+    each hit also has its rolls without it; the first hit eats a resist berry
+    the calc says it weakens -- unless `berry` (the defender's, from
     effects.berry()) is None because it can't be eaten (another attacker's
-    Unnerve, which the calc can't see), so it never weakens anything."""
+    Unnerve, which the calc can't see), so it never weakens anything -- and
+    the last knocks the item off if the move does."""
     lost = result.get("noItemRolls")
     hits = []
     for i, rolls in enumerate(result["rolls"]):
@@ -31,13 +38,15 @@ def hits_of(result, berry) -> list[Hit]:
         eats = i == 0 and result["eatsItem"]
         if eats and berry is None:
             rolls, eats = gone, False
-        hits.append(Hit(rolls, gone, eats))
+        knocks = i == len(result["rolls"]) - 1 and result["knocksOff"]
+        hits.append(Hit(rolls, gone, eats, knocks))
     return hits
 
 
 def turn_max(results, berry) -> list[int]:
     """Each result's most damage in one pass through `results` in order:
-    once a hit eats the berry, later hits use their rolls without it."""
+    once a hit eats or knocks off the item, later hits use their rolls
+    without it."""
     if not any("noItemRolls" in result for result in results):
         return [result["max"] for result in results]  # nothing to lose
     held, out = True, []
@@ -45,7 +54,7 @@ def turn_max(results, berry) -> list[int]:
         damage = 0
         for hit in hits_of(result, berry):
             damage += max(hit.rolls if held or hit.lost is None else hit.lost)
-            held = held and not hit.eats
+            held = held and not (hit.eats or hit.knocks)
         out.append(damage)
     return out
 
@@ -61,24 +70,28 @@ def survival_odds(turns, hp, max_hp=None, berry=None, eot=()):
     at or below its threshold -- before the first hit if prior damage already
     got it there, between hits of one turn, and between end-of-turn effects.
     A resist berry is eaten by the first Hit that `eats` it, as the damage is
-    worked out, so a Cheek Pouch heal lands before that damage. Once the item
-    is gone, hits use their `lost` rolls. `eot[n - 1]` lists the HP changes at
-    the end of turn n (not after the last), applied one at a time: HP is
-    capped at max_hp and can faint after each. Then Harvest may restore an
-    eaten berry: a p/q chance multiplies every count by q, p ways regrown.
+    worked out, so a Cheek Pouch heal lands before that damage. A Hit that
+    `knocks` removes a held item after its damage but before a berry could be
+    eaten, as in Showdown. Once the item is gone, hits use their `lost` rolls.
 
-    The states are (HP left, item held), so combinations that leave the same
-    HP are counted together -- the same totals as playing out each one.
+    `eot[n - 1]` lists the HP changes at the end of turn n (not after the
+    last), applied one at a time -- each an int, or a (while held, once gone)
+    pair: HP is capped at max_hp and can faint after each. Then Harvest may
+    restore an eaten (not knocked-off) berry: a p/q chance multiplies every
+    count by q, p ways regrown.
+
+    The states are (HP left, item), so combinations that leave the same HP
+    are counted together -- the same totals as playing out each one.
     """
 
     def eat_berry(states):
         if berry is None or berry.eats_at is None:
             return states
         out = {}
-        for (left, held), count in states.items():
-            if held and berry.eats_at * left <= max_hp:
-                left, held = min(max_hp, left + berry.heal), False
-            out[(left, held)] = out.get((left, held), 0) + count
+        for (left, item), count in states.items():
+            if item == HELD and berry.eats_at * left <= max_hp:
+                left, item = min(max_hp, left + berry.heal), EATEN
+            out[(left, item)] = out.get((left, item), 0) + count
         return out
 
     def harvest(states):
@@ -89,15 +102,15 @@ def survival_odds(turns, hp, max_hp=None, berry=None, eot=()):
             if count:
                 out[key] = out.get(key, 0) + count
 
-        for (left, held), count in states.items():
-            if held:
-                add((left, True), count * q)
+        for (left, item), count in states.items():
+            if item == EATEN:
+                add((left, HELD), count * p)  # regrown
+                add((left, EATEN), count * (q - p))
             else:
-                add((left, True), count * p)  # regrown
-                add((left, False), count * (q - p))
+                add((left, item), count * q)
         return eat_berry(out)
 
-    states = eat_berry({(hp, True): 1})
+    states = eat_berry({(hp, HELD): 1})
     total = 1
     for turn_no, turn in enumerate(turns, 1):
         for hit in turn:
@@ -105,23 +118,25 @@ def survival_odds(turns, hp, max_hp=None, berry=None, eot=()):
                 hit = Hit(hit)
             total *= len(hit.rolls)
             out = {}
-            for (left, held), count in states.items():
-                rolls = hit.rolls if held or hit.lost is None else hit.lost
-                if held and hit.eats:
-                    left, held = min(max_hp, left + berry.heal), False
+            for (left, item), count in states.items():
+                rolls = hit.rolls if item == HELD or hit.lost is None else hit.lost
+                if item == HELD and hit.eats:
+                    left, item = min(max_hp, left + berry.heal), EATEN
+                after = GONE if item == HELD and hit.knocks else item
                 for roll in rolls:
                     if roll < left:
-                        key = (left - roll, held)
+                        key = (left - roll, after)
                         out[key] = out.get(key, 0) + count
             states = eat_berry(out)
         if turn_no == len(turns):
             break
-        for change in eot[turn_no - 1] if turn_no <= len(eot) else ():
+        for step in eot[turn_no - 1] if turn_no <= len(eot) else ():
             after = {}
-            for (left, held), count in states.items():
+            for (left, item), count in states.items():
+                change = step if isinstance(step, int) else step[item != HELD]
                 left = min(max_hp, left + change)
                 if left > 0:
-                    after[(left, held)] = after.get((left, held), 0) + count
+                    after[(left, item)] = after.get((left, item), 0) + count
             states = eat_berry(after)
         if berry is not None and berry.regrow:
             states = harvest(states)
@@ -134,22 +149,24 @@ def turn_odds(results, max_hp, chip, holder, hits):
     landing `hits` times on `holder` (an effects.Holder) at `max_hp - chip`,
     with its item and end-of-turn effects in between. `effects` names what
     came into play."""
-    held = effects.berry(holder, max_hp)
-    turn = [hit for result in results for hit in hits_of(result, held)]
-    eot = [effects.residuals(holder, max_hp, n) for n in range(1, hits)]
+    berry = effects.berry(holder, max_hp)
+    turn = [hit for result in results for hit in hits_of(result, berry)]
     eaten_early = (  # by the prior damage
-        held and held.eats_at and held.eats_at * (max_hp - chip) <= max_hp
+        berry and berry.eats_at and berry.eats_at * (max_hp - chip) <= max_hp
     )
     came_into_play = []
-    if held and (hits > 1 or len(turn) > 1 or eaten_early):
-        if held.eats_at or any(hit.eats for hit in turn):
-            came_into_play.append(held.name)
-    if eot:
-        came_into_play += [name for name, _ in eot[0]]
-        if held and held.regrow:
+    if berry and (hits > 1 or len(turn) > 1 or eaten_early):
+        if berry.eats_at or any(hit.eats for hit in turn):
+            came_into_play.append(berry.name)
+    # a knock matters if anything hits after it
+    if any(hit.knocks for hit in (turn[:-1] if hits == 1 else turn)):
+        came_into_play.append("Knock Off")
+    if hits > 1:
+        came_into_play += [name for name, _ in effects.residuals(holder, max_hp, 1)]
+        if berry and berry.regrow:
             came_into_play.append("Harvest")
-    changes = [[change for _, change in turn_end] for turn_end in eot]
-    odds = survival_odds([turn] * hits, max_hp - chip, max_hp, held, changes)
+    eot = [effects.residual_steps(holder, max_hp, n) for n in range(1, hits)]
+    odds = survival_odds([turn] * hits, max_hp - chip, max_hp, berry, eot)
     return odds, came_into_play
 
 

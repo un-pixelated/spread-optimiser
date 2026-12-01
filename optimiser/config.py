@@ -219,7 +219,7 @@ def defend_job(cfg: dict) -> Job:
     _bool(cfg["DEFENDER_SEEDED"], "DEFENDER_SEEDED")
     field = build_field(cfg)
 
-    attackers, facts = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
+    attackers, probes = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
     hit = sorted({a.defensive_stat for a in attackers})
     sp = defender["sp"]
     if from_set:  # a pasted set's HP and hit stats are what's being optimised
@@ -242,7 +242,7 @@ def defend_job(cfg: dict) -> Job:
         survive_rolls=cfg["SURVIVE_ROLLS"],
         prior_damage_pct=pct,
         seeded=cfg["DEFENDER_SEEDED"],
-        track_item=item_can_be_lost(facts["item"]),
+        track_item=item_can_be_lost(probes),
         tuner=_tuner(cfg["TUNER"], hit),
     )
 
@@ -289,17 +289,17 @@ def _attackers(raw) -> list[dict]:
     return attackers
 
 
-def _probe(defender, attackers, field, seeded) -> tuple[list[Attacker], dict]:
+def _probe(defender, attackers, field, seeded) -> tuple[list[Attacker], list[dict]]:
     """Check every name with the calc and find the stats each move uses and
-    hits (Body Press uses Def, Psyshock hits Def, ...). Also returns the
-    defender's facts (types, item, ...) as the calc sees them."""
+    hits (Body Press uses Def, Psyshock hits Def, ...). Also returns each
+    attacker's probe calc."""
     probe_defender = {**_payload(defender), "nature": defender["nature"] or "Serious"}
     try:
         calc_speed(probe_defender, field)
     except CalcError as e:
         raise ConfigError(f"defender: {e}") from None
 
-    out = []
+    out, probes = [], []
     for i, a in enumerate(attackers, 1):
         pokemon = _payload(a)
         move = {"name": a["move"], "isCrit": a["crit"]}
@@ -307,6 +307,7 @@ def _probe(defender, attackers, field, seeded) -> tuple[list[Attacker], dict]:
             probe = calc_damage(pokemon, probe_defender, move, field)
         except CalcError as e:
             raise ConfigError(f"attacker {i}: {e}") from None
+        probes.append(probe)
         pokemon["boosts"] = {probe["offensiveStat"]: a["boost"]}
         out.append(Attacker(pokemon, move, probe["defensiveStat"], a["defender_boost"]))
     require(
@@ -314,13 +315,15 @@ def _probe(defender, attackers, field, seeded) -> tuple[list[Attacker], dict]:
         "DEFENDER_SEEDED is True, but Grass types can't be seeded",
         hint="set DEFENDER_SEEDED = False",
     )
-    return out, probe["holder"]
+    return out, probes
 
 
-def item_can_be_lost(item) -> bool:
-    """Whether a defender holding `item` needs its hits calculated without it
-    too: a resist berry is eaten by the first hit it weakens."""
-    return item in RESIST_BERRIES
+def item_can_be_lost(probes) -> bool:
+    """Whether the defender in these probe calcs needs its hits calculated
+    without its item too: a resist berry is eaten by the first hit it
+    weakens, and Knock Off removes any item it can."""
+    item = probes[0]["holder"]["item"]
+    return item in RESIST_BERRIES or any(probe["knocksOff"] for probe in probes)
 
 
 def _tuner(tuner, hit) -> dict | None:

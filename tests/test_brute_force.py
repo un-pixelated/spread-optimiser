@@ -44,38 +44,47 @@ def brute_force_odds(turns, hp, max_hp=None, berry=None, eot=()):
 def survives(picks, regrown, turns, hp, max_hp, berry, eot) -> bool:
     """One combination, applied in order, with the rules the DP documents:
     a hit that eats a resist berry eats it (and heals, with Cheek Pouch)
-    before its damage; once the item is gone hits use their lost rolls; a
-    healing berry is eaten at its threshold after anything that changes HP;
-    each turn end applies its changes one by one, then Harvest may regrow it."""
-    left, held = hp, True
+    before its damage; a knocking hit removes a held item after its damage,
+    before any berry check; once the item is gone hits use their lost rolls;
+    a healing berry is eaten at its threshold after anything that changes HP;
+    each turn end applies its changes one by one (held / gone values for
+    pairs), then Harvest may regrow an eaten berry."""
+    left, item = hp, "held"
     picks, regrown = iter(picks), iter(regrown)
 
     def eat_berry():
-        nonlocal left, held
-        if held and berry and berry.eats_at and berry.eats_at * left <= max_hp:
-            left, held = min(max_hp, left + berry.heal), False
+        nonlocal left, item
+        if item == "held" and berry and berry.eats_at:
+            if berry.eats_at * left <= max_hp:
+                left, item = min(max_hp, left + berry.heal), "eaten"
 
     eat_berry()
     for turn_no, turn in enumerate(turns, 1):
         for hit in map(as_hit, turn):
             pick = next(picks)
+            held = item == "held"
             roll = (hit.rolls if held or hit.lost is None else hit.lost)[pick]
             if held and hit.eats:
-                left, held = min(max_hp, left + berry.heal), False
+                left, item = min(max_hp, left + berry.heal), "eaten"
             left -= roll
             if left <= 0:
                 return False
+            if item == "held" and hit.knocks:
+                item = "gone"
             eat_berry()
         if turn_no == len(turns):
             break
-        for change in eot[turn_no - 1] if turn_no <= len(eot) else ():
-            left = min(max_hp, left + change)
+        for step in eot[turn_no - 1] if turn_no <= len(eot) else ():
+            if not isinstance(step, int):
+                step = step[0] if item == "held" else step[1]
+            left = min(max_hp, left + step)
             if left <= 0:
                 return False
             eat_berry()
         if berry is not None and berry.regrow and next(regrown):
-            held = True
-            eat_berry()
+            if item == "eaten":
+                item = "held"
+                eat_berry()
     return True
 
 
@@ -92,7 +101,8 @@ def random_berry(rng, max_hp):
 
 def random_hit(rng, max_hp, berry):
     """A hit of 1-5 rolls; sometimes different rolls once the item is gone,
-    and with a resist berry sometimes the hit that eats it."""
+    with a resist berry sometimes the hit that eats it, and sometimes a hit
+    that knocks the item off."""
 
     def rolls(n):
         return sorted(rng.randint(0, max_hp * 2 // 3) for _ in range(n))
@@ -100,7 +110,7 @@ def random_hit(rng, max_hp, berry):
     n = rng.randint(1, 5)
     lost = rolls(n) if rng.random() < 0.5 else None
     eats = berry is not None and berry.eats_at is None and rng.random() < 0.5
-    return Hit(rolls(n), lost, eats)
+    return Hit(rolls(n), lost, eats, knocks=rng.random() < 0.3)
 
 
 def random_case(rng):
@@ -112,10 +122,14 @@ def random_case(rng):
     berry = random_berry(rng, max_hp)
     turn = [random_hit(rng, max_hp, berry) for _ in range(rng.randint(1, 2))]
     turns = [turn] * rng.randint(1, 3)
-    eot = [
-        [rng.randint(-max_hp // 4, max_hp // 4) for _ in range(rng.randint(0, 3))]
-        for _ in range(len(turns) - 1)
-    ]
+
+    def step():  # a change, or (while the item is held, once it's gone)
+        def change():
+            return rng.randint(-max_hp // 4, max_hp // 4)
+
+        return change() if rng.random() < 0.5 else (change(), change())
+
+    eot = [[step() for _ in range(rng.randint(0, 3))] for _ in range(len(turns) - 1)]
     return {
         "turns": turns,
         "hp": rng.randint(1, max_hp),
@@ -164,6 +178,18 @@ class BruteForceTest(unittest.TestCase):
                         "eot": eot,
                     }
                 )
+        # Knock Off into Sitrus + Harvest, Leftovers-style healing only while held
+        knock_off = Hit(rolls(90), rolls(60), knocks=True)
+        harvest = Berry("Sitrus Berry", 2, 50, Fraction(1, 2))
+        self.assert_matches(
+            {
+                "turns": [[knock_off, Hit(rolls(70), rolls(75))]] * 2,
+                "hp": 200,
+                "max_hp": 200,
+                "berry": harvest,
+                "eot": [[(12, 0), -25]],
+            }
+        )
         # a resist berry cut only the first hit; Cheek Pouch heals as it's eaten
         occa = Berry("Occa Berry", None, 0)
         cheek_pouch = Berry("Occa Berry", None, 66, Fraction(1, 2))

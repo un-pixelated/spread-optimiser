@@ -8,7 +8,7 @@ Black Sludge (5.4), Leech Seed (8), poison / toxic (9), burn (10), then
 Harvest (28.2), which survival_odds() applies after the rest.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 SUN = ("Sun", "Harsh Sunshine")
@@ -172,18 +172,35 @@ def status(h: Holder, max_hp, turn) -> tuple[str, int] | None:
     return None
 
 
-def residuals(h: Holder, max_hp, turn) -> list[tuple[str, int]]:
-    """[(effect, HP change)] at the end of turn `turn`, in Showdown's order.
-    Each applies on its own: the defender can faint, hit full HP or eat its
-    berry between them."""
-    steps = [
+def _steps(h: Holder, max_hp, turn) -> list[tuple[str, int] | None]:
+    """Every end-of-turn effect function's result, in Showdown's order."""
+    return [
         weather(h, max_hp),
         grassy_terrain(h, max_hp),
         leftovers(h, max_hp),
         leech_seed(h, max_hp),
         status(h, max_hp, turn),
     ]
-    return [step for step in steps if step]
+
+
+def residuals(h: Holder, max_hp, turn) -> list[tuple[str, int]]:
+    """[(effect, HP change)] at the end of turn `turn`, in Showdown's order.
+    Each applies on its own: the defender can faint, hit full HP or eat its
+    berry between them."""
+    return [step for step in _steps(h, max_hp, turn) if step]
+
+
+def residual_steps(h: Holder, max_hp, turn) -> list[tuple[int, int]]:
+    """residuals() as (HP change while the item is held, once it's gone):
+    a knocked-off Leftovers stops healing, and losing Safety Goggles or a
+    Utility Umbrella lets sand or a weather ability in."""
+    lost = replace(h, item=None)
+    pairs = zip(_steps(h, max_hp, turn), _steps(lost, max_hp, turn), strict=True)
+    return [
+        (held[1] if held else 0, gone[1] if gone else 0)
+        for held, gone in pairs
+        if held or gone
+    ]
 
 
 @dataclass(frozen=True)

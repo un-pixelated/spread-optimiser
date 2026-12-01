@@ -98,6 +98,11 @@ ATTACKERS = [
   next attacker's in `COMBINE = "sum"`, or the next of `HITS` -- deal full
   damage, and the damage and survival numbers reflect that. The `Calc:` lines
   are the calc's own per-attack text, so each still shows the berry.
+- **Knock Off** removes the defender's item after its hit (unless Sticky Hold,
+  or an item it can't remove), before a Sitrus Berry could be eaten, as in
+  Showdown. Later hits use the damage without the item -- a second Knock Off is
+  1x, Assault Vest / Eviolite stop helping -- Leftovers stops healing, and
+  Harvest can't bring a knocked-off berry back.
 - **`PRIOR_DAMAGE_PCT`**: % of max HP already lost (12.5 = Stealth Rock, 10 =
   Life Orb recoil). Survival checks then use the HP that's left.
 - **`DEFENDER_SEEDED`**: `True` if Leech Seed is on the defender: it loses ⅛
