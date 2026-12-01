@@ -154,12 +154,10 @@ def check(goal, base, nature, sp, field) -> tuple[bool, str]:
     if goal["kind"] == "ko":
         result = calc_damage(me, them, goal["move"], field)
         hp = calc_hp(result["defenderBaseHp"], other["sp"].get("hp", 0))
-        holder = other
     else:
         result = calc_damage(them, me, goal["move"], field)
         hp = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
-        holder = base
-    sitrus = holder["item"] == "Sitrus Berry"
+    sitrus = result["sitrus"]
     (surviving, total), _ = turn_odds(result["rolls"], hp, 0, result, hits, sitrus)
     times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
     up_to = f"up to {result['max'] / hp * 100:.1f}%{each}"
