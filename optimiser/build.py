@@ -8,7 +8,7 @@ modifier, and a final pass re-checks every goal against the whole spread.
 """
 
 from .bridge import calc_damage, calc_speed
-from .config import BUILD_SETTINGS, build_field, settings
+from .config import BUILD_SETTINGS, build_field, item_can_be_lost, settings
 from .effects import holder
 from .errors import CalcError, ConfigError, require
 from .rules import (
@@ -146,6 +146,7 @@ def parse_goal(i, goal, base, field) -> dict:
         else:
             probe = calc_damage(them, me, g["move"], field)
             g["stats"] = ["hp", probe["defensiveStat"]]
+        g["track_item"] = item_can_be_lost(probe["holder"]["item"])
         seeded = "the target" if kind == "ko" else "your Pokémon"
         require(
             not g["seeded"] or "Grass" not in probe["holder"]["types"],
@@ -167,13 +168,13 @@ def check(goal, base, nature, sp, field) -> tuple[bool, str]:
 
     move, hits = goal["move"]["name"], goal["hits"]
     if goal["kind"] == "ko":
-        result = calc_damage(me, them, goal["move"], field)
+        result = calc_damage(me, them, goal["move"], field, no_item=goal["track_item"])
         hp = calc_hp(result["defenderBaseHp"], other["sp"].get("hp", 0))
     else:
-        result = calc_damage(them, me, goal["move"], field)
+        result = calc_damage(them, me, goal["move"], field, no_item=goal["track_item"])
         hp = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
     defender = holder(result, field, result["unnerve"], goal["seeded"])
-    (surviving, total), _ = turn_odds(result["rolls"], hp, 0, defender, hits)
+    (surviving, total), _ = turn_odds([result], hp, 0, defender, hits)
     times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
     up_to = f"up to {result['max'] / hp * 100:.1f}%{each}"
     if goal["kind"] == "ko":

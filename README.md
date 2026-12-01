@@ -93,6 +93,11 @@ ATTACKERS = [
   Leftovers / Black Sludge, Leech Seed, then poison / toxic / burn (Poison Heal, Magic
   Guard, Heatproof, Overcoat, Safety Goggles, Utility Umbrella and Klutz
   respected). The rules live in `optimiser/effects.py`.
+- **Resist berries** (Occa, Yache, Chilan, …): the berry halves only the first
+  hit it weakens, then it's eaten (Harvest can regrow it). Later hits -- the
+  next attacker's in `COMBINE = "sum"`, or the next of `HITS` -- deal full
+  damage, and the damage and survival numbers reflect that. The `Calc:` lines
+  are the calc's own per-attack text, so each still shows the berry.
 - **`PRIOR_DAMAGE_PCT`**: % of max HP already lost (12.5 = Stealth Rock, 10 =
   Life Orb recoil). Survival checks then use the HP that's left.
 - **`DEFENDER_SEEDED`**: `True` if Leech Seed is on the defender: it loses ⅛

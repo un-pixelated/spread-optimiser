@@ -1,6 +1,7 @@
 """survival_odds() against brute force: list every combination of rolls (and
-of Harvest's regrow outcomes), play each one out step by step, and count the
-survivors. The DP must match exactly.
+of Harvest's regrow outcomes), play each one out step by step -- berries,
+items lost mid-turn and all -- and count the survivors. The DP must match
+exactly.
 
 The DP groups combinations that leave the same HP (and berry state) instead
 of following each one, which is what keeps 8+ hits tractable. Small cases are
@@ -14,43 +15,54 @@ import unittest
 from fractions import Fraction
 
 from optimiser.effects import Berry
-from optimiser.survival import survival_odds
+from optimiser.survival import Hit, survival_odds
+
+
+def as_hit(hit) -> Hit:
+    return hit if isinstance(hit, Hit) else Hit(hit)
 
 
 def brute_force_odds(turns, hp, max_hp=None, berry=None, eot=()):
-    """(surviving, total) by playing out every combination. Each turn end
-    with a Harvest berry adds one more equally likely choice: q outcomes, p of
-    them regrowing the berry."""
-    dists = [dist for turn in turns for dist in turn]
+    """(surviving, total) by playing out every combination: one roll position
+    per hit (its value depends on whether the item is still held), and at each
+    turn end with a Harvest berry one more equally likely choice: q outcomes,
+    p of them regrowing the berry."""
+    hits = [as_hit(hit) for turn in turns for hit in turn]
     regrows = []
     if berry is not None and berry.regrow:
         p, q = berry.regrow.numerator, berry.regrow.denominator
         regrows = [[n < p for n in range(q)]] * (len(turns) - 1)
     surviving = sum(
-        survives(rolls, regrown, turns, hp, max_hp, berry, eot)
-        for rolls in itertools.product(*dists)
+        survives(picks, regrown, turns, hp, max_hp, berry, eot)
+        for picks in itertools.product(*(range(len(hit.rolls)) for hit in hits))
         for regrown in itertools.product(*regrows)
     )
-    total = math.prod(len(dist) for dist in dists)
+    total = math.prod(len(hit.rolls) for hit in hits)
     return surviving, total * math.prod(len(r) for r in regrows)
 
 
-def survives(rolls, regrown, turns, hp, max_hp, berry, eot) -> bool:
+def survives(picks, regrown, turns, hp, max_hp, berry, eot) -> bool:
     """One combination, applied in order, with the rules the DP documents:
-    the berry is eaten at its threshold after anything that changes HP; each
-    turn end applies its changes one by one, then Harvest may regrow it."""
-    left, held = hp, berry is not None
-    rolls, regrown = iter(rolls), iter(regrown)
+    a hit that eats a resist berry eats it (and heals, with Cheek Pouch)
+    before its damage; once the item is gone hits use their lost rolls; a
+    healing berry is eaten at its threshold after anything that changes HP;
+    each turn end applies its changes one by one, then Harvest may regrow it."""
+    left, held = hp, True
+    picks, regrown = iter(picks), iter(regrown)
 
     def eat_berry():
         nonlocal left, held
-        if held and berry.eats_at * left <= max_hp:
+        if held and berry and berry.eats_at and berry.eats_at * left <= max_hp:
             left, held = min(max_hp, left + berry.heal), False
 
     eat_berry()
     for turn_no, turn in enumerate(turns, 1):
-        for _ in turn:
-            left -= next(rolls)
+        for hit in map(as_hit, turn):
+            pick = next(picks)
+            roll = (hit.rolls if held or hit.lost is None else hit.lost)[pick]
+            if held and hit.eats:
+                left, held = min(max_hp, left + berry.heal), False
+            left -= roll
             if left <= 0:
                 return False
             eat_berry()
@@ -68,23 +80,37 @@ def survives(rolls, regrown, turns, hp, max_hp, berry, eot) -> bool:
 
 
 def random_berry(rng, max_hp):
-    """None, or a berry with a random threshold, heal and Harvest chance."""
+    """None, or a healing berry (random threshold and heal) or a resist berry
+    (eaten by a hit, sometimes healing like Cheek Pouch), maybe with Harvest."""
     if rng.random() < 0.3:
         return None
     regrow = rng.choice([Fraction(0), Fraction(0), Fraction(1, 2), Fraction(1)])
-    heal = rng.randint(1, max_hp // 2)
-    return Berry("Test Berry", rng.choice([2, 4]), heal, regrow)
+    heal = rng.randint(0, max_hp // 2)
+    eats_at = rng.choice([2, 4, None])
+    return Berry("Test Berry", eats_at, heal, regrow)
+
+
+def random_hit(rng, max_hp, berry):
+    """A hit of 1-5 rolls; sometimes different rolls once the item is gone,
+    and with a resist berry sometimes the hit that eats it."""
+
+    def rolls(n):
+        return sorted(rng.randint(0, max_hp * 2 // 3) for _ in range(n))
+
+    n = rng.randint(1, 5)
+    lost = rolls(n) if rng.random() < 0.5 else None
+    eats = berry is not None and berry.eats_at is None and rng.random() < 0.5
+    return Hit(rolls(n), lost, eats)
 
 
 def random_case(rng):
-    """A small random scenario: 1-3 turns of 1-2 hits, 1-5 rolls per hit,
-    sometimes a berry (Harvest too), end-of-turn effects and prior damage. HP
-    is kept small so exact thresholds and full-HP boundaries come up often."""
+    """A small random scenario: 1-3 turns of 1-2 hits, sometimes a berry
+    (Harvest too), item-dependent rolls, end-of-turn effects and prior
+    damage. HP is kept small so exact thresholds and full-HP boundaries come
+    up often."""
     max_hp = rng.randint(8, 40)
-    turn = [
-        sorted(rng.randint(0, max_hp * 2 // 3) for _ in range(rng.randint(1, 5)))
-        for _ in range(rng.randint(1, 2))
-    ]
+    berry = random_berry(rng, max_hp)
+    turn = [random_hit(rng, max_hp, berry) for _ in range(rng.randint(1, 2))]
     turns = [turn] * rng.randint(1, 3)
     eot = [
         [rng.randint(-max_hp // 4, max_hp // 4) for _ in range(rng.randint(0, 3))]
@@ -94,7 +120,7 @@ def random_case(rng):
         "turns": turns,
         "hp": rng.randint(1, max_hp),
         "max_hp": max_hp,
-        "berry": random_berry(rng, max_hp),
+        "berry": berry,
         "eot": eot,
     }
 
@@ -115,6 +141,9 @@ class BruteForceTest(unittest.TestCase):
         def rolls(top):
             return [top * (85 + i) // 100 for i in range(16)]
 
+        def resisted(top):  # an Occa-style first hit: halved while held
+            return Hit(rolls(top // 2), rolls(top), eats=True)
+
         sitrus = Berry("Sitrus Berry", 2, 50)
         harvest = Berry("Sitrus Berry", 2, 50, Fraction(1, 2))
         figy = Berry("Figy Berry", 4, 66)
@@ -133,6 +162,20 @@ class BruteForceTest(unittest.TestCase):
                         "max_hp": 200,
                         "berry": berry,
                         "eot": eot,
+                    }
+                )
+        # a resist berry cut only the first hit; Cheek Pouch heals as it's eaten
+        occa = Berry("Occa Berry", None, 0)
+        cheek_pouch = Berry("Occa Berry", None, 66, Fraction(1, 2))
+        for berry in (occa, cheek_pouch):
+            with self.subTest(berry=berry):
+                self.assert_matches(
+                    {
+                        "turns": [[resisted(120), Hit(rolls(60), rolls(70))]] * 2,
+                        "hp": 200,
+                        "max_hp": 200,
+                        "berry": berry,
+                        "eot": [[-12]],
                     }
                 )
 

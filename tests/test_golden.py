@@ -244,6 +244,25 @@ CASES = {
         "survive",
         {**SINGLE, "HITS": 2, "DEFENDER_SEEDED": True},
     ),
+    "multi_occa_berry": (
+        # Heat Wave eats the Occa Berry, so Flare Blitz hits at full power
+        "survive",
+        {
+            "DEFENDER_NAME": "Kingambit",
+            "DEFENDER_NATURE": "Careful",
+            "DEFENDER_ITEM": "Occa Berry",
+            "ATTACKERS": [
+                {
+                    "name": "Chi-Yu",
+                    "nature": "Modest",
+                    "sp": {"spa": 32},
+                    "move": "Heat Wave",
+                },
+                {"name": "Incineroar", "nature": "Adamant", "move": "Flare Blitz"},
+            ],
+            "GAME_TYPE": "Doubles",
+        },
+    ),
     "single_two_hits_leftovers": (
         # Garchomp is sand-immune, so only Leftovers applies between hits
         "optimise",

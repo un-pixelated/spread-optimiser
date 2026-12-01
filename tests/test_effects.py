@@ -164,6 +164,19 @@ class BerryTest(unittest.TestCase):
         self.assertEqual(berry(mon(**umbrella), HP).regrow, 1)
         self.assertEqual(berry(mon(item="Sitrus Berry"), HP).regrow, 0)
 
+    def test_resist_berries_are_eaten_by_a_hit(self):
+        self.assertEqual(
+            berry(mon(item="Occa Berry"), HP), Berry("Occa Berry", None, 0)
+        )
+        # Cheek Pouch heals on eating any berry; Harvest regrows any berry
+        self.assertEqual(
+            berry(mon(item="Occa Berry", ability="Cheek Pouch"), HP).heal, 53
+        )
+        self.assertEqual(
+            berry(mon(item="Chilan Berry", ability="Harvest"), HP).regrow,
+            Fraction(1, 2),
+        )
+
     def test_klutz_and_unnerve_stop_the_berry(self):
         self.assertIsNone(berry(mon(item="Sitrus Berry", ability="Klutz"), HP))
         self.assertIsNone(berry(mon(item="Sitrus Berry", unnerved=True), HP))
