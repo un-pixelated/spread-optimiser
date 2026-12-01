@@ -6,10 +6,9 @@ Every row the search scores comes from evaluate(): the spread, each attack's
 calc, the damage fraction being minimised (`pct`) and the exact survival odds.
 """
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from . import report
 from .bridge import calc_damage
 from .config import Job
 from .effects import berry, holder
@@ -153,34 +152,68 @@ def tune(rows, optimal, job: Job) -> dict | None:
     )
 
 
-def run_optimise(job: Job):
+@dataclass
+class Run:
+    """One nature's answer, for report.py to print."""
+
+    nature: str
+    note: str | None  # why this nature, when it was auto-picked
+    primary: bool  # its rows go to the sweep log
+    rows: list[dict]  # every row searched
+    row: dict  # the answer: the optimal spread, or survive's pick
+    tuned: dict | None = None  # optimise with TUNER: its pick (None: none fits)
+    survives: bool = True  # survive: whether `row` meets SURVIVE_ROLLS
+
+
+@dataclass
+class Frontier:
+    """frontier()'s points plus where survival first becomes possible, meets
+    SURVIVE_ROLLS and becomes certain (None: never), and the average damage
+    each SP past the survival point still saves (None if there's none)."""
+
+    nature: str
+    note: str | None
+    points: list[tuple[int, dict]]
+    possible: int | None
+    meets: int | None
+    certain: int | None
+    per_sp: float | None
+
+
+def optimise_runs(job: Job) -> list[Run]:
+    """The optimal spread per nature to print, with TUNER's pick."""
+
     def score(rows):
         return best(rows)["pct"]
 
+    runs = []
     for nature, note, primary, rows in _runs(job, optimise, score, "least damage"):
         optimal = describe(job, nature, best(rows))
-        report.nature_header(nature, note)
-        report.result("OPTIMAL", optimal, job)
+        run = Run(nature, note, primary, rows, optimal)
         if job.tuner:
-            report.tuned(describe(job, nature, tune(rows, optimal, job)), optimal, job)
-        if primary:
-            report.sweep_log(rows, job)
+            run.tuned = describe(job, nature, tune(rows, optimal, job))
+        runs.append(run)
+    return runs
 
 
-def run_survive(job: Job):
+def survive_runs(job: Job) -> list[Run]:
+    """The fewest SP that survive, per nature to print."""
+
     def score(result):
         row, survives, _ = result
         return (0, sum(row["deltas"].values())) if survives else (1, row["pct"])
 
-    for nature, note, primary, result in _runs(job, survive, score, "fewest SP"):
-        row, survives, explored = result
-        report.nature_header(nature, note)
-        report.survivor(describe(job, nature, row), survives, job)
-        if primary:
-            report.sweep_log(explored, job)
+    return [
+        Run(nature, note, primary, explored, describe(job, nature, row), None, ok)
+        for nature, note, primary, (row, ok, explored) in _runs(
+            job, survive, score, "fewest SP"
+        )
+    ]
 
 
-def run_frontier(job: Job):
+def frontier_run(job: Job) -> Frontier:
+    """The frontier for the given nature, or the one taking the least damage
+    at full investment."""
     if job.nature:
         nature, note = job.nature, None
     else:
@@ -188,8 +221,26 @@ def run_frontier(job: Job):
         full = replace(job, budget=TOTAL_CAP)
         nature = min(NATURE_CANDIDATES, key=lambda n: best(optimise(full, n))["pct"])
         note = "auto-picked: least damage at full investment"
-    report.nature_header(nature, note)
-    report.frontier(frontier(job, nature), job)
+    points = frontier(job, nature)
+
+    def first(test):
+        return next((total for total, row in points if test(row)), None)
+
+    meets = first(lambda r: meets_survival(r["odds"], job.survive_rolls))
+    last = points[-1][0]
+    per_sp = None
+    if meets is not None and meets < last:
+        by_total = dict(points)
+        per_sp = (by_total[meets]["pct"] - by_total[last]["pct"]) / (last - meets)
+    return Frontier(
+        nature,
+        note,
+        points,
+        possible=first(lambda r: r["odds"][0] > 0),
+        meets=meets,
+        certain=first(lambda r: r["odds"][0] == r["odds"][1]),
+        per_sp=per_sp,
+    )
 
 
 def _runs(job, search, score, reason):

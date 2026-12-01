@@ -133,6 +133,7 @@ class Job:
     seeded: bool  # Leech Seed drains the defender at each turn end
     track_item: bool  # calc each hit without the item too (it can be lost)
     tuner: dict | None
+    sv_only: list[str]  # names not in Champions (then SV mechanics are used)
 
     @property
     def stats(self) -> list[str]:
@@ -219,7 +220,7 @@ def defend_job(cfg: dict) -> Job:
     _bool(cfg["DEFENDER_SEEDED"], "DEFENDER_SEEDED")
     field = build_field(cfg)
 
-    choose_mechanics([defender, *attackers], [a["move"] for a in attackers])
+    sv_only = choose_mechanics([defender, *attackers], [a["move"] for a in attackers])
     attackers, probes = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
     hit = sorted({a.defensive_stat for a in attackers})
     sp = defender["sp"]
@@ -245,25 +246,21 @@ def defend_job(cfg: dict) -> Job:
         seeded=cfg["DEFENDER_SEEDED"],
         track_item=item_can_be_lost(probes),
         tuner=_tuner(cfg["TUNER"], hit),
+        sv_only=sv_only,
     )
 
 
-def choose_mechanics(mons, moves):
+def choose_mechanics(mons, moves) -> list[str]:
     """Use Champions mechanics unless a Pokémon, item, ability or move in
-    `mons` / `moves` is only in Scarlet/Violet; then use SV and say so."""
+    `mons` / `moves` is only in Scarlet/Violet; then use SV. Returns those
+    names (empty for Champions)."""
     names = {
         "species": [m["name"] for m in mons],
         "items": [m["item"] for m in mons if m["item"]],
         "abilities": [m["ability"] for m in mons if m["ability"]],
         "moves": list(moves),
     }
-    missing = use_mechanics(names)
-    if missing:
-        verb = "is" if len(missing) == 1 else "are"
-        print(
-            f"Note: {', '.join(missing)} {verb}n't in Pokémon Champions -- "
-            "using Scarlet/Violet mechanics."
-        )
+    return use_mechanics(names)
 
 
 def _defender(cfg) -> tuple[dict, bool]:

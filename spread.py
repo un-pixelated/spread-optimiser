@@ -9,7 +9,7 @@ import shutil
 import sys
 import traceback
 
-from optimiser import ROOT, build, config, defend
+from optimiser import ROOT, build, config, defend, report
 from optimiser.errors import ConfigError, UserError
 
 # command -> (config file, what it does)
@@ -24,16 +24,18 @@ ERROR_LOG = ROOT / "outputs" / "error.log"
 
 
 def run(command, cfg: dict):
-    """Run `command` on a loaded config (a dict of its settings)."""
+    """Run `command` on a loaded config (a dict of its settings) and print
+    the result."""
     if command == "build":
-        build.run(cfg)
+        report.build(build.run(cfg))
         return
     job = config.defend_job(cfg)
-    {
-        "optimise": defend.run_optimise,
-        "survive": defend.run_survive,
-        "frontier": defend.run_frontier,
-    }[command](job)
+    if command == "optimise":
+        report.optimise(job, defend.optimise_runs(job))
+    elif command == "survive":
+        report.survive(job, defend.survive_runs(job))
+    else:
+        report.frontier(job, defend.frontier_run(job))
 
 
 def main(argv=None, config_dir=CONFIG_DIR) -> int:
@@ -55,9 +57,7 @@ def main(argv=None, config_dir=CONFIG_DIR) -> int:
     try:
         if not path.exists():
             shutil.copy(config_dir / f"{kind}.example.py", path)
-            print(
-                f"Created {shown} from the template. Fill it in, then run this again."
-            )
+            report.created(shown)
             return 0
         try:
             cfg = config.load(path)
@@ -65,29 +65,20 @@ def main(argv=None, config_dir=CONFIG_DIR) -> int:
         except ConfigError as e:
             raise ConfigError(f"{shown}: {e}", e.hint) from None
     except UserError as e:
-        _error(str(e), e.hint)
+        report.error(str(e), e.hint)
         return 1
     except KeyboardInterrupt:
         return 130
     except Exception as e:
         ERROR_LOG.parent.mkdir(parents=True, exist_ok=True)
         ERROR_LOG.write_text(traceback.format_exc())
-        _error(
+        report.error(
             f"unexpected {type(e).__name__}: {e}",
             f"this is a bug -- the details are in {_shown(ERROR_LOG)}; "
             "please report it with that file",
         )
         return 1
     return 0
-
-
-def _error(message, hint=None):
-    red, bold, reset = (
-        ("\033[31m", "\033[1m", "\033[0m") if sys.stderr.isatty() else ("",) * 3
-    )
-    print(f"\n{red}{bold}error:{reset} {message}", file=sys.stderr)
-    if hint:
-        print(f"{bold}hint:{reset}  {hint}", file=sys.stderr)
 
 
 def _shown(path) -> str:
