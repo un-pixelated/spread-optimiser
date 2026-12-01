@@ -14,8 +14,9 @@ def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=(), toxic=False):
     the first hit if prior damage already got it there, and between hits of
     one turn too. Between turns (not after the last), each HP change in `eot`
     (the end-of-turn effects in game order, from the bridge) applies one at a
-    time, then, if `toxic`, -(n * max_hp // 16) on the n-th turn end: HP is
-    capped at max_hp, can faint, and can trigger the berry after each one.
+    time, then, if `toxic`, -(n * max(1, max_hp // 16)) on the n-th turn end
+    (Showdown floors the 1/16 first): HP is capped at max_hp, can faint, and
+    can trigger the berry after each one.
     """
 
     def eat_berry(states):
@@ -42,7 +43,7 @@ def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=(), toxic=False):
             states = eat_berry(hit)
         if turn_no == len(turns):
             break
-        changes = [*eot, -(turn_no * max_hp // 16)] if toxic else eot
+        changes = [*eot, -turn_no * max(1, max_hp // 16)] if toxic else eot
         for change in changes:
             after = {}
             for (left, eaten), count in states.items():
