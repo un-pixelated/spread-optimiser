@@ -68,7 +68,8 @@ def survival_odds(turns, hp, max_hp=None, berry=None, eot=()):
     plain lists of equally likely rolls); the defender starts at `hp`, holding
     its item. A healing `berry` (an effects.Berry) is eaten as soon as HP is
     at or below its threshold -- before the first hit if prior damage already
-    got it there, between hits of one turn, and between end-of-turn effects.
+    got it there, between hits of one turn, and between end-of-turn effects
+    (as on cartridge; effects.py notes where Showdown differs).
     A resist berry is eaten by the first Hit that `eats` it, as the damage is
     worked out, so a Cheek Pouch heal lands before that damage. A Hit that
     `knocks` removes a held item after its damage but before a berry could be

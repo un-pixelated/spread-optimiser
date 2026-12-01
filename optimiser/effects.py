@@ -6,6 +6,11 @@ abilities.ts, moves.ts), and residuals() lists the end-of-turn effects in
 Showdown's residual order: weather (1), Grassy Terrain (5.2), Leftovers /
 Black Sludge (5.4), Leech Seed (8), poison / toxic (9), burn (10), then
 Harvest (28.2), which survival_odds() applies after the rest.
+
+One timing deliberately differs from Showdown: a berry is eaten as soon as
+any end-of-turn effect drops HP to its threshold, not once they've all
+resolved, as on cartridge (Smogon bug report "Timing of HP-restoring berries
+in end-turn resolution", thread 3745483; Showdown's fix is PR #11337).
 """
 
 from dataclasses import dataclass, replace
