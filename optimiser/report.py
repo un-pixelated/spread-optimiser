@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.text import Text
 
 from . import ROOT
+from .defend import MOST_HITS
 from .rules import TOTAL_CAP
 from .sets import SHOWDOWN_STATS
 
@@ -198,6 +199,14 @@ def _result(title, row, job, detail="", title_style=TITLE, cost=None):
                 Text(", ".join(how), LABEL),
             )
         )
+    if row.get("lives", 0) > 1:
+        lives = f"{row['lives']}{'+' if row['lives'] == MOST_HITS else ''}"
+        how = [f"≥ {job.survive_rolls}/16 rolls"] if job.survive_rolls < 16 else []
+        if row["lives_effects"]:
+            how.append(f"with {', '.join(row['lives_effects'])}")
+        lines.append(
+            ("Lives", Text(f"{lives} {_hits_unit(job)}"), Text(", ".join(how), LABEL))
+        )
     width = max(len(value) for _, value, _ in lines)
     for label, value, extra in lines:
         gap = " " * (width - len(value) + 2) if extra else ""
@@ -277,6 +286,13 @@ def _damage_label(job) -> str:
     if len(job.attackers) == 1:
         return "Damage"
     return "Worst" if job.combine == "each" else "Combined"
+
+
+def _hits_unit(job) -> str:
+    """What Lives counts: 'hits', 'turns' or 'hits of each attack'."""
+    if len(job.attackers) == 1:
+        return "hits"
+    return "hits of each attack" if job.combine == "each" else "turns"
 
 
 def _hits_phrase(job) -> str:

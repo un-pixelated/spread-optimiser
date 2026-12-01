@@ -4,6 +4,7 @@ Defender  Garchomp, Impish nature
 OPTIMAL
   Spread    32 HP / 32 Def  +24 SP on top of 20 HP / 20 Def
   Damage    44 / 215 HP     20.5% dealt, 79.5% left
+  Lives     4 hits
   Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs.
             32 HP / 32+ Def Garchomp through Reflect: 37-44 (17.2 - 20.4%) -- possible 5HKO
 

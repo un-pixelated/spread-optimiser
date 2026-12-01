@@ -112,6 +112,10 @@ ATTACKERS = [
   Leftovers / Black Sludge, Leech Seed, then poison / toxic / burn (Poison Heal, Magic
   Guard, Heatproof, Overcoat, Safety Goggles, Utility Umbrella and Klutz
   respected). The rules live in `optimiser/effects.py`.
+  Whatever `HITS` is, a printed spread that lives more than one hit gets a
+  `Lives` line: how many hits in a row it survives (turns, with several
+  attackers in `"sum"`), on `SURVIVE_ROLLS` and with all of the above, up to
+  10 (shown as `10+`).
 - **Resist berries** (Occa, Yache, Chilan, …): the berry halves only the first
   hit it weakens, then it's eaten (Harvest can regrow it). Later hits -- the
   next attacker's in `COMBINE = "sum"`, or the next of `HITS` -- deal full
