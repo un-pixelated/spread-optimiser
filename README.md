@@ -98,7 +98,8 @@ ATTACKERS = [
   moves are ignored. For the defender, the set's HP and the stats being
   optimised are dropped, so the search re-spends them. An `SPs:` line is read
   as SP. An `EVs:` line is read as SP when it fits the Champions caps, and
-  otherwise as mainline EVs (EV ÷ 8, so 252 → 31).
+  otherwise as mainline EVs, converted to the SP giving the same level-50
+  stat ((EV + 4) ÷ 8 rounded down, so 4 → 1 and 252 → 32).
 
 What each command does with that config:
 

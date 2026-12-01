@@ -30,7 +30,7 @@ def parse_showdown_set(text, where="set") -> dict:
     An "SPs:" line is SP. An "EVs:" line is SP if it fits Champions' caps
     (each <= 32, total <= 66) -- PKHeX exports Champions spreads that way --
     and otherwise mainline EVs, converted to the SP giving the same level-50
-    stat (EV // 8, so 252 -> 31).
+    stat: (EV + 4) // 8, so 4 -> 1 and 252 -> 32.
     """
     lines = [line.strip() for line in str(text).strip().splitlines() if line.strip()]
     if not lines:
@@ -86,5 +86,5 @@ def _parse_spread(line, where) -> dict:
         and sum(values.values()) <= TOTAL_CAP
     )
     if label == "EVs" and not fits_sp:
-        values = {stat: min(v // 8, PER_STAT_CAP) for stat, v in values.items()}
+        values = {stat: min((v + 4) // 8, PER_STAT_CAP) for stat, v in values.items()}
     return values
