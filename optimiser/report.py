@@ -197,25 +197,9 @@ def _result(title, row, job, detail="", title_style=TITLE, cost=None):
     for label, value, extra in lines:
         gap = " " * (width - len(value) + 2) if extra else ""
         _print(_label(label), value, gap, extra)
-    for i, (attack, attacker) in enumerate(
-        zip(row["attacks"], job.attackers, strict=True)
-    ):
-        _print(_label("Calc" if i == 0 else ""), *_calc(attack["desc"], attacker, row))
-
-
-def _calc(desc, attacker, row):
-    """'Kowtow Cleave (+1 Kingambit): 109-130 (52.1-62.2%)', then the KO chance."""
-    who = desc["attacker"]
-    boost = next(iter(attacker.pokemon["boosts"].values()), 0)
-    if boost:
-        who = f"{boost:+d} {who}"
-    if attacker.move["isCrit"]:
-        who += ", crit"
-    # floored to 0.1%, as the Showdown calc shows it
-    low, high = (desc[end] * 1000 // row["HP"] / 10 for end in ("min", "max"))
-    text = f"{desc['move']} ({who}): {desc['min']}-{desc['max']}"
-    ko = desc["ko"] or ("no effect" if desc["max"] == 0 else "")
-    return text, f" ({low}-{high}%)", (f"  {ko}" if ko else "", LABEL)
+    # the calculator's own description, exactly as it prints it
+    for i, attack in enumerate(row["attacks"]):
+        _print(_label("Calc" if i == 0 else ""), attack["desc"])
 
 
 def _tuned(row, optimal, job):

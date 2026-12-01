@@ -6,7 +6,7 @@ NOT SURVIVABLE  the least damage found
   Spread    30 HP / 23 Def / 13 SpD  +66 SP
   Combined  246 / 205 HP             120.0% dealt, max roll KOs
   Survives  0.0% of rolls            with Occa Berry
-  Calc      Heat Wave (Chi-Yu): 84-100 (40.9-48.7%)  guaranteed 3HKO
-            Flare Blitz (Incineroar): 61-73 (29.7-35.6%)  34.2% chance to 3HKO
+  Calc      256+ SpA Beads of Ruin Chi-Yu Heat Wave vs. 240 HP / 104+ SpD Occa Berry Kingambit: 84-100 (40.9 - 48.7%) -- guaranteed 3HKO
+            0+ Atk Incineroar Flare Blitz vs. 240 HP / 184 Def Occa Berry Kingambit: 61-73 (29.7 - 35.6%) -- 34.2% chance to 3HKO
 
 Sweep log  outputs/tests/outputs.txt

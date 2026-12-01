@@ -6,7 +6,7 @@ MINIMUM SP TO SURVIVE ≥ 14/16 ROLLS
   Spread    0 HP / 0 Def / 0 SpD  +0 SP
   Combined  192 / 170 HP          112.9% dealt, max roll KOs
   Survives  98.0% of rolls        with Sitrus Berry
-  Calc      Aqua Jet (Urshifu-Rapid-Strike): 84-102 (49.4-60.0%)  99.6% chance to 2HKO
-            Dazzling Gleam (Flutter Mane): 75-90 (44.1-52.9%)  16% chance to 2HKO
+  Calc      256+ Atk Urshifu-Rapid-Strike Aqua Jet vs. 0 HP / 0 Def Incineroar: 84-102 (49.4 - 60%) -- 99.6% chance to 2HKO
+            256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 0 HP / 0+ SpD Incineroar: 75-90 (44.1 - 52.9%) -- 16% chance to 2HKO
 
 Sweep log  outputs/tests/outputs.txt

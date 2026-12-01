@@ -5,7 +5,7 @@ MINIMUM SP TO SURVIVE
   Spread    21 HP / 27 Def      +48 SP
   Damage    178 / 204 HP        87.3% dealt, 0.5% left
   Prior     25 HP already lost  179 HP left before the hit
-  Calc      Kowtow Cleave (+2 Kingambit): 151-178 (74.0-87.2%)  guaranteed 2HKO
+  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 21 HP / 27+ Def Garchomp: 151-178 (74 - 87.2%) -- guaranteed 2HKO
 
 Sweep log  outputs/tests/outputs.txt
 
@@ -15,4 +15,4 @@ NOT SURVIVABLE  the least damage found
   Spread    32 HP / 32 Def      +64 SP
   Damage    190 / 215 HP        88.4% dealt, max roll KOs
   Prior     26 HP already lost  189 HP left before the hit
-  Calc      Kowtow Cleave (+2 Kingambit): 160-190 (74.4-88.3%)  guaranteed 2HKO
+  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 32 HP / 32 Def Garchomp: 160-190 (74.4 - 88.3%) -- guaranteed 2HKO

@@ -4,11 +4,11 @@ Defender  Garchomp, Impish nature
 OPTIMAL
   Spread    2 HP / 30 Def  +32 SP
   Damage    88 / 185 HP    47.6% dealt, 52.4% left
-  Calc      Kowtow Cleave (Kingambit): 75-88 (40.5-47.5%)  guaranteed 3HKO
+  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 2 HP / 30+ Def Garchomp: 75-88 (40.5 - 47.5%) -- guaranteed 3HKO
 
 TUNED  priority HP, within +0.5% of optimal
   Spread    7 HP / 25 Def  +32 SP
   Damage    91 / 190 HP    47.9% dealt, 52.1% left, +0.33% vs optimal
-  Calc      Kowtow Cleave (Kingambit): 76-91 (40.0-47.8%)  guaranteed 3HKO
+  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 7 HP / 25+ Def Garchomp: 76-91 (40 - 47.8%) -- guaranteed 3HKO
 
 Sweep log  outputs/tests/outputs.txt
