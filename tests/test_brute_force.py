@@ -27,7 +27,8 @@ def brute_force_odds(turns, hp, max_hp=None, sitrus=False, eot=(), toxic=False):
 def survives(rolls, turns, hp, max_hp, sitrus, eot, toxic) -> bool:
     """One combination of rolls, applied in order, with the same rules the DP
     documents: Sitrus heals max_hp // 4 once at half HP or below; between
-    turns each end-of-turn change applies in turn, then toxic's n/16."""
+    turns each end-of-turn change applies in turn, then toxic's
+    n * (max_hp // 16)."""
     left, berry = hp, sitrus
     rolls = iter(rolls)
 
@@ -45,7 +46,7 @@ def survives(rolls, turns, hp, max_hp, sitrus, eot, toxic) -> bool:
             eat_berry()
         if turn_no == len(turns):
             break
-        for change in [*eot, -(turn_no * max_hp // 16)] if toxic else eot:
+        for change in [*eot, -turn_no * max(1, max_hp // 16)] if toxic else eot:
             left = min(max_hp, left + change)
             if left <= 0:
                 return False

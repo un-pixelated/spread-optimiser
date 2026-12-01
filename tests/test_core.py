@@ -131,13 +131,18 @@ class SurvivalTest(unittest.TestCase):
         self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100), (0, 1))
         # chip that KOs at end of turn 1
         self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=[-6]), (0, 1))
-        # toxic: turn ends cost 6, then 12 (n * HP // 16): 100 -> 60 -> 54 -> 14
+        # toxic: turn ends cost 6, then 12 (n * (HP // 16)): 100 -> 60 -> 54 -> 14
         # -> 2 -> KO by the last 2; at 101 HP the same leaves 1
         self.assertEqual(
             survival_odds([[[40]], [[40]], [[2]]], 100, 100, toxic=True), (0, 1)
         )
         self.assertEqual(
             survival_odds([[[40]], [[40]], [[2]]], 101, 101, toxic=True), (1, 1)
+        )
+        # the 1/16 is floored before the counter multiplies it, as in Showdown:
+        # 202 HP loses 12 then 24 (not 404 // 16 = 25), so 166 HP takes a 165
+        self.assertEqual(
+            survival_odds([[[0]], [[0]], [[165]]], 202, 202, toxic=True), (1, 1)
         )
 
     def test_multi_turn_counts_every_combination(self):
