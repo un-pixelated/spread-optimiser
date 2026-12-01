@@ -9,7 +9,7 @@ import traceback
 from dataclasses import dataclass
 from pathlib import Path
 
-from .bridge import calc_damage, calc_speed
+from .bridge import calc_damage, calc_speed, use_mechanics
 from .effects import RESIST_BERRIES
 from .errors import CalcError, ConfigError, did_you_mean, require
 from .rules import (
@@ -219,6 +219,7 @@ def defend_job(cfg: dict) -> Job:
     _bool(cfg["DEFENDER_SEEDED"], "DEFENDER_SEEDED")
     field = build_field(cfg)
 
+    choose_mechanics([defender, *attackers], [a["move"] for a in attackers])
     attackers, probes = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
     hit = sorted({a.defensive_stat for a in attackers})
     sp = defender["sp"]
@@ -245,6 +246,24 @@ def defend_job(cfg: dict) -> Job:
         track_item=item_can_be_lost(probes),
         tuner=_tuner(cfg["TUNER"], hit),
     )
+
+
+def choose_mechanics(mons, moves):
+    """Use Champions mechanics unless a Pokémon, item, ability or move in
+    `mons` / `moves` is only in Scarlet/Violet; then use SV and say so."""
+    names = {
+        "species": [m["name"] for m in mons],
+        "items": [m["item"] for m in mons if m["item"]],
+        "abilities": [m["ability"] for m in mons if m["ability"]],
+        "moves": list(moves),
+    }
+    missing = use_mechanics(names)
+    if missing:
+        verb = "is" if len(missing) == 1 else "are"
+        print(
+            f"Note: {', '.join(missing)} {verb}n't in Pokémon Champions -- "
+            "using Scarlet/Violet mechanics."
+        )
 
 
 def _defender(cfg) -> tuple[dict, bool]:

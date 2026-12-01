@@ -6,7 +6,7 @@ from math import comb
 from unittest import mock
 
 from optimiser import build
-from optimiser.bridge import calc_damage, calc_speed
+from optimiser.bridge import calc_damage, calc_speed, use_mechanics
 from optimiser.effects import Berry
 from optimiser.errors import CalcError
 from optimiser.rules import (
@@ -305,6 +305,9 @@ class BridgeTest(unittest.TestCase):
     ATTACKER = {"name": "Garchomp", "sp": {"atk": 32}}
     DEFENDER = {"name": "Corviknight", "sp": {}}
 
+    def setUp(self):
+        use_mechanics({})  # Champions
+
     def test_unknown_name_raises_and_bridge_survives(self):
         with self.assertRaisesRegex(
             CalcError, "unknown move 'Earthquak' -- did you mean 'Earthquake'?"
@@ -324,6 +327,31 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(calc_speed(jolly, {}), 169)
         self.assertEqual(calc_speed({**jolly, "item": "Choice Scarf"}, {}), 253)
 
+    def test_sp_give_the_same_stats_in_both_mechanics(self):
+        jolly = {"name": "Garchomp", "nature": "Jolly", "sp": {"hp": 32, "spe": 32}}
+        move = {"name": "Earthquake"}
+        for names in ({}, {"species": ["Flutter Mane"]}):  # Champions, then SV
+            use_mechanics(names)
+            self.assertEqual(calc_speed(jolly, {}), 169)
+            # base 108 + 32 SP + 75
+            hp = calc_damage(self.ATTACKER, jolly, move, {})["defenderMaxHp"]
+            self.assertEqual(hp, 215)
+
+    def test_mechanics_fall_back_to_sv_for_a_name_champions_lacks(self):
+        legal = {"species": ["Garchomp"], "items": ["Sitrus Berry"]}
+        self.assertEqual(use_mechanics(legal), [])
+        names = {
+            "species": ["flutter mane", "Garchomp", "Flutter Mane"],
+            "items": ["Choice Band"],
+            "moves": ["Moonblast", "Not A Move"],
+        }
+        self.assertEqual(use_mechanics(names), ["Flutter Mane", "Choice Band"])
+        # SV names now work; back on Champions they're unknown
+        self.assertGreater(calc_speed({"name": "Flutter Mane"}, {}), 0)
+        use_mechanics({})
+        with self.assertRaisesRegex(CalcError, "unknown Pokémon 'Flutter Mane'"):
+            calc_speed({"name": "Flutter Mane"}, {})
+
     def test_names_in_any_case_take_effect(self):
         # @smogon/calc compares item / ability names exactly, so the bridge
         # must pass on the official spelling
@@ -331,8 +359,8 @@ class BridgeTest(unittest.TestCase):
             attacker = {**self.ATTACKER, "item": item, "ability": ability}
             return calc_damage(attacker, self.DEFENDER, {"name": "stone edge"}, {})
 
-        official = hit("Choice Band", "Sand Force")
-        self.assertEqual(hit("choice band", "sand force")["rolls"], official["rolls"])
+        official = hit("Life Orb", "Hustle")
+        self.assertEqual(hit("life orb", "hustle")["rolls"], official["rolls"])
         self.assertGreater(official["max"], hit(None, None)["max"])
 
     def test_holder_facts_use_official_names(self):
@@ -354,7 +382,7 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(calc_damage(unnerve, sitrus, move, {})["unnerve"])
 
     def test_resist_berry_rolls_with_and_without_it(self):
-        fire = {"name": "Chi-Yu", "sp": {"spa": 32}}
+        fire = {"name": "Charizard", "sp": {"spa": 32}}
         scizor = {"name": "Scizor", "item": "Occa Berry"}
         move = {"name": "Flamethrower"}
         result = calc_damage(fire, scizor, move, {}, no_item=True)
@@ -369,7 +397,7 @@ class BridgeTest(unittest.TestCase):
         self.assertNotIn("noItemRolls", calc_damage(fire, scizor, move, {}))
 
     def test_rolls_without_the_item_use_official_names(self):
-        fire = {"name": "Chi-Yu", "sp": {"spa": 32}}
+        fire = {"name": "Charizard", "sp": {"spa": 32}}
         move = {"name": "Flamethrower"}
         mamoswine = {"name": "Mamoswine", "item": "Occa Berry"}
 
@@ -396,7 +424,14 @@ class BridgeTest(unittest.TestCase):
         other = calc_damage(kingambit, sitrus, {"name": "Kowtow Cleave"}, {})
         self.assertFalse(other["knocksOff"])
 
+    def test_knock_off_leaves_a_mega_stone(self):
+        kingambit = {"name": "Kingambit", "sp": {"atk": 32}}
+        mega = {"name": "Garchomp-Mega", "item": "Garchompite"}
+        result = calc_damage(kingambit, mega, {"name": "Knock Off"}, {})
+        self.assertFalse(result["knocksOff"])
+
     def test_photon_geyser_uses_the_higher_attacking_stat(self):
+        use_mechanics({"species": ["Necrozma"]})  # not in Champions
         necrozma = {"name": "Necrozma", "nature": "Adamant", "sp": {"atk": 32}}
         result = calc_damage(necrozma, self.DEFENDER, {"name": "Photon Geyser"}, {})
         self.assertEqual(

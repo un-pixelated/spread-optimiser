@@ -11,7 +11,8 @@ from . import ROOT
 from .errors import BridgeError, CalcError, did_you_mean
 
 _node = None
-_names = {}  # table -> every name in it, fetched on the first unknown name
+_names = {}  # (gen, table) -> every name in it, fetched on the first unknown name
+_gen = 0  # 0: Pokémon Champions; 9: Scarlet/Violet (see use_mechanics)
 
 
 def calc_damage(attacker, defender, move, field, desc=False, no_item=False) -> dict:
@@ -28,12 +29,26 @@ def calc_speed(pokemon, field) -> int:
     return _request({"kind": "speed", "pokemon": pokemon, "field": field})["speed"]
 
 
+def use_mechanics(names) -> list[str]:
+    """Pick the mechanics for this run from every name it uses ({table:
+    [name, ...]}, tables species / items / abilities / moves): Champions,
+    unless some name exists only in Scarlet/Violet, which @smogon/calc's
+    Champions mode would ignore. Returns those names (empty for Champions)."""
+    global _gen
+    _gen = 0
+    missing = _request({"kind": "champions", "names": names})["missing"]
+    missing = list(dict.fromkeys(missing))  # a name used twice is named once
+    if missing:
+        _gen = 9
+    return missing
+
+
 def _request(request) -> dict:
     global _node
     if _node is None:
         _node = _start()
     try:
-        _node.stdin.write(json.dumps(request) + "\n")
+        _node.stdin.write(json.dumps({**request, "gen": _gen}) + "\n")
         _node.stdin.flush()
         line = _node.stdout.readline()
     except BrokenPipeError:
@@ -73,7 +88,7 @@ def _start():
 def _suggestion(unknown) -> str:
     if not unknown:
         return ""
-    table = unknown["table"]
-    if table not in _names:
-        _names[table] = _request({"kind": "names", "table": table})["names"]
-    return did_you_mean(unknown["name"], _names[table])
+    key = (_gen, unknown["table"])
+    if key not in _names:
+        _names[key] = _request({"kind": "names", "table": key[1]})["names"]
+    return did_you_mean(unknown["name"], _names[key])

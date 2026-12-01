@@ -15,7 +15,12 @@ const {
   getFinalSpeed,
 } = require("@smogon/calc/dist/mechanics/util");
 
-const gen = Generations.get(9);
+// Champions (gen 0) unless the request asks for Scarlet/Violet (9): Python
+// falls back to SV for a whole run when a name isn't in Champions, since the
+// Champions mechanics leave out what isn't in the game (a Choice Band would
+// silently do nothing). Each request sets `gen` before it's handled.
+const GENS = { 0: Generations.get(0), 9: Generations.get(9) };
+let gen = GENS[0];
 const readline = require("readline");
 
 // stdout is the response channel -- route any library logging to stderr.
@@ -26,7 +31,8 @@ const rl = readline.createInterface({
   crlfDelay: Infinity,
 });
 
-// SP -> EV is x8; level is fixed at 50 (Champions).
+// Level is fixed at 50. Champions reads SP as they are; in SV, SP x 8 = EV
+// gives the same level-50 stat.
 function makePokemon(p) {
   return new Pokemon(gen, p.name, {
     level: 50,
@@ -35,7 +41,10 @@ function makePokemon(p) {
     ability: p.ability,
     status: p.status,
     evs: Object.fromEntries(
-      Object.entries(p.sp ?? {}).map(([k, v]) => [k, v * 8]),
+      Object.entries(p.sp ?? {}).map(([k, v]) => [
+        k,
+        gen.num === 0 ? v : v * 8,
+      ]),
     ),
     boosts: p.boosts ?? {},
     abilityOn: p.abilityOn ?? false,
@@ -46,20 +55,20 @@ function makePokemon(p) {
   });
 }
 
-// The name tables a request's names are checked against, and how each kind
-// of name is described in an error.
+// The name tables a request's names are checked against (gen[table]), and how
+// each kind of name is described in an error.
 const TABLES = {
-  species: [gen.species, "Pokémon"],
-  items: [gen.items, "item"],
-  abilities: [gen.abilities, "ability"],
-  moves: [gen.moves, "move"],
+  species: "Pokémon",
+  items: "item",
+  abilities: "ability",
+  moves: "move",
 };
 
 // Thrown for an unknown name; the response tells Python which table to search
 // for a "did you mean" suggestion.
 class UnknownName extends Error {
   constructor(table, name) {
-    super(`unknown ${TABLES[table][1]} '${name}'`);
+    super(`unknown ${TABLES[table]} '${name}'`);
     this.unknown = { table, name };
   }
 }
@@ -70,14 +79,29 @@ class UnknownName extends Error {
 // so every name is replaced by the table's own spelling.
 function canonical(table, name) {
   if (!name) return name;
-  const entry = TABLES[table][0].get(toID(name));
+  const entry = gen[table].get(toID(name));
   if (!entry) throw new UnknownName(table, name);
   return entry.name;
 }
 
 // {kind: "names", table} -> every name in one table, for suggestions.
 function names({ table }) {
-  return { names: Array.from(TABLES[table][0], (entry) => entry.name) };
+  return { names: Array.from(gen[table], (entry) => entry.name) };
+}
+
+// {kind: "champions", names: {table: [name, ...]}} -> the names SV knows but
+// Champions doesn't, officially spelled. Names neither knows are left for the
+// calc requests to reject with a suggestion.
+function champions({ names }) {
+  const missing = [];
+  for (const [table, list] of Object.entries(names)) {
+    for (const name of list) {
+      const id = toID(name);
+      const sv = GENS[9][table].get(id);
+      if (sv && !GENS[0][table].get(id)) missing.push(sv.name);
+    }
+  }
+  return { missing };
 }
 
 // result.damage as a list of independent hits, each a list of equally likely
@@ -87,6 +111,14 @@ function rollDistributions(d) {
   if (typeof d === "number") return [[d]];
   if (typeof d[0] === "number") return d.length >= 16 ? [d] : d.map((x) => [x]);
   return d;
+}
+
+// Whether `item` is a Mega Stone of `mon`'s species (base or Mega form).
+function ownMegaStone(mon, item) {
+  const stone = item?.megaStone;
+  return (
+    !!stone && (mon.name in stone || Object.values(stone).includes(mon.name))
+  );
 }
 
 // What optimiser/effects.py needs to know about the defender to apply its
@@ -173,14 +205,16 @@ function damage({ attacker, defender, move, field, desc, noItem }) {
     // a resist berry the calc used to cut this move's first hit: it's eaten
     eatsItem: !!item?.isBerry && result.rawDesc.defenderItem === def.item,
     // Knock Off removes the item when the calc boosts it for having one it can
-    // lose (its own list: not a Mega Stone, active Booster Energy, ...), unless
-    // Sticky Hold holds on (Knock Off is still boosted then)
+    // lose (its own list: not active Booster Energy, ...), unless Sticky Hold
+    // holds on (Knock Off is still boosted then). Champions boosts it against
+    // a Mega Stone too, but a Mega Stone never comes off its own Pokémon.
     knocksOff:
       mv.named("Knock Off") &&
       result.rawDesc.moveBP !== undefined &&
-      !def.hasAbility("Sticky Hold"),
+      !def.hasAbility("Sticky Hold") &&
+      !ownMegaStone(def, item),
     noItemRolls: without ? rollDistributions(without.damage) : undefined,
-    defenderBaseHp: def.species.baseStats.hp,
+    defenderMaxHp: def.maxHP(),
     holder: holderFacts(def, fd),
     // a foe with Unnerve / As One stops the defender eating berries
     unnerve: atk.hasAbility(
@@ -205,7 +239,8 @@ rl.on("line", (line) => {
   let response;
   try {
     const request = JSON.parse(line);
-    const handler = { speed, names }[request.kind] ?? damage;
+    gen = GENS[request.gen ?? 0];
+    const handler = { speed, names, champions }[request.kind] ?? damage;
     response = handler(request);
   } catch (e) {
     response = { error: e.message, unknown: e.unknown };

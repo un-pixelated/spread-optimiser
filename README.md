@@ -2,6 +2,21 @@
 
 Finds the HP / Def / SpD spread that takes the least damage from one to four attacks, the fewest SP that survive them, and the cheapest full spread that meets a list of speed, KO and survival goals. Uses [@smogon/calc](https://www.npmjs.com/package/@smogon/calc) via a small Node bridge (`bridge.js`).
 
+## Mechanics
+
+Damage uses @smogon/calc's Pokémon Champions mode: the Champions Pokédex, moves,
+items and abilities, with SP read as they are. If a config names something that
+isn't in Champions (say Flutter Mane or a Choice Band), the whole run switches to
+Scarlet/Violet mechanics instead and says so on the first line:
+
+```
+Note: Flutter Mane, Choice Band aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+```
+
+Mixing the two isn't possible: Champions mode leaves out the rules for things that
+aren't in the game, so a Choice Band would silently do nothing. A name that's in
+neither gets a "did you mean" error as usual.
+
 > [!WARNING]
 > This is a vibe-coded project. Every line of it was written by an LLM, including this
 > warning. Verify outputs against [the Champions damage calculator](https://calc.pokemonshowdown.com/champions.html) before
@@ -47,10 +62,10 @@ DEFENDER_SP = {"atk": 4, "spe": 2}
 BUDGET = 32
 
 ATTACKERS = [
-    {"name": "Urshifu-Rapid-Strike", "nature": "Adamant", "item": "Choice Band",
-     "sp": {"atk": 32}, "move": "Surging Strikes"},
-    {"name": "Flutter Mane", "nature": "Modest", "item": "Choice Specs",
-     "sp": {"spa": 32}, "move": "Moonblast"},
+    {"name": "Garchomp", "nature": "Adamant", "item": "Soft Sand",
+     "sp": {"atk": 32}, "move": "Earthquake"},
+    {"name": "Gholdengo", "nature": "Modest", "item": "Choice Scarf",
+     "sp": {"spa": 32}, "move": "Shadow Ball"},
 ]
 ```
 
@@ -99,7 +114,7 @@ ATTACKERS = [
   damage, and the damage and survival numbers reflect that. The `Calc:` lines
   are the calc's own per-attack text, so each still shows the berry.
 - **Knock Off** removes the defender's item after its hit (unless Sticky Hold,
-  or an item it can't remove), before a Sitrus Berry could be eaten, as in
+  a Mega Stone, or another item it can't remove), before a Sitrus Berry could be eaten, as in
   Showdown. Later hits use the damage without the item -- a second Knock Off is
   1x, Assault Vest / Eviolite stop helping -- Leftovers stops healing, and
   Harvest can't bring a knocked-off berry back.
@@ -147,8 +162,8 @@ Settings live in `config/build.py`. Paste your Pokémon (species/item/ability; l
 
 ```python
 GOALS = [
-    {"outspeed": URSHIFU},
-    {"ko": FLUTTER_MANE, "move": "Iron Head"},
+    {"outspeed": HYDREIGON},
+    {"ko": GHOLDENGO, "move": "Earthquake"},
     {"survive": KINGAMBIT, "move": "Kowtow Cleave"},
     {"survive": KINGAMBIT, "move": "Kowtow Cleave", "hits": 2, "rolls": 15},  # optional knobs
 ]
@@ -159,18 +174,18 @@ GOALS = [
 Which stat each move uses or hits is detected automatically (Psyshock hits Def, Body Press, ...). The answer prints as a ready-to-paste set, followed by every goal re-checked against the full spread:
 
 ```
-Garchomp @ Clear Amulet
+Garchomp @ Life Orb
 Ability: Rough Skin
-SPs: 12 Atk / 28 Spe
+SPs: 20 Atk / 29 Spe
 Jolly Nature
 
 Nature:   Jolly  (also works: Naive, Hasty)
-SP used:  40 of 66  (26 left to spend)
+SP used:  49 of 66  (17 left to spend)
 
 GOALS
-  ok     Outspeed Urshifu-Rapid-Strike  165 vs 163 Speed
-  ok     KO Flutter Mane                Iron Head: up to 118.2%, 100.0% to OHKO
-  ok     Survive Kingambit              Kowtow Cleave: up to 67.2%, survives 100.0% of rolls
+  ok     Outspeed Hydreigon  166 vs 165 Speed
+  ok     KO Gholdengo        Earthquake: up to 120.4%, 100.0% to OHKO
+  ok     Survive Kingambit   Kowtow Cleave: up to 67.2%, survives 100.0% of rolls
 ```
 
 If nothing fits, it says which goal is impossible on its own, or how far over 66 the cheapest combination is.
