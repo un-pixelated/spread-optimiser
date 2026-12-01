@@ -97,7 +97,9 @@ def parse_goal(i, goal, base, field) -> dict:
     kinds = [k for k in GOAL_KINDS if k in goal]
     require(len(kinds) == 1, f"{where} needs exactly one of {', '.join(GOAL_KINDS)}")
     kind = kinds[0]
-    allowed = {kind} if kind == "outspeed" else {kind, "move", "hits", "rolls"}
+    allowed = (
+        {kind} if kind == "outspeed" else {kind, "move", "hits", "rolls", "seeded"}
+    )
     unknown = sorted(set(goal) - allowed)
     require(
         not unknown, f"{where} has unknown keys {unknown} (allowed: {sorted(allowed)})"
@@ -117,6 +119,9 @@ def parse_goal(i, goal, base, field) -> dict:
         g["move"] = {"name": goal["move"], "isCrit": False}
         g["hits"] = goal.get("hits", 1)
         g["rolls"] = goal.get("rolls", 16)
+        g["seeded"] = goal.get("seeded", False)
+        if g["seeded"] is True:
+            g["label"] += " (seeded)"
         require(
             isinstance(g["hits"], int) and 1 <= g["hits"] <= 10,
             f"{where}'s 'hits' must be a whole number from 1 to 10",
@@ -124,6 +129,10 @@ def parse_goal(i, goal, base, field) -> dict:
         require(
             isinstance(g["rolls"], int) and 1 <= g["rolls"] <= 16,
             f"{where}'s 'rolls' must be a whole number from 1 to 16",
+        )
+        require(
+            isinstance(g["seeded"], bool),
+            f"{where}'s 'seeded' must be True or False",
         )
         if kind == "ko":
             probe = calc_damage(me, them, g["move"], field)
@@ -137,6 +146,11 @@ def parse_goal(i, goal, base, field) -> dict:
         else:
             probe = calc_damage(them, me, g["move"], field)
             g["stats"] = ["hp", probe["defensiveStat"]]
+        seeded = "the target" if kind == "ko" else "your Pokémon"
+        require(
+            not g["seeded"] or "Grass" not in probe["holder"]["types"],
+            f"{where} is 'seeded', but {seeded} is a Grass type and can't be seeded",
+        )
     except CalcError as e:
         raise ConfigError(f"{where}: {e}") from None
     return g
@@ -158,7 +172,7 @@ def check(goal, base, nature, sp, field) -> tuple[bool, str]:
     else:
         result = calc_damage(them, me, goal["move"], field)
         hp = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
-    defender = holder(result, field, result["unnerve"])
+    defender = holder(result, field, result["unnerve"], goal["seeded"])
     (surviving, total), _ = turn_odds(result["rolls"], hp, 0, defender, hits)
     times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
     up_to = f"up to {result['max'] / hp * 100:.1f}%{each}"

@@ -49,6 +49,7 @@ DEFEND_SETTINGS = {
     **FIELD_SETTINGS,
     **SIDE_SETTINGS,
     "PRIOR_DAMAGE_PCT": 0,
+    "DEFENDER_SEEDED": False,
     "HITS": 1,
     "SURVIVE_ROLLS": 16,
     "TUNER": None,
@@ -128,6 +129,7 @@ class Job:
     hits: int
     survive_rolls: int
     prior_damage_pct: float
+    seeded: bool  # Leech Seed drains the defender at each turn end
     tuner: dict | None
 
     @property
@@ -212,9 +214,10 @@ def defend_job(cfg: dict) -> Job:
         f"PRIOR_DAMAGE_PCT must be a number from 0 up to (not including) 100, "
         f"not {pct!r}",
     )
+    _bool(cfg["DEFENDER_SEEDED"], "DEFENDER_SEEDED")
     field = build_field(cfg)
 
-    attackers = _probe(defender, attackers, field)
+    attackers = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
     hit = sorted({a.defensive_stat for a in attackers})
     sp = defender["sp"]
     if from_set:  # a pasted set's HP and hit stats are what's being optimised
@@ -236,6 +239,7 @@ def defend_job(cfg: dict) -> Job:
         hits=cfg["HITS"],
         survive_rolls=cfg["SURVIVE_ROLLS"],
         prior_damage_pct=pct,
+        seeded=cfg["DEFENDER_SEEDED"],
         tuner=_tuner(cfg["TUNER"], hit),
     )
 
@@ -282,7 +286,7 @@ def _attackers(raw) -> list[dict]:
     return attackers
 
 
-def _probe(defender, attackers, field) -> list[Attacker]:
+def _probe(defender, attackers, field, seeded) -> list[Attacker]:
     """Check every name with the calc and find the stats each move uses and
     hits (Body Press uses Def, Psyshock hits Def, ...)."""
     probe_defender = {**_payload(defender), "nature": defender["nature"] or "Serious"}
@@ -301,6 +305,11 @@ def _probe(defender, attackers, field) -> list[Attacker]:
             raise ConfigError(f"attacker {i}: {e}") from None
         pokemon["boosts"] = {probe["offensiveStat"]: a["boost"]}
         out.append(Attacker(pokemon, move, probe["defensiveStat"], a["defender_boost"]))
+    require(
+        not seeded or "Grass" not in probe["holder"]["types"],
+        "DEFENDER_SEEDED is True, but Grass types can't be seeded",
+        hint="set DEFENDER_SEEDED = False",
+    )
     return out
 
 

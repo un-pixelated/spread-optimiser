@@ -23,6 +23,7 @@ Ability: Rough Skin
 #   "hits": 2     2HKO / survive two hits (Sitrus Berry and end-of-turn effects
 #                 such as Leftovers apply in between, as with HITS elsewhere)
 #   "rolls": 14   on at least 14 of the 16 damage rolls (default 16 = always)
+#   "seeded": True  Leech Seed is on the target (ko) / on your Pokémon (survive)
 GOALS = [
     {"outspeed": """
 Urshifu-Rapid-Strike @ Choice Band

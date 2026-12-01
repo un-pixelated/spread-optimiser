@@ -100,15 +100,25 @@ class ResidualTest(unittest.TestCase):
         self.assertEqual(residuals(toxic, 202, 1), [("toxic", -12)])
         self.assertEqual(residuals(toxic, 202, 2), [("toxic", -24)])
 
+    def test_leech_seed_drains_an_eighth(self):
+        self.assertEqual(eot(seeded=True), [("Leech Seed", -20)])
+        self.assertEqual(eot(seeded=True, ability="Magic Guard"), [])
+        self.assertEqual(eot(seeded=True, types=("Grass",)), [])
+
     def test_showdown_residual_order(self):
-        # weather (1), Grassy Terrain (5.2), Leftovers (5.4), status (9-10)
-        names = [
-            name
-            for name, _ in eot(
-                weather="Sand", terrain="Grassy", item="Leftovers", status="brn"
-            )
-        ]
-        self.assertEqual(names, ["sandstorm", "Grassy Terrain", "Leftovers", "burn"])
+        # weather (1), Grassy Terrain (5.2), Leftovers (5.4), Leech Seed (8),
+        # status (9-10)
+        steps = eot(
+            weather="Sand",
+            terrain="Grassy",
+            item="Leftovers",
+            seeded=True,
+            status="brn",
+        )
+        self.assertEqual(
+            [name for name, _ in steps],
+            ["sandstorm", "Grassy Terrain", "Leftovers", "Leech Seed", "burn"],
+        )
 
 
 class BerryTest(unittest.TestCase):
