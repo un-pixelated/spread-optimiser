@@ -8,7 +8,14 @@ modifier, and a final pass re-checks every goal against the whole spread.
 """
 
 from .bridge import calc_damage, calc_speed
-from .config import BUILD_SETTINGS, build_field, item_can_be_lost, settings
+from .config import (
+    BUILD_SETTINGS,
+    _bool,
+    _int,
+    build_field,
+    item_can_be_lost,
+    settings,
+)
 from .effects import holder
 from .errors import CalcError, ConfigError, require
 from .rules import (
@@ -120,20 +127,11 @@ def parse_goal(i, goal, base, field) -> dict:
         g["hits"] = goal.get("hits", 1)
         g["rolls"] = goal.get("rolls", 16)
         g["seeded"] = goal.get("seeded", False)
-        if g["seeded"] is True:
+        _int(g["hits"], 1, 10, f"{where}'s 'hits'")
+        _int(g["rolls"], 1, 16, f"{where}'s 'rolls'")
+        _bool(g["seeded"], f"{where}'s 'seeded'")
+        if g["seeded"]:
             g["label"] += " (seeded)"
-        require(
-            isinstance(g["hits"], int) and 1 <= g["hits"] <= 10,
-            f"{where}'s 'hits' must be a whole number from 1 to 10",
-        )
-        require(
-            isinstance(g["rolls"], int) and 1 <= g["rolls"] <= 16,
-            f"{where}'s 'rolls' must be a whole number from 1 to 16",
-        )
-        require(
-            isinstance(g["seeded"], bool),
-            f"{where}'s 'seeded' must be True or False",
-        )
         if kind == "ko":
             probe = calc_damage(me, them, g["move"], field)
             stat = probe["offensiveStat"]

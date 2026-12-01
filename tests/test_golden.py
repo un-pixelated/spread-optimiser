@@ -603,6 +603,14 @@ class ValidationTest(unittest.TestCase):
             "the target is a Grass type and can't be seeded",
         )
 
+    def test_build_goal_hits_must_be_a_number(self):
+        goal = {"survive": URSHIFU_SET, "move": "Surging Strikes", "hits": True}
+        self.assert_rejected(
+            "build",
+            {**BUILD, "GOALS": [goal]},
+            "goal 1's 'hits' must be a whole number from 1 to 10, not True",
+        )
+
     def test_build_goal_unknown_key(self):
         self.assert_rejected(
             "build",
