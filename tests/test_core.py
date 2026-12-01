@@ -2,7 +2,9 @@
 
 import unittest
 from math import comb
+from unittest import mock
 
+from optimiser import build
 from optimiser.bridge import calc_damage, calc_speed
 from optimiser.errors import CalcError
 from optimiser.rules import (
@@ -217,6 +219,19 @@ class ShowdownSetTest(unittest.TestCase):
         )
         # no item/ability/nature in the set -> those config fields are kept
         self.assertEqual(overrides, {"name": "Iron Hands", "sp": {"atk": 32}})
+
+
+class BuildBulkTest(unittest.TestCase):
+    def test_cheapest_checks_every_hp_and_stat_pair(self):
+        # a Sitrus Berry can make less HP survive where more doesn't (the
+        # berry triggers in time): here 10 HP / 0 Def passes, 11-29 HP fail
+        def passes(goals, base, nature, sp, field):
+            return sp["hp"] == 10 or sp["hp"] >= 30
+
+        goal = {"kind": "survive", "stats": ["hp", "def"]}
+        with mock.patch.object(build, "passes", passes):
+            spread = build.cheapest([goal], ["hp", "def"], None, "Serious", None)
+        self.assertEqual(spread, {"hp": 10, "def": 0})
 
 
 class BridgeTest(unittest.TestCase):

@@ -178,24 +178,18 @@ def passes(goals, base, nature, sp, field) -> bool:
     return all(check(g, base, nature, sp, field)[0] for g in goals)
 
 
-def min_hp_curve(goals, stat, base, nature, field) -> list[int | None]:
-    """For each `stat` SP from 0 to 32, the least HP SP meeting every goal in
-    `goals` (all hitting `stat`), or None if even 32 HP can't. Survival only
-    improves with more HP or more `stat`, so the least HP never rises as
-    `stat` does: one downward sweep finds the whole staircase in ~100 checks
-    rather than one per (HP, stat) pair."""
-    curve = []
-    hp = PER_STAT_CAP
-    for value in range(PER_STAT_CAP + 1):
-        if not passes(goals, base, nature, {"hp": hp, stat: value}, field):
-            curve.append(None)  # only before the first pass, so hp is still 32
-            continue
-        while hp > 0 and passes(
-            goals, base, nature, {"hp": hp - 1, stat: value}, field
-        ):
-            hp -= 1
-        curve.append(hp)
-    return curve
+def pass_grid(goals, stat, base, nature, field) -> set[tuple[int, int]]:
+    """Every (HP SP, `stat` SP) pair, 0-32 each, meeting every goal in `goals`
+    (all hitting `stat`). Every pair is checked: with a Sitrus Berry, more HP
+    or `stat` can make survival worse (the berry triggers too late), so no
+    pair's result follows from another's."""
+    values = range(PER_STAT_CAP + 1)
+    return {
+        (hp, value)
+        for hp in values
+        for value in values
+        if passes(goals, base, nature, {"hp": hp, stat: value}, field)
+    }
 
 
 def cheapest(goals, stats, base, nature, field) -> dict | None:
@@ -203,10 +197,10 @@ def cheapest(goals, stats, base, nature, field) -> dict | None:
     depend only on those stats), or None if the caps can't.
 
     One stat (Spe / Atk / SpA): the least SP that works. Bulk (HP + Def and/or
-    SpD): each defensive stat's goals give a min-HP staircase, and the cheapest
-    spread above every staircase is found by walking total SP upward through
-    iter_spreads -- no further calcs needed. Ties go to the most HP, like
-    survive.
+    SpD): each defensive stat's goals give a grid of passing (HP, stat) pairs,
+    and the cheapest spread passing every grid is found by walking total SP
+    upward through iter_spreads -- no further calcs needed. Ties go to the
+    most HP, like survive.
     """
     if stats[0] != "hp":
         for value in range(PER_STAT_CAP + 1):
@@ -215,18 +209,15 @@ def cheapest(goals, stats, base, nature, field) -> dict | None:
         return None
 
     hit = stats[1:]
-    curves = {
-        stat: min_hp_curve(
+    grids = {
+        stat: pass_grid(
             [g for g in goals if g["stats"][1] == stat], stat, base, nature, field
         )
         for stat in hit
     }
 
     def survives(spread):
-        return all(
-            curves[s][spread[s]] is not None and spread["hp"] >= curves[s][spread[s]]
-            for s in hit
-        )
+        return all((spread["hp"], spread[s]) in grids[s] for s in hit)
 
     existing = {stat: 0 for stat in stats}
     for total in range(max_total(existing) + 1):
