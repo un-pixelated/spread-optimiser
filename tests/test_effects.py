@@ -3,7 +3,7 @@
 import unittest
 from fractions import Fraction
 
-from optimiser.effects import Berry, Holder, berry, residuals
+from optimiser.effects import Berry, Holder, berry, residual_steps, residuals
 
 HP = 160  # 1/16 = 10, 1/8 = 20, 1/4 = 40, 1/3 = 53
 
@@ -104,6 +104,14 @@ class ResidualTest(unittest.TestCase):
         self.assertEqual(eot(seeded=True), [("Leech Seed", -20)])
         self.assertEqual(eot(seeded=True, ability="Magic Guard"), [])
         self.assertEqual(eot(seeded=True, types=("Grass",)), [])
+
+    def test_residual_steps_pair_held_and_lost_item(self):
+        self.assertEqual(residual_steps(mon(item="Leftovers"), HP, 1), [(10, 0)])
+        # losing Safety Goggles lets sand in; Leftovers and sand line up
+        goggles = mon(item="Safety Goggles", weather="Sand")
+        self.assertEqual(residual_steps(goggles, HP, 1), [(0, -10)])
+        sand = mon(item="Leftovers", weather="Sand")
+        self.assertEqual(residual_steps(sand, HP, 1), [(-10, -10), (10, 0)])
 
     def test_showdown_residual_order(self):
         # weather (1), Grassy Terrain (5.2), Leftovers (5.4), Leech Seed (8),

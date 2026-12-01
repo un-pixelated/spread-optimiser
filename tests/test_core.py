@@ -163,8 +163,33 @@ class SurvivalTest(unittest.TestCase):
         cheek_pouch = Berry("Occa Berry", None, 33)
         self.assertEqual(survival_odds([turn], 60, 100, cheek_pouch), (1, 1))
 
+    def test_knock_off_removes_the_item_before_a_berry_is_eaten(self):
+        # 100 HP: Knock Off leaves 50 -- the Sitrus would trigger, but it's
+        # knocked off first (as in Showdown), so the next 50 KOs
+        knock_off = Hit([50], knocks=True)
+        self.assertEqual(survival_odds([[knock_off, [50]]], 100, 100, SITRUS), (0, 1))
+        self.assertEqual(survival_odds([[[50], [50]]], 100, 100, SITRUS), (1, 1))
+        # a knocked-off berry can't be Harvested back
+        harvest = Berry("Sitrus Berry", 2, 25, regrow=Fraction(1))
+        turns = [[knock_off], [[50]]]
+        self.assertEqual(survival_odds(turns, 100, 100, harvest), (0, 1))
+
+    def test_end_of_turn_steps_follow_the_item(self):
+        # Leftovers (+6 while held): knocked off by the first hit, so it
+        # doesn't heal, and 50 + 50 KOs; still held, 50 + 6 survives 50
+        leftovers = [[(6, 0)]]
+        turns = [[Hit([50], knocks=True)], [[50]]]
+        self.assertEqual(survival_odds(turns, 100, 100, eot=leftovers), (0, 1))
+        turns = [[[50]], [[50]]]
+        self.assertEqual(survival_odds(turns, 100, 100, eot=leftovers), (1, 1))
+
     def test_hits_of_marks_the_eating_hit(self):
-        result = {"rolls": [[30], [30]], "noItemRolls": [[60], [60]], "eatsItem": True}
+        result = {
+            "rolls": [[30], [30]],
+            "noItemRolls": [[60], [60]],
+            "eatsItem": True,
+            "knocksOff": False,
+        }
         self.assertEqual(
             hits_of(result, OCCA), [Hit([30], [60], eats=True), Hit([30], [60])]
         )
@@ -342,6 +367,21 @@ class BridgeTest(unittest.TestCase):
         unnerve = calc_damage({**fire, "ability": "Unnerve"}, scizor, move, {})
         self.assertFalse(unnerve["eatsItem"])
         self.assertNotIn("noItemRolls", calc_damage(fire, scizor, move, {}))
+
+    def test_knock_off_flags_a_removable_item(self):
+        kingambit = {"name": "Kingambit", "sp": {"atk": 32}}
+        move = {"name": "Knock Off"}
+        sitrus = {"name": "Gholdengo", "item": "Sitrus Berry"}
+        result = calc_damage(kingambit, sitrus, move, {}, no_item=True)
+        self.assertTrue(result["knocksOff"])
+        # 1.5x with an item to knock off, 1x once it's gone
+        self.assertGreater(result["max"], max(result["noItemRolls"][0]))
+        bare = {"name": "Gholdengo"}
+        self.assertFalse(calc_damage(kingambit, bare, move, {})["knocksOff"])
+        sticky = {**sitrus, "ability": "Sticky Hold"}
+        self.assertFalse(calc_damage(kingambit, sticky, move, {})["knocksOff"])
+        other = calc_damage(kingambit, sitrus, {"name": "Kowtow Cleave"}, {})
+        self.assertFalse(other["knocksOff"])
 
     def test_photon_geyser_uses_the_higher_attacking_stat(self):
         necrozma = {"name": "Necrozma", "nature": "Adamant", "sp": {"atk": 32}}

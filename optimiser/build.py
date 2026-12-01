@@ -146,7 +146,7 @@ def parse_goal(i, goal, base, field) -> dict:
         else:
             probe = calc_damage(them, me, g["move"], field)
             g["stats"] = ["hp", probe["defensiveStat"]]
-        g["track_item"] = item_can_be_lost(probe["holder"]["item"])
+        g["track_item"] = item_can_be_lost([probe])
         seeded = "the target" if kind == "ko" else "your Pokémon"
         require(
             not g["seeded"] or "Grass" not in probe["holder"]["types"],
