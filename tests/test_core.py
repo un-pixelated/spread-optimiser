@@ -105,15 +105,30 @@ class SurvivalTest(unittest.TestCase):
             survival_odds([[[50]], [[40]], [[35]]], 100, 100, sitrus=True), (0, 1)
         )
 
+    def test_sitrus_already_eaten_after_prior_damage(self):
+        # prior damage left 40 of 100 HP: the berry has already healed to 65
+        self.assertEqual(survival_odds([[[60]]], 40, 100, sitrus=True), (1, 1))
+
+    def test_end_of_turn_effects_apply_one_at_a_time(self):
+        # 5 HP left: sand (-6) KOs before Leftovers (+6) can heal
+        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=[-6, 6]), (0, 1))
+        # 98 HP: Grassy Terrain's +6 is capped at 100, then poison's -12
+        # leaves 88 (not 92), and 89 KOs
+        self.assertEqual(survival_odds([[[2]], [[89]]], 100, 100, eot=[6, -12]), (0, 1))
+        # sand leaves 50 of 100: the berry heals before Leftovers
+        self.assertEqual(
+            survival_odds([[[44]], [[80]]], 100, 100, True, [-6, 6]), (1, 1)
+        )
+
     def test_sitrus_between_hits_of_one_turn(self):
         self.assertEqual(survival_odds([[[60], [60]]], 100, 100, sitrus=True), (1, 1))
 
     def test_end_of_turn_between_turns_only(self):
         # Leftovers-style +6 lets 50 + 55 survive at 100 HP
-        self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100, eot=6), (1, 1))
+        self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100, eot=[6]), (1, 1))
         self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100), (0, 1))
         # chip that KOs at end of turn 1
-        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=-6), (0, 1))
+        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=[-6]), (0, 1))
         # toxic: turn ends cost 6, then 12 (n * HP // 16): 100 -> 60 -> 54 -> 14
         # -> 2 -> KO by the last 2; at 101 HP the same leaves 1
         self.assertEqual(

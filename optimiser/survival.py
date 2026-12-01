@@ -3,19 +3,20 @@
 import math
 
 
-def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=0, toxic=False):
+def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=(), toxic=False):
     """(surviving, total): of every equally likely combination of rolls, how
     many leave the defender standing after the last hit. Exact integer counts,
     so a multi-hit check never depends on float rounding.
 
     `turns` is a list of turns, each a list of independent hits (each a list of
     equally likely rolls); the defender starts at `hp`. A Sitrus Berry
-    (`sitrus`) heals max_hp // 4 once, as soon as HP drops to half or below --
-    between hits of one turn too. Between turns (not after the last), HP
-    changes by `eot` (end-of-turn healing minus chip, from the bridge) and, if
-    `toxic`, by -(n * max_hp // 16) on the n-th turn end.
+    (`sitrus`) heals max_hp // 4 once, as soon as HP is half or below -- before
+    the first hit if prior damage already got it there, and between hits of
+    one turn too. Between turns (not after the last), each HP change in `eot`
+    (the end-of-turn effects in game order, from the bridge) applies one at a
+    time, then, if `toxic`, -(n * max_hp // 16) on the n-th turn end: HP is
+    capped at max_hp, can faint, and can trigger the berry after each one.
     """
-    states = {(hp, False): 1}  # (HP left, berry eaten) -> combinations
 
     def eat_berry(states):
         if not sitrus:
@@ -27,6 +28,7 @@ def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=0, toxic=False):
             out[(left, eaten)] = out.get((left, eaten), 0) + count
         return out
 
+    states = eat_berry({(hp, False): 1})  # (HP left, berry eaten) -> combinations
     total = 1
     for turn_no, turn in enumerate(turns, 1):
         for dist in turn:
@@ -38,8 +40,10 @@ def survival_odds(turns, hp, max_hp=None, sitrus=False, eot=0, toxic=False):
                         key = (left - roll, eaten)
                         hit[key] = hit.get(key, 0) + count
             states = eat_berry(hit)
-        if turn_no < len(turns):
-            change = eot - (turn_no * max_hp // 16 if toxic else 0)
+        if turn_no == len(turns):
+            break
+        changes = [*eot, -(turn_no * max_hp // 16)] if toxic else eot
+        for change in changes:
             after = {}
             for (left, eaten), count in states.items():
                 left = min(max_hp, left + change)
@@ -54,7 +58,10 @@ def turn_odds(turn, max_hp, chip, result, hits, sitrus):
     times on a defender at `max_hp - chip`, with its Sitrus Berry and the
     end-of-turn effects in `result` (a bridge response) in between. `effects`
     names what actually came into play."""
-    effects = ["Sitrus Berry"] if sitrus and (hits > 1 or len(turn) > 1) else []
+    eaten_early = 2 * (max_hp - chip) <= max_hp  # by the prior damage
+    effects = []
+    if sitrus and (hits > 1 or len(turn) > 1 or eaten_early):
+        effects.append("Sitrus Berry")
     if hits > 1:
         effects += result["eotEffects"]
     odds = survival_odds(
