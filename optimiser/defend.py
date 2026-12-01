@@ -21,10 +21,11 @@ from .survival import meets_survival, prior_damage, turn_odds
 NATURE_CANDIDATES = ["Bold", "Calm", "Serious"]
 
 
-def evaluate(job: Job, nature, spread, deltas) -> dict:
+def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     """Every attacker's calc against one spread, scored. With COMBINE = "sum"
     the attackers hit in one turn, in config order (which decides when a Sitrus
-    Berry triggers); with "each", surviving means surviving the worst hit."""
+    Berry triggers); with "each", surviving means surviving the worst hit.
+    Each attack's `desc` is None unless `desc` is set (see describe())."""
     results = []
     for a in job.attackers:
         defender = {
@@ -33,7 +34,7 @@ def evaluate(job: Job, nature, spread, deltas) -> dict:
             "sp": {**job.fixed_sp, **spread},
             "boosts": {a.defensive_stat: a.defender_boost},
         }
-        results.append(calc_damage(a.pokemon, defender, a.move, job.field))
+        results.append(calc_damage(a.pokemon, defender, a.move, job.field, desc))
 
     first = results[0]  # end-of-turn effects are the defender's own
     hp = calc_hp(first["defenderBaseHp"], spread["hp"])
@@ -60,7 +61,7 @@ def evaluate(job: Job, nature, spread, deltas) -> dict:
         "chip": chip,
         "damage": damage,
         "pct": damage / hp,
-        "attacks": [{"damage": r["max"], "desc": r["desc"]} for r in results],
+        "attacks": [{"damage": r["max"], "desc": r.get("desc")} for r in results],
         "odds": survival,
         "effects": effects,
     }
@@ -70,6 +71,15 @@ def rows_at(job: Job, nature, total) -> list[dict]:
     """Every valid spread adding exactly `total` SP, evaluated."""
     spreads = iter_spreads(job.existing, job.stats, total, job.fixed)
     return [evaluate(job, nature, spread, deltas) for spread, deltas in spreads]
+
+
+def describe(job: Job, nature, row) -> dict:
+    """`row` with each attack's calc description filled in, for printing.
+    Updated in place, so `row is optimal` checks still hold."""
+    if row is not None:
+        described = evaluate(job, nature, row["spread"], row["deltas"], desc=True)
+        row["attacks"] = described["attacks"]
+    return row
 
 
 def optimise(job: Job, nature) -> list[dict]:
@@ -134,11 +144,11 @@ def run_optimise(job: Job):
         return best(rows)["pct"]
 
     for nature, note, primary, rows in _runs(job, optimise, score, "least damage"):
-        optimal = best(rows)
+        optimal = describe(job, nature, best(rows))
         report.nature_header(nature, note)
         report.result("OPTIMAL", optimal, job)
         if job.tuner:
-            report.tuned(tune(rows, optimal, job), optimal, job)
+            report.tuned(describe(job, nature, tune(rows, optimal, job)), optimal, job)
         if primary:
             report.sweep_log(rows, job)
 
@@ -151,7 +161,7 @@ def run_survive(job: Job):
     for nature, note, primary, result in _runs(job, survive, score, "fewest SP"):
         row, survives, explored = result
         report.nature_header(nature, note)
-        report.survivor(row, survives, job)
+        report.survivor(describe(job, nature, row), survives, job)
         if primary:
             report.sweep_log(explored, job)
 

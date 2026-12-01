@@ -14,10 +14,11 @@ _node = None
 _names = {}  # table -> every name in it, fetched on the first unknown name
 
 
-def calc_damage(attacker, defender, move, field) -> dict:
-    """One damage calc: rolls, max damage, desc, end-of-turn effects."""
+def calc_damage(attacker, defender, move, field, desc=False) -> dict:
+    """One damage calc: rolls, max damage, end-of-turn effects, and with
+    `desc` the calc's description (slow for multi-hit moves)."""
     request = {"attacker": attacker, "defender": defender, "move": move}
-    return _request({**request, "field": field})
+    return _request({**request, "field": field, "desc": desc})
 
 
 def calc_speed(pokemon, field) -> int:
