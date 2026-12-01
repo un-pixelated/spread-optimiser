@@ -89,59 +89,17 @@ function rollDistributions(d) {
   return d;
 }
 
-// The defender's HP changes at each end of turn (healing positive), for
-// HITS > 1, in game order: sand, Grassy Terrain, Leftovers / Black Sludge,
-// then poison / burn. They apply one at a time on the Python side, since the
-// defender can faint, hit full HP or eat its Sitrus Berry between them.
-// Mirrors the common cases of @smogon/calc's getEndOfTurn (src/desc.ts), which
-// isn't exported. Toxic escalates each turn, so it's only flagged here and
-// applied per turn (last) on the Python side.
-function endOfTurn(def, field) {
-  const hp = def.maxHP();
-  const eot = [];
-  const effects = [];
-  const add = (change, effect) => {
-    eot.push(change);
-    effects.push(effect);
+// What optimiser/effects.py needs to know about the defender to apply its
+// end-of-turn effects and berry. The rules themselves live there, in Python,
+// next to the survival calc that uses them.
+function holderFacts(def, field) {
+  return {
+    types: def.types,
+    item: def.item || null,
+    ability: def.ability || null,
+    status: def.status || null,
+    grounded: isGrounded(def, field),
   };
-  if (
-    field.hasWeather("Sand") &&
-    !def.hasType("Rock", "Ground", "Steel") &&
-    !def.hasAbility(
-      "Magic Guard",
-      "Overcoat",
-      "Sand Force",
-      "Sand Rush",
-      "Sand Veil",
-    ) &&
-    !def.hasItem("Safety Goggles")
-  ) {
-    add(-Math.floor(hp / 16), "sandstorm");
-  }
-  if (field.hasTerrain("Grassy") && isGrounded(def, field)) {
-    add(Math.floor(hp / 16), "Grassy Terrain");
-  }
-  if (def.hasItem("Leftovers")) {
-    add(Math.floor(hp / 16), "Leftovers");
-  } else if (def.hasItem("Black Sludge")) {
-    if (def.hasType("Poison")) {
-      add(Math.floor(hp / 16), "Black Sludge");
-    } else if (!def.hasAbility("Magic Guard", "Klutz")) {
-      add(-Math.floor(hp / 8), "Black Sludge");
-    }
-  }
-  const toxic =
-    def.hasStatus("tox") && !def.hasAbility("Magic Guard", "Poison Heal");
-  if (def.hasStatus("psn", "tox") && def.hasAbility("Poison Heal")) {
-    add(Math.floor(hp / 8), "Poison Heal");
-  } else if (def.hasStatus("psn") && !def.hasAbility("Magic Guard")) {
-    add(-Math.floor(hp / 8), "poison");
-  } else if (toxic) {
-    effects.push("toxic");
-  } else if (def.hasStatus("brn") && !def.hasAbility("Magic Guard")) {
-    add(-Math.floor(hp / (def.hasAbility("Heatproof") ? 32 : 16)), "burn");
-  }
-  return { eot, eotEffects: effects, toxic };
 }
 
 // A request's Pokemon with its names checked and officially spelled.
@@ -201,10 +159,15 @@ function damage({ attacker, defender, move, field, desc }) {
     rolls: rollDistributions(result.damage),
     max: result.range()[1],
     defenderBaseHp: def.species.baseStats.hp,
-    sitrus: def.hasItem("Sitrus Berry"),
+    holder: holderFacts(def, fd),
+    // a foe with Unnerve / As One stops the defender eating berries
+    unnerve: atk.hasAbility(
+      "Unnerve",
+      "As One (Glastrier)",
+      "As One (Spectrier)",
+    ),
     // err=false: a 0-damage hit (immunity) must not throw while describing it
     desc: desc ? result.fullDesc("%", false) : undefined,
-    ...endOfTurn(def, fd),
     // which of the attacker's / defender's stats the move uses (Body Press,
     // Psyshock...); Foul Play-style moves use the *target's* attacking stat
     offensiveStat: used.overrideOffensiveStat ?? (special ? "spa" : "atk"),

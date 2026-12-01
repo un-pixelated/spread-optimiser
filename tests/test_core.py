@@ -1,11 +1,13 @@
 """Unit tests for the rules, survival odds, set parsing and the bridge."""
 
 import unittest
+from fractions import Fraction
 from math import comb
 from unittest import mock
 
 from optimiser import build
 from optimiser.bridge import calc_damage, calc_speed
+from optimiser.effects import Berry
 from optimiser.errors import CalcError
 from optimiser.rules import (
     NATURE_EFFECTS,
@@ -18,6 +20,8 @@ from optimiser.rules import (
 )
 from optimiser.sets import parse_showdown_set, set_overrides
 from optimiser.survival import meets_survival, survival_odds
+
+SITRUS = Berry("Sitrus Berry", eats_at=2, heal=25)  # on a 100-HP defender
 
 
 class IterSpreadsTest(unittest.TestCase):
@@ -98,52 +102,64 @@ class SurvivalTest(unittest.TestCase):
 
     def test_sitrus_heals_once_at_half(self):
         # 100 HP: a 50 leaves exactly half -> Sitrus heals 25 -> survives 74
-        self.assertEqual(survival_odds([[[50]], [[74]]], 100, 100, sitrus=True), (1, 1))
+        self.assertEqual(survival_odds([[[50]], [[74]]], 100, 100, SITRUS), (1, 1))
         self.assertEqual(survival_odds([[[50]], [[74]]], 100, 100), (0, 1))
         # 49 leaves 51 (> half): no berry yet, so the second 51 KOs
-        self.assertEqual(survival_odds([[[49]], [[51]]], 100, 100, sitrus=True), (0, 1))
+        self.assertEqual(survival_odds([[[49]], [[51]]], 100, 100, SITRUS), (0, 1))
         # one berry only: 50 -> heal to 75, 40 -> 35 (no second heal), 35 KOs
         self.assertEqual(
-            survival_odds([[[50]], [[40]], [[35]]], 100, 100, sitrus=True), (0, 1)
+            survival_odds([[[50]], [[40]], [[35]]], 100, 100, SITRUS), (0, 1)
         )
 
     def test_sitrus_already_eaten_after_prior_damage(self):
         # prior damage left 40 of 100 HP: the berry has already healed to 65
-        self.assertEqual(survival_odds([[[60]]], 40, 100, sitrus=True), (1, 1))
+        self.assertEqual(survival_odds([[[60]]], 40, 100, SITRUS), (1, 1))
 
     def test_end_of_turn_effects_apply_one_at_a_time(self):
         # 5 HP left: sand (-6) KOs before Leftovers (+6) can heal
-        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=[-6, 6]), (0, 1))
+        self.assertEqual(
+            survival_odds([[[95]], [[0]]], 100, 100, eot=[[-6, 6]]), (0, 1)
+        )
         # 98 HP: Grassy Terrain's +6 is capped at 100, then poison's -12
         # leaves 88 (not 92), and 89 KOs
-        self.assertEqual(survival_odds([[[2]], [[89]]], 100, 100, eot=[6, -12]), (0, 1))
+        self.assertEqual(
+            survival_odds([[[2]], [[89]]], 100, 100, eot=[[6, -12]]), (0, 1)
+        )
         # sand leaves 50 of 100: the berry heals before Leftovers
         self.assertEqual(
-            survival_odds([[[44]], [[80]]], 100, 100, True, [-6, 6]), (1, 1)
+            survival_odds([[[44]], [[80]]], 100, 100, SITRUS, [[-6, 6]]), (1, 1)
         )
 
     def test_sitrus_between_hits_of_one_turn(self):
-        self.assertEqual(survival_odds([[[60], [60]]], 100, 100, sitrus=True), (1, 1))
+        self.assertEqual(survival_odds([[[60], [60]]], 100, 100, SITRUS), (1, 1))
 
     def test_end_of_turn_between_turns_only(self):
         # Leftovers-style +6 lets 50 + 55 survive at 100 HP
-        self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100, eot=[6]), (1, 1))
+        self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100, eot=[[6]]), (1, 1))
         self.assertEqual(survival_odds([[[50]], [[55]]], 100, 100), (0, 1))
         # chip that KOs at end of turn 1
-        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=[-6]), (0, 1))
-        # toxic: turn ends cost 6, then 12 (n * (HP // 16)): 100 -> 60 -> 54 -> 14
-        # -> 2 -> KO by the last 2; at 101 HP the same leaves 1
+        self.assertEqual(survival_odds([[[95]], [[0]]], 100, 100, eot=[[-6]]), (0, 1))
+        # toxic-style chip that grows each turn: 100 -> 60 -> 54 -> 14 -> 2 ->
+        # KO by the last 2
+        toxic = [[-6], [-12]]
         self.assertEqual(
-            survival_odds([[[40]], [[40]], [[2]]], 100, 100, toxic=True), (0, 1)
+            survival_odds([[[40]], [[40]], [[2]]], 100, 100, eot=toxic), (0, 1)
         )
-        self.assertEqual(
-            survival_odds([[[40]], [[40]], [[2]]], 101, 101, toxic=True), (1, 1)
-        )
-        # the 1/16 is floored before the counter multiplies it, as in Showdown:
-        # 202 HP loses 12 then 24 (not 404 // 16 = 25), so 166 HP takes a 165
-        self.assertEqual(
-            survival_odds([[[0]], [[0]], [[165]]], 202, 202, toxic=True), (1, 1)
-        )
+
+    def test_berry_threshold_and_heal_come_from_the_berry(self):
+        # a pinch berry (1/4) isn't eaten at 30 of 100 HP; at 25 it heals 33
+        figy = Berry("Figy Berry", eats_at=4, heal=33)
+        self.assertEqual(survival_odds([[[70], [30]]], 100, 100, figy), (0, 1))
+        self.assertEqual(survival_odds([[[75], [57]]], 100, 100, figy), (1, 1))
+
+    def test_harvest_weighs_both_outcomes_exactly(self):
+        # 50 eats the berry (-> 75), 40 -> 35; Harvest regrows it half the
+        # time, and only then does the berry save it from the final 50
+        harvest = Berry("Sitrus Berry", 2, 25, regrow=Fraction(1, 2))
+        turns = [[[50], [40]], [[50]]]
+        self.assertEqual(survival_odds(turns, 100, 100, harvest), (1, 2))
+        sun = Berry("Sitrus Berry", 2, 25, regrow=Fraction(1))
+        self.assertEqual(survival_odds(turns, 100, 100, sun), (1, 1))
 
     def test_multi_turn_counts_every_combination(self):
         # two turns of a 2-roll hit at 10 HP: sums 8, 9, 9, 10 -> 3 of 4 survive
@@ -273,11 +289,23 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(hit("choice band", "sand force")["rolls"], official["rolls"])
         self.assertGreater(official["max"], hit(None, None)["max"])
 
-    def test_sitrus_flag_ignores_case(self):
+    def test_holder_facts_use_official_names(self):
         move = {"name": "Earthquake"}
-        sitrus = {**self.DEFENDER, "item": "sitrus berry"}
-        self.assertTrue(calc_damage(self.ATTACKER, sitrus, move, {})["sitrus"])
-        self.assertFalse(calc_damage(self.ATTACKER, self.DEFENDER, move, {})["sitrus"])
+        sitrus = {**self.DEFENDER, "item": "sitrus berry", "status": "tox"}
+        result = calc_damage(self.ATTACKER, sitrus, move, {})
+        self.assertEqual(
+            result["holder"],
+            {
+                "types": ["Flying", "Steel"],
+                "item": "Sitrus Berry",
+                "ability": "Pressure",
+                "status": "tox",
+                "grounded": False,
+            },
+        )
+        self.assertFalse(result["unnerve"])
+        unnerve = {**self.ATTACKER, "ability": "unnerve"}
+        self.assertTrue(calc_damage(unnerve, sitrus, move, {})["unnerve"])
 
     def test_photon_geyser_uses_the_higher_attacking_stat(self):
         necrozma = {"name": "Necrozma", "nature": "Adamant", "sp": {"atk": 32}}

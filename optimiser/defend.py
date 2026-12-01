@@ -12,6 +12,7 @@ from fractions import Fraction
 from . import report
 from .bridge import calc_damage
 from .config import Job
+from .effects import holder
 from .rules import TOTAL_CAP, calc_hp, iter_spreads
 from .survival import meets_survival, prior_damage, turn_odds
 
@@ -23,9 +24,11 @@ NATURE_CANDIDATES = ["Bold", "Calm", "Serious"]
 
 def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     """Every attacker's calc against one spread, scored. With COMBINE = "sum"
-    the attackers hit in one turn, in config order (which decides when a Sitrus
-    Berry triggers); with "each", surviving means surviving the worst hit.
-    Each attack's `desc` is None unless `desc` is set (see describe())."""
+    the attackers hit in one turn, in config order (which decides when the
+    berry triggers); with "each", surviving means surviving the worst hit.
+    A foe's Unnerve stops the berry: any attacker's in "sum" (they're all on
+    the field), each attacker's own in "each". Each attack's `desc` is None
+    unless `desc` is set (see describe())."""
     results = []
     for a in job.attackers:
         defender = {
@@ -36,23 +39,25 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
         }
         results.append(calc_damage(a.pokemon, defender, a.move, job.field, desc))
 
-    first = results[0]  # end-of-turn effects are the defender's own
+    first = results[0]  # end-of-turn effects and berry are the defender's own
     hp = calc_hp(first["defenderBaseHp"], spread["hp"])
     chip = prior_damage(hp, job.prior_damage_pct)
-    sitrus = first["sitrus"]
 
-    def odds(turn):
-        return turn_odds(turn, hp, chip, first, job.hits, sitrus)
+    def odds(turn, unnerved):
+        defender = holder(first, job.field, unnerved)
+        return turn_odds(turn, hp, chip, defender, job.hits)
 
     damages = [r["max"] for r in results]
     if job.combine == "each":
         damage = max(damages)
         survival, effects = min(
-            (odds(r["rolls"]) for r in results), key=lambda o: Fraction(*o[0])
+            (odds(r["rolls"], r["unnerve"]) for r in results),
+            key=lambda o: Fraction(*o[0]),
         )
     else:
         damage = sum(damages)
-        survival, effects = odds([hit for r in results for hit in r["rolls"]])
+        hits = [hit for r in results for hit in r["rolls"]]
+        survival, effects = odds(hits, any(r["unnerve"] for r in results))
 
     return {
         "spread": spread,
