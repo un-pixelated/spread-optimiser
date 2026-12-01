@@ -197,9 +197,13 @@ def _result(title, row, job, detail="", title_style=TITLE, cost=None):
     for label, value, extra in lines:
         gap = " " * (width - len(value) + 2) if extra else ""
         _print(_label(label), value, gap, extra)
-    # the calculator's own description, exactly as it prints it
+    # the calculator's own description, exactly as it prints it, broken into
+    # two lines after "vs. ": the attacker, then the defender and the result
     for i, attack in enumerate(row["attacks"]):
-        _print(_label("Calc" if i == 0 else ""), attack["desc"])
+        attacker, vs, rest = attack["desc"].partition("vs. ")
+        _print(_label("Calc" if i == 0 else ""), attacker + vs.rstrip())
+        if rest:
+            _print(_label(""), rest)
 
 
 def _tuned(row, optimal, job):

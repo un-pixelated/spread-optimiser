@@ -5,6 +5,7 @@ MINIMUM SP TO SURVIVE 2 HITS
   Spread    19 HP / 30 Def   +49 SP
   Damage    88 / 202 HP      43.6% dealt, 56.4% left
   Survives  100.0% of rolls  2 hits, with Leech Seed
-  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 19 HP / 30+ Def Garchomp: 75-88 (37.1 - 43.5%) -- guaranteed 3HKO
+  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs.
+            19 HP / 30+ Def Garchomp: 75-88 (37.1 - 43.5%) -- guaranteed 3HKO
 
 Sweep log  outputs/tests/outputs.txt

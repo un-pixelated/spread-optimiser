@@ -6,7 +6,9 @@ OPTIMAL
   Spread    9 HP / 23 Def / 0 SpD  +32 SP
   Combined  296 / 179 HP           165.4% dealt, max roll KOs
   Survives  0.0% of rolls          with Sitrus Berry
-  Calc      256+ Atk Quark Drive Iron Hands Drain Punch vs. 72 HP / 184 Def Incineroar: 174-206 (97.2 - 115%) -- 87.5% chance to OHKO
-            256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 72 HP / 0+ SpD Incineroar: 75-90 (41.8 - 50.2%) -- 0.4% chance to 2HKO
+  Calc      256+ Atk Quark Drive Iron Hands Drain Punch vs.
+            72 HP / 184 Def Incineroar: 174-206 (97.2 - 115%) -- 87.5% chance to OHKO
+            256+ SpA Life Orb Flutter Mane Dazzling Gleam vs.
+            72 HP / 0+ SpD Incineroar: 75-90 (41.8 - 50.2%) -- 0.4% chance to 2HKO
 
 Sweep log  outputs/tests/outputs.txt

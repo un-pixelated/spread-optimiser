@@ -4,6 +4,7 @@ Defender  Garchomp, Impish nature
 OPTIMAL
   Spread    7 HP / 25 Def  +32 SP
   Damage    45 / 190 HP    23.7% dealt, 76.3% left
-  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 7 HP / 25+ Def Garchomp with an ally's Aurora Veil: 38-45 (20 - 23.6%) -- guaranteed 5HKO
+  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs.
+            7 HP / 25+ Def Garchomp with an ally's Aurora Veil: 38-45 (20 - 23.6%) -- guaranteed 5HKO
 
 Sweep log  outputs/tests/outputs.txt
