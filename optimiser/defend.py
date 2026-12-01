@@ -20,6 +20,9 @@ from .survival import meets_survival, prior_damage, turn_max, turn_odds
 # lower the other defensive stat, so they can at best tie Bold / Calm.)
 NATURE_CANDIDATES = ["Bold", "Calm", "Serious"]
 
+# The most hits a printed row's count of hits lived goes up to.
+MOST_HITS = 10
+
 
 def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     """Every attacker's calc against one spread, scored. With COMBINE = "sum"
@@ -27,7 +30,8 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     berry triggers); with "each", surviving means surviving the worst hit.
     A foe's Unnerve stops the berry: any attacker's in "sum" (they're all on
     the field), each attacker's own in "each". Each attack's `desc` is None
-    unless `desc` is set (see describe())."""
+    unless `desc` is set (see describe()), which also counts the hits it
+    lives (`lives`, up to MOST_HITS) and what came into play over them."""
     results = []
     for a in job.attackers:
         defender = {
@@ -47,24 +51,30 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     def defender(unnerved):
         return holder(first, job.field, unnerved, job.seeded)
 
-    def odds(turn, unnerved):
-        return turn_odds(turn, hp, chip, defender(unnerved), job.hits)
+    def odds(turn, unnerved, hits):
+        return turn_odds(turn, hp, chip, defender(unnerved), hits)
 
     if job.combine == "each":
         damages = [r["max"] for r in results]
         damage = max(damages)
-        survival, effects = min(
-            (odds([r], r["unnerve"]) for r in results),
-            key=lambda o: Fraction(*o[0]),
-        )
+
+        def survival(hits):
+            return min(
+                (odds([r], r["unnerve"], hits) for r in results),
+                key=lambda o: Fraction(*o[0]),
+            )
+
     else:
         # a resist berry only cuts the first hit it weakens this turn
         unnerved = any(r["unnerve"] for r in results)
         damages = turn_max(results, berry(defender(unnerved), hp))
         damage = sum(damages)
-        survival, effects = odds(results, unnerved)
 
-    return {
+        def survival(hits):
+            return odds(results, unnerved, hits)
+
+    survives, effects = survival(job.hits)
+    row = {
         "spread": spread,
         "deltas": deltas,
         "HP": hp,
@@ -75,9 +85,18 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
             {"damage": d, "desc": r.get("desc")}
             for d, r in zip(damages, results, strict=True)
         ],
-        "odds": survival,
+        "odds": survives,
         "effects": effects,
     }
+    if desc:  # printed rows only: how many hits (turns) it lives
+        lives = 0
+        while lives < MOST_HITS and meets_survival(
+            survival(lives + 1)[0], job.survive_rolls
+        ):
+            lives += 1
+        row["lives"] = lives
+        row["lives_effects"] = survival(lives)[1] if lives else []
+    return row
 
 
 def rows_at(job: Job, nature, total) -> list[dict]:
@@ -91,7 +110,8 @@ def describe(job: Job, nature, row) -> dict:
     Updated in place, so `row is optimal` checks still hold."""
     if row is not None:
         described = evaluate(job, nature, row["spread"], row["deltas"], desc=True)
-        row["attacks"] = described["attacks"]
+        for key in ["attacks", "lives", "lives_effects"]:
+            row[key] = described[key]
     return row
 
 
