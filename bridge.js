@@ -89,15 +89,21 @@ function rollDistributions(d) {
   return d;
 }
 
-// The defender's net HP change at each end of turn (healing positive), for
-// HITS > 1. Mirrors the common cases of @smogon/calc's getEndOfTurn
-// (src/desc.ts), which isn't exported: sand, Leftovers / Black Sludge, Grassy
-// Terrain, poison / burn. Toxic escalates each turn, so it's only flagged
-// here and applied per turn on the Python side.
+// The defender's HP changes at each end of turn (healing positive), for
+// HITS > 1, in game order: sand, Grassy Terrain, Leftovers / Black Sludge,
+// then poison / burn. They apply one at a time on the Python side, since the
+// defender can faint, hit full HP or eat its Sitrus Berry between them.
+// Mirrors the common cases of @smogon/calc's getEndOfTurn (src/desc.ts), which
+// isn't exported. Toxic escalates each turn, so it's only flagged here and
+// applied per turn (last) on the Python side.
 function endOfTurn(def, field) {
   const hp = def.maxHP();
-  let eot = 0;
+  const eot = [];
   const effects = [];
+  const add = (change, effect) => {
+    eot.push(change);
+    effects.push(effect);
+  };
   if (
     field.hasWeather("Sand") &&
     !def.hasType("Rock", "Ground", "Steel") &&
@@ -110,38 +116,30 @@ function endOfTurn(def, field) {
     ) &&
     !def.hasItem("Safety Goggles")
   ) {
-    eot -= Math.floor(hp / 16);
-    effects.push("sandstorm");
-  }
-  if (def.hasItem("Leftovers")) {
-    eot += Math.floor(hp / 16);
-    effects.push("Leftovers");
-  } else if (def.hasItem("Black Sludge")) {
-    if (def.hasType("Poison")) {
-      eot += Math.floor(hp / 16);
-      effects.push("Black Sludge");
-    } else if (!def.hasAbility("Magic Guard", "Klutz")) {
-      eot -= Math.floor(hp / 8);
-      effects.push("Black Sludge");
-    }
+    add(-Math.floor(hp / 16), "sandstorm");
   }
   if (field.hasTerrain("Grassy") && isGrounded(def, field)) {
-    eot += Math.floor(hp / 16);
-    effects.push("Grassy Terrain");
+    add(Math.floor(hp / 16), "Grassy Terrain");
+  }
+  if (def.hasItem("Leftovers")) {
+    add(Math.floor(hp / 16), "Leftovers");
+  } else if (def.hasItem("Black Sludge")) {
+    if (def.hasType("Poison")) {
+      add(Math.floor(hp / 16), "Black Sludge");
+    } else if (!def.hasAbility("Magic Guard", "Klutz")) {
+      add(-Math.floor(hp / 8), "Black Sludge");
+    }
   }
   const toxic =
     def.hasStatus("tox") && !def.hasAbility("Magic Guard", "Poison Heal");
   if (def.hasStatus("psn", "tox") && def.hasAbility("Poison Heal")) {
-    eot += Math.floor(hp / 8);
-    effects.push("Poison Heal");
+    add(Math.floor(hp / 8), "Poison Heal");
   } else if (def.hasStatus("psn") && !def.hasAbility("Magic Guard")) {
-    eot -= Math.floor(hp / 8);
-    effects.push("poison");
+    add(-Math.floor(hp / 8), "poison");
   } else if (toxic) {
     effects.push("toxic");
   } else if (def.hasStatus("brn") && !def.hasAbility("Magic Guard")) {
-    eot -= Math.floor(hp / (def.hasAbility("Heatproof") ? 32 : 16));
-    effects.push("burn");
+    add(-Math.floor(hp / (def.hasAbility("Heatproof") ? 32 : 16)), "burn");
   }
   return { eot, eotEffects: effects, toxic };
 }
