@@ -49,6 +49,7 @@ TERRAIN = None  # "Electric", "Grassy", "Misty", "Psychic"
 SURVIVE_ROLLS = 16  # damage rolls (of 16) to survive; 15 = may lose to the top roll
 HITS = 1  # times every attack lands; Sitrus Berry and end-of-turn effects apply between
 PRIOR_DAMAGE_PCT = 0  # % HP already lost: 12.5 = Stealth Rock, 10 = Life Orb recoil
+DEFENDER_SEEDED = False  # Leech Seed drains 1/8 at each turn end (with HITS > 1)
 
 # optimise only: among spreads within `tolerance` points of the best, take the
 # one with the most SP in `priority` ("hp" or a stat the attacks hit). Leave

@@ -4,8 +4,8 @@ held berry, with the items and abilities that modify them.
 Every rule follows Pokémon Showdown (data/conditions.ts, items.ts,
 abilities.ts, moves.ts), and residuals() lists the end-of-turn effects in
 Showdown's residual order: weather (1), Grassy Terrain (5.2), Leftovers /
-Black Sludge (5.4), poison / toxic (9), burn (10), then Harvest (28.2), which
-survival_odds() applies after the rest.
+Black Sludge (5.4), Leech Seed (8), poison / toxic (9), burn (10), then
+Harvest (28.2), which survival_odds() applies after the rest.
 """
 
 from dataclasses import dataclass
@@ -45,6 +45,7 @@ class Holder:
     weather: str | None
     terrain: str | None
     unnerved: bool = False  # a foe has Unnerve / As One: no berries
+    seeded: bool = False  # Leech Seed is on it
 
     @property
     def held(self) -> str | None:
@@ -60,7 +61,7 @@ class Holder:
         return self.weather
 
 
-def holder(result, field, unnerved=False) -> Holder:
+def holder(result, field, unnerved=False, seeded=False) -> Holder:
     """The Holder for a bridge damage response's defender on `field`."""
     facts = result["holder"]
     return Holder(
@@ -72,6 +73,7 @@ def holder(result, field, unnerved=False) -> Holder:
         weather=field["weather"],
         terrain=field["terrain"],
         unnerved=unnerved,
+        seeded=seeded,
     )
 
 
@@ -122,6 +124,14 @@ def leftovers(h: Holder, max_hp) -> tuple[str, int] | None:
     return None
 
 
+def leech_seed(h: Holder, max_hp) -> tuple[str, int] | None:
+    """Order 8: Leech Seed drains 1/8 (not through Magic Guard). Grass types
+    can't be seeded at all."""
+    if h.seeded and h.ability != "Magic Guard" and "Grass" not in h.types:
+        return "Leech Seed", -fraction(max_hp, 8)
+    return None
+
+
 def status(h: Holder, max_hp, turn) -> tuple[str, int] | None:
     """Orders 9-10: poison 1/8, toxic n/16 on the n-th turn end (the 1/16 is
     floored first), burn 1/16 (1/32 with Heatproof). Poison Heal turns poison
@@ -148,6 +158,7 @@ def residuals(h: Holder, max_hp, turn) -> list[tuple[str, int]]:
         weather(h, max_hp),
         grassy_terrain(h, max_hp),
         leftovers(h, max_hp),
+        leech_seed(h, max_hp),
         status(h, max_hp, turn),
     ]
     return [step for step in steps if step]

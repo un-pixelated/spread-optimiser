@@ -239,6 +239,11 @@ CASES = {
             "SURVIVE_ROLLS": 8,
         },
     ),
+    "single_survive_two_hits_seeded": (
+        # Leech Seed drains 1/8 between the two hits
+        "survive",
+        {**SINGLE, "HITS": 2, "DEFENDER_SEEDED": True},
+    ),
     "single_two_hits_leftovers": (
         # Garchomp is sand-immune, so only Leftovers applies between hits
         "optimise",
@@ -276,6 +281,21 @@ CASES = {
         {
             **BUILD,
             "GOALS": [*BUILD["GOALS"], {"survive": FLUTTER_SET, "move": "Moonblast"}],
+        },
+    ),
+    "build_survive_seeded": (
+        # surviving two Kowtow Cleaves with Leech Seed draining in between
+        "build",
+        {
+            **BUILD,
+            "GOALS": [
+                {
+                    "survive": KINGAMBIT_SET,
+                    "move": "Kowtow Cleave",
+                    "hits": 2,
+                    "seeded": True,
+                },
+            ],
         },
     ),
     "build_bulk_two_stats": (
@@ -538,6 +558,19 @@ class ValidationTest(unittest.TestCase):
             "build",
             {**BUILD, "GOALS": [{"move": "Iron Head"}]},
             "goal 1 needs exactly one of",
+        )
+
+    def test_grass_types_cannot_be_seeded(self):
+        self.assert_rejected(
+            "survive",
+            {**SINGLE, "DEFENDER_NAME": "Rillaboom", "DEFENDER_SEEDED": True},
+            "Grass types can't be seeded",
+        )
+        grass_goal = {"ko": set_text("Rillaboom"), "move": "Iron Head", "seeded": True}
+        self.assert_rejected(
+            "build",
+            {**BUILD, "GOALS": [grass_goal]},
+            "the target is a Grass type and can't be seeded",
         )
 
     def test_build_goal_unknown_key(self):

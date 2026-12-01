@@ -44,7 +44,7 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     chip = prior_damage(hp, job.prior_damage_pct)
 
     def odds(turn, unnerved):
-        defender = holder(first, job.field, unnerved)
+        defender = holder(first, job.field, unnerved, job.seeded)
         return turn_odds(turn, hp, chip, defender, job.hits)
 
     damages = [r["max"] for r in results]

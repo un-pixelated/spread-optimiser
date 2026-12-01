@@ -90,11 +90,14 @@ ATTACKERS = [
   eaten berry half the time each turn (always in sun), and Klutz or an
   attacker's Unnerve / As One stops it. Between turns, in game order:
   sandstorm, Rain Dish / Dry Skin / Ice Body / Solar Power, Grassy Terrain,
-  Leftovers / Black Sludge, then poison / toxic / burn (Poison Heal, Magic
+  Leftovers / Black Sludge, Leech Seed, then poison / toxic / burn (Poison Heal, Magic
   Guard, Heatproof, Overcoat, Safety Goggles, Utility Umbrella and Klutz
   respected). The rules live in `optimiser/effects.py`.
 - **`PRIOR_DAMAGE_PCT`**: % of max HP already lost (12.5 = Stealth Rock, 10 =
   Life Orb recoil). Survival checks then use the HP that's left.
+- **`DEFENDER_SEEDED`**: `True` if Leech Seed is on the defender: it loses ⅛
+  HP at each turn end (with `HITS` > 1), after Leftovers and before poison /
+  burn. Magic Guard blocks it, and Grass types can't be seeded.
 - **`TUNER`** (`optimise` only): `{"priority": "hp", "tolerance": 0.5}` picks,
   among spreads within 0.5 points of the best, the one with the most SP in
   `priority` (`"hp"` or a stat the attacks hit). Without `tolerance` it picks
@@ -140,6 +143,8 @@ GOALS = [
     {"survive": KINGAMBIT, "move": "Kowtow Cleave", "hits": 2, "rolls": 15},  # optional knobs
 ]
 ```
+
+`"hits"` is a 2HKO / surviving that many hits, `"rolls"` the damage rolls (of 16) that must work, and `"seeded": True` puts Leech Seed on the target (KO goals) or on your Pokémon (survive goals).
 
 Which stat each move uses or hits is detected automatically (Psyshock hits Def, Body Press, ...). The answer prints as a ready-to-paste set, followed by every goal re-checked against the full spread:
 

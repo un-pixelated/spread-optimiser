@@ -1,0 +1,10 @@
+
+Defender nature: Impish
+
+MINIMUM SP TO SURVIVE 2 HITS
+  Spread:    19 HP / 30 DEF  (+19 HP / +30 DEF, total +49 SP)
+  Damage:    88 / 202 HP  (43.6% dealt, 56.4% remaining)
+  Survives:  2 hits on 100.0% of damage rolls  (with Leech Seed)
+  Calc:      256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 152 HP / 240+ Def Garchomp: 75-88 (37.1 - 43.5%) -- guaranteed 3HKO
+
+Sweep log: outputs/tests/outputs.txt
