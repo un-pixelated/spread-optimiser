@@ -176,8 +176,10 @@ function speed({ pokemon, field }) {
   };
 }
 
-// {attacker, defender, move, field} -> the damage calc.
-function damage({ attacker, defender, move, field }) {
+// {attacker, defender, move, field, desc} -> the damage calc. The description
+// (with its KO chance) is only built when `desc` is set: for multi-hit moves it
+// costs several times the calc itself, and only printed rows need it.
+function damage({ attacker, defender, move, field, desc }) {
   checkPokemon(attacker);
   checkPokemon(defender);
   checkName("moves", move.name);
@@ -197,7 +199,7 @@ function damage({ attacker, defender, move, field }) {
     max: result.range()[1],
     defenderBaseHp: def.species.baseStats.hp,
     // err=false: a 0-damage hit (immunity) must not throw while describing it
-    desc: result.fullDesc("%", false),
+    desc: desc ? result.fullDesc("%", false) : undefined,
     ...endOfTurn(def, fd),
     // which of the attacker's / defender's stats the move uses (Body Press,
     // Psyshock...); Foul Play-style moves use the *target's* attacking stat
