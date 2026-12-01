@@ -634,6 +634,20 @@ class ColourTest(unittest.TestCase):
         self.assertIn("Flutter Mane", out.getvalue())
 
 
+class KoColourTest(unittest.TestCase):
+    def test_calc_colour_follows_the_ko_verdict(self):
+        def style(verdict):
+            return report._ko_style(
+                f"Kingambit Sucker Punch vs. Latias: 1-2 (1 - 2%){verdict}"
+            )
+
+        self.assertEqual(style(" -- guaranteed OHKO"), report.BAD)
+        self.assertEqual(style(" -- 43.8% chance to OHKO"), report.SOME)
+        self.assertEqual(style(" -- guaranteed 2HKO"), report.GOOD)
+        self.assertEqual(style(" -- 13.3% chance to 2HKO"), report.GOOD)
+        self.assertEqual(style(""), report.GOOD)  # immune: no verdict
+
+
 class ConfigFileTest(unittest.TestCase):
     def write(self, directory, text):
         path = Path(directory) / "defend.py"

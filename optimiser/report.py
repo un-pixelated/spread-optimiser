@@ -203,12 +203,14 @@ def _result(title, row, job, detail="", title_style=TITLE, cost=None):
         gap = " " * (width - len(value) + 2) if extra else ""
         _print(_label(label), value, gap, extra)
     # the calculator's own description, exactly as it prints it, broken into
-    # two lines after "vs. ": the attacker, then the defender and the result
+    # two lines after "vs. ": the attacker, then the defender and the result;
+    # coloured by its KO verdict
     for i, attack in enumerate(row["attacks"]):
+        style = _ko_style(attack["desc"])
         attacker, vs, rest = attack["desc"].partition("vs. ")
-        _print(_label("Calc" if i == 0 else ""), attacker + vs.rstrip())
+        _print(_label("Calc" if i == 0 else ""), (attacker + vs.rstrip(), style))
         if rest:
-            _print(_label(""), rest)
+            _print(_label(""), (rest, style))
 
 
 def _tuned(row, optimal, job):
@@ -242,6 +244,16 @@ def _sweep_log(rows, job):
 def _odds_pct(row) -> float:
     surviving, total = row["odds"]
     return surviving / total * 100
+
+
+def _ko_style(desc) -> str:
+    """By the calc's KO verdict (after " -- "): red for a guaranteed OHKO,
+    yellow for a chance to OHKO, green for anything else (2HKO or slower, or
+    no damage)."""
+    verdict = desc.rpartition(" -- ")[2] if " -- " in desc else ""
+    if "OHKO" not in verdict:
+        return GOOD
+    return BAD if verdict.startswith("guaranteed") else SOME
 
 
 def _odds_style(row) -> str:
