@@ -12,20 +12,21 @@ from rich.text import Text
 from . import ROOT
 from .rules import TOTAL_CAP
 from .sets import SHOWDOWN_STATS
-from .survival import meets_survival
 
 LOG_FILE = ROOT / "outputs" / "outputs.txt"
 SHOWDOWN_NAMES = {stat: name for name, stat in SHOWDOWN_STATS.items()}
 
-TITLE, LABEL = "bold cyan", "dim"
-GOOD, SOME, BAD = "green", "yellow", "red"
+TITLE, LABEL = "bold underline", "dim white"
+# whether the defender lives: always, sometimes, never (rich falls back to the
+# nearest colour on terminals without true colour)
+GOOD, SOME, BAD = "#5fd75f", "#ffd75f", "#ff5f5f"
 LABEL_WIDTH = 10
 
 
 def error(message, hint=None):
     """A problem the user can fix (or a bug), on stderr."""
     _print(stderr=True)
-    _print(("error:", "bold red"), " ", message, stderr=True)
+    _print(("error:", f"bold {BAD}"), " ", message, stderr=True)
     if hint:
         _print(("hint:", "bold"), "  ", hint, stderr=True)
 
@@ -43,13 +44,10 @@ def mechanics_note(sv_only):
     if sv_only:
         verb = "is" if len(sv_only) == 1 else "are"
         _print(
-            ("Note", "bold yellow"),
+            ("Note", "bold"),
             "  ",
-            (
-                f"{', '.join(sv_only)} {verb}n't in Pokémon Champions, "
-                "so this run uses Scarlet/Violet mechanics.",
-                SOME,
-            ),
+            f"{', '.join(sv_only)} {verb}n't in Pokémon Champions, "
+            "so this run uses Scarlet/Violet mechanics.",
         )
 
 
@@ -79,7 +77,13 @@ def survive(job, runs):
                 title += f" ≥ {job.survive_rolls}/16 ROLLS"
             _result(title, run.row, job)
         else:
-            _result("NOT SURVIVABLE", run.row, job, "the least damage found", BAD)
+            _result(
+                "NOT SURVIVABLE",
+                run.row,
+                job,
+                "the least damage found",
+                f"{TITLE} {BAD}",
+            )
         if run.primary:
             _sweep_log(run.rows, job)
 
@@ -124,22 +128,23 @@ def frontier(job, f):
         _print(
             f"  {f'+{total}':>4}  {_spread(row, job):<{width}}  ",
             f"{row['pct'] * 100:5.1f}%  ",
-            (f"{_odds_pct(row):7.1f}%", _odds_style(row, job)),
+            (f"{_odds_pct(row):7.1f}%", _odds_style(row)),
             (note, "bold"),
         )
 
     _print()
+    lives = GOOD if job.survive_rolls == 16 else SOME  # always, or SURVIVE_ROLLS
     if f.meets is None:
         _print((f"Nothing up to +{last} SP survives.", BAD))
     elif f.per_sp is not None:
         _print(
-            ("Survives from ", GOOD),
-            (f"+{f.meets} SP", f"bold {GOOD}"),
+            ("Survives from ", lives),
+            (f"+{f.meets} SP", f"bold {lives}"),
             f"; after that, each extra SP cuts damage by {f.per_sp * 100:.2f}%"
             " on average.",
         )
     else:
-        _print((f"Survives only at +{last} SP.", SOME))
+        _print((f"Survives only at +{last} SP.", lives))
     _footer("Full frontier", LOG_FILE.relative_to(ROOT))
 
 
@@ -189,7 +194,7 @@ def _result(title, row, job, detail="", title_style=TITLE, cost=None):
         lines.append(
             (
                 "Survives",
-                Text(f"{_odds_pct(row):.1f}% of rolls", _odds_style(row, job)),
+                Text(f"{_odds_pct(row):.1f}% of rolls", _odds_style(row)),
                 Text(", ".join(how), LABEL),
             )
         )
@@ -223,9 +228,9 @@ def _tuned(row, optimal, job):
     if row is optimal:
         _print(("  Same as optimal.", LABEL))
     elif tolerance is None:
-        _print(("  No surviving spread in this budget.", SOME))
+        _print(("  No surviving spread in this budget.", BAD))
     else:
-        _print(("  No spread within tolerance.", SOME))
+        _print(("  No spread within tolerance.", LABEL))
 
 
 def _sweep_log(rows, job):
@@ -239,12 +244,12 @@ def _odds_pct(row) -> float:
     return surviving / total * 100
 
 
-def _odds_style(row, job) -> str:
-    """Green if it meets SURVIVE_ROLLS, yellow if it survives sometimes, red
-    if never."""
-    if meets_survival(row["odds"], job.survive_rolls):
+def _odds_style(row) -> str:
+    """Green if it always lives, yellow if it has a chance, red if never."""
+    surviving, total = row["odds"]
+    if surviving == total:
         return GOOD
-    return SOME if row["odds"][0] else BAD
+    return SOME if surviving else BAD
 
 
 def _spread(row, job) -> str:
@@ -326,7 +331,7 @@ def build(b):
                 " own -- usually an ability that depends on the full spread (e.g."
                 " Protosynthesis boosting the highest stat). Adjust that stat by"
                 " hand.",
-                SOME,
+                "bold",
             )
         )
 
@@ -345,7 +350,7 @@ def _goal_detail(g, facts) -> str:
 
 
 def _infeasible(b):
-    _title("NO SPREAD MEETS EVERY GOAL", style=f"bold {BAD}")
+    _title("NO SPREAD MEETS EVERY GOAL", style=f"{TITLE} {BAD}")
     if b.over_cap:
         nature, sp = b.over_cap
         need = sum(sp.values())
