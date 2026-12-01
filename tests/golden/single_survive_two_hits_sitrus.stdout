@@ -5,6 +5,6 @@ MINIMUM SP TO SURVIVE 2 HITS
   Spread:    26 HP / 32 DEF  (+26 HP / +32 DEF, total +58 SP)
   Damage:    130 / 209 HP  (62.2% dealt, 37.8% remaining)
   Survives:  2 hits on 100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      +1 256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 208 HP / 256+ Def Garchomp: 109-130 (52.1 - 62.2%) -- guaranteed 2HKO
+  Calc:      +1 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 26 HP / 32+ Def Garchomp: 109-130 (52.1 - 62.2%) -- guaranteed 2HKO
 
 Sweep log: outputs/tests/outputs.txt

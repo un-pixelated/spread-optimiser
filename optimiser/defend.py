@@ -13,7 +13,7 @@ from . import report
 from .bridge import calc_damage
 from .config import Job
 from .effects import berry, holder
-from .rules import TOTAL_CAP, calc_hp, iter_spreads
+from .rules import TOTAL_CAP, iter_spreads
 from .survival import meets_survival, prior_damage, turn_max, turn_odds
 
 # The defender never attacks here, so the only natures worth trying raise Def
@@ -42,7 +42,7 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
         )
 
     first = results[0]  # end-of-turn effects and berry are the defender's own
-    hp = calc_hp(first["defenderBaseHp"], spread["hp"])
+    hp = first["defenderMaxHp"]
     chip = prior_damage(hp, job.prior_damage_pct)
 
     def defender(unnerved):

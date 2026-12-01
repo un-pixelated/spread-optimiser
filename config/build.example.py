@@ -10,7 +10,7 @@
 # Leave out the "Nature" line to let the solver try every nature, or keep it
 # to fix one.
 POKEMON = """
-Garchomp @ Clear Amulet
+Garchomp @ Life Orb
 Ability: Rough Skin
 """
 
@@ -26,19 +26,19 @@ Ability: Rough Skin
 #   "seeded": True  Leech Seed is on the target (ko) / on your Pokémon (survive)
 GOALS = [
     {"outspeed": """
-Urshifu-Rapid-Strike @ Choice Band
-Ability: Unseen Fist
-SPs: 32 Atk / 32 Spe
-Jolly Nature
+Hydreigon @ Life Orb
+Ability: Levitate
+SPs: 32 SpA / 32 Spe
+Timid Nature
 """},
     {
         "ko": """
-Flutter Mane @ Booster Energy
-Ability: Protosynthesis
-SPs: 2 HP / 32 SpA / 32 Spe
+Gholdengo @ Choice Scarf
+Ability: Good as Gold
+SPs: 32 SpA / 32 Spe
 Timid Nature
 """,
-        "move": "Iron Head",
+        "move": "Earthquake",
     },
     {
         "survive": """

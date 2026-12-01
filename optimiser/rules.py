@@ -47,11 +47,6 @@ WEATHERS = (
 GAME_TYPES = ("Singles", "Doubles")
 
 
-def calc_hp(base: int, sp: int) -> int:
-    """Level-50 HP in Champions: base + SP + 75."""
-    return base + sp + 75
-
-
 def nature_modifier(nature, stat) -> int:
     """+1 if `nature` raises `stat`, -1 if it lowers it, else 0."""
     raised, lowered = NATURE_EFFECTS.get(nature, (None, None))

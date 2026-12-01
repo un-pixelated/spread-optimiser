@@ -13,6 +13,7 @@ from .config import (
     _bool,
     _int,
     build_field,
+    choose_mechanics,
     item_can_be_lost,
     settings,
 )
@@ -23,7 +24,6 @@ from .rules import (
     NATURES,
     PER_STAT_CAP,
     TOTAL_CAP,
-    calc_hp,
     iter_spreads,
     max_total,
     nature_modifier,
@@ -43,15 +43,16 @@ def run(cfg: dict):
     # Screens / Helping Hand / Friend Guard would land on whichever side is
     # defending in each calc, which flips between goals, so builds leave them off.
     field = build_field(cfg)
+    require(
+        isinstance(cfg["GOALS"], list | tuple) and cfg["GOALS"],
+        "GOALS is empty -- add at least one goal",
+        hint='e.g. GOALS = [{"outspeed": HYDREIGON}]',
+    )
+    _choose_mechanics(base, cfg["GOALS"])
     try:
         calc_speed(mon(base, base["nature"], {}), field)
     except CalcError as e:
         raise ConfigError(f"POKEMON: {e}") from None
-    require(
-        isinstance(cfg["GOALS"], list | tuple) and cfg["GOALS"],
-        "GOALS is empty -- add at least one goal",
-        hint='e.g. GOALS = [{"outspeed": URSHIFU}]',
-    )
     goals = [parse_goal(i, g, base, field) for i, g in enumerate(cfg["GOALS"], 1)]
     natures = [base["nature"]] if base["nature"] else sorted(NATURES)
 
@@ -95,6 +96,18 @@ def parse_set(text, where) -> dict:
         f"{where}: {parsed['nature']!r} isn't a nature",
     )
     return parsed
+
+
+def _choose_mechanics(base, goals):
+    """Champions or SV mechanics, from every set and move in the config.
+    Malformed goals are skipped here; parse_goal() reports them."""
+    mons, moves = [base], []
+    for i, goal in enumerate(goals, 1):
+        if not isinstance(goal, dict):
+            continue
+        mons += [parse_set(goal[k], f"goal {i}") for k in GOAL_KINDS if k in goal]
+        moves += [goal["move"]] if isinstance(goal.get("move"), str) else []
+    choose_mechanics(mons, moves)
 
 
 def parse_goal(i, goal, base, field) -> dict:
@@ -167,10 +180,9 @@ def check(goal, base, nature, sp, field) -> tuple[bool, str]:
     move, hits = goal["move"]["name"], goal["hits"]
     if goal["kind"] == "ko":
         result = calc_damage(me, them, goal["move"], field, no_item=goal["track_item"])
-        hp = calc_hp(result["defenderBaseHp"], other["sp"].get("hp", 0))
     else:
         result = calc_damage(them, me, goal["move"], field, no_item=goal["track_item"])
-        hp = calc_hp(result["defenderBaseHp"], sp.get("hp", 0))
+    hp = result["defenderMaxHp"]
     defender = holder(result, field, result["unnerve"], goal["seeded"])
     (surviving, total), _ = turn_odds([result], hp, 0, defender, hits)
     times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
