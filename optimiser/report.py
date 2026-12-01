@@ -1,12 +1,63 @@
-"""Console output and the sweep log for the defensive search.
+"""Everything the tool prints, and the sweep log. The calculation modules
+return results; this module is the only one that writes them out.
 
 Output is plain labelled lines -- no box-drawing dividers.
 """
 
+import sys
+
 from . import ROOT
-from .survival import meets_survival
+from .rules import TOTAL_CAP
+from .sets import SHOWDOWN_STATS
 
 LOG_FILE = ROOT / "outputs" / "outputs.txt"
+SHOWDOWN_NAMES = {stat: name for name, stat in SHOWDOWN_STATS.items()}
+
+
+def error(message, hint=None):
+    """A problem the user can fix (or a bug), on stderr."""
+    red, bold, reset = (
+        ("\033[31m", "\033[1m", "\033[0m") if sys.stderr.isatty() else ("",) * 3
+    )
+    print(f"\n{red}{bold}error:{reset} {message}", file=sys.stderr)
+    if hint:
+        print(f"{bold}hint:{reset}  {hint}", file=sys.stderr)
+
+
+def created(path):
+    print(f"Created {path} from the template. Fill it in, then run this again.")
+
+
+def mechanics_note(sv_only):
+    """Say that the run uses SV mechanics, and which names made it."""
+    if sv_only:
+        verb = "is" if len(sv_only) == 1 else "are"
+        print(
+            f"Note: {', '.join(sv_only)} {verb}n't in Pokémon Champions -- "
+            "using Scarlet/Violet mechanics."
+        )
+
+
+def optimise(job, runs):
+    """optimise: the optimal spread per nature, with TUNER's pick."""
+    mechanics_note(job.sv_only)
+    for run in runs:
+        nature_header(run.nature, run.note)
+        result("OPTIMAL", run.row, job)
+        if job.tuner:
+            tuned(run.tuned, run.row, job)
+        if run.primary:
+            sweep_log(run.rows, job)
+
+
+def survive(job, runs):
+    """survive: the fewest SP that survive, per nature."""
+    mechanics_note(job.sv_only)
+    for run in runs:
+        nature_header(run.nature, run.note)
+        survivor(run.row, run.survives, job)
+        if run.primary:
+            sweep_log(run.rows, job)
 
 
 def nature_header(nature, note=None):
@@ -87,14 +138,15 @@ def sweep_log(rows, job):
     print(f"Sweep log: {LOG_FILE.relative_to(ROOT)}")
 
 
-def frontier(points, job):
+def frontier(job, f):
     """Print the frontier's key rows and write all of it to the sweep log.
 
-    `points` is [(total, row)], ascending. The console shows every 8 SP, plus
-    the totals where survival first becomes possible, first meets
-    SURVIVE_ROLLS, and first becomes certain; then one line on what each SP
-    past the survival point still buys.
+    The console shows every 8 SP, plus the totals where survival first
+    becomes possible, first meets SURVIVE_ROLLS, and first becomes certain;
+    then one line on what each SP past the survival point still buys.
     """
+    mechanics_note(job.sv_only)
+    nature_header(f.nature, f.note)
 
     def line(total, row, note=""):
         surviving, combos = row["odds"]
@@ -104,48 +156,122 @@ def frontier(points, job):
             + note
         )
 
-    _write_log(line(total, row) for total, row in points)
+    _write_log(line(total, row) for total, row in f.points)
 
-    def first(test):
-        return next((total for total, row in points if test(row)), None)
-
-    meets = first(lambda r: meets_survival(r["odds"], job.survive_rolls))
-    milestones = [(first(lambda r: r["odds"][0] > 0), "can survive")]
+    milestones = [(f.possible, "can survive")]
     if job.survive_rolls < 16:
         milestones += [
-            (meets, f"survives {job.survive_rolls}/16 rolls"),
-            (first(lambda r: r["odds"][0] == r["odds"][1]), "always survives"),
+            (f.meets, f"survives {job.survive_rolls}/16 rolls"),
+            (f.certain, "always survives"),
         ]
     else:  # meeting 16/16 *is* always surviving
-        milestones.append((meets, "always survives"))
+        milestones.append((f.meets, "always survives"))
     notes = {}
     for total, note in milestones:
         if total is not None:
             notes.setdefault(total, []).append(note)
-    last = points[-1][0]
+    last = f.points[-1][0]
 
     print()
     over = f"; survival over {job.hits} hits" if job.hits > 1 else ""
     print(f"FRONTIER  (best spread at each total SP added{over})")
-    for total, row in points:
+    for total, row in f.points:
         if total % 8 == 0 or total == last or total in notes:
             note = f"   <- {', '.join(notes[total])}" if total in notes else ""
             print("  " + line(total, row, note))
 
     print()
-    if meets is None:
+    if f.meets is None:
         print(f"Nothing up to +{last} SP survives.")
-    elif meets < last:
-        by_total = dict(points)
-        per_sp = (by_total[meets]["pct"] - by_total[last]["pct"]) * 100 / (last - meets)
+    elif f.per_sp is not None:
         print(
-            f"Survives from +{meets} SP; past that, each extra SP lowers "
-            f"damage by {per_sp:.2f}% on average."
+            f"Survives from +{f.meets} SP; past that, each extra SP lowers "
+            f"damage by {f.per_sp * 100:.2f}% on average."
         )
     else:
         print(f"Survives only at +{last} SP.")
     print()
     print(f"Full frontier: {LOG_FILE.relative_to(ROOT)}")
+
+
+def build(b):
+    """build: the answer as a ready-to-paste set, the nature and SP summary,
+    then every goal re-checked against the whole spread."""
+    mechanics_note(b.sv_only)
+    if b.nature is None:
+        _infeasible(b)
+        return
+    used = sum(b.sp.values())
+    item = f" @ {b.base['item']}" if b.base["item"] else ""
+    print()
+    print("BEST SPREAD")
+    print()
+    print(f"{b.base['name']}{item}")
+    if b.base["ability"]:
+        print(f"Ability: {b.base['ability']}")
+    print(sp_line(b.sp))
+    print(f"{b.nature} Nature")
+    print()
+    if b.base["nature"]:
+        print(f"Nature:   {b.nature}  (fixed by POKEMON)")
+    elif len(b.winners) == len(b.natures):
+        print(f"Nature:   {b.nature}  (any nature works)")
+    elif len(b.winners) > 1:
+        print(f"Nature:   {b.nature}  (also works: {', '.join(b.winners[1:])})")
+    else:
+        print(f"Nature:   {b.nature}")
+    print(f"SP used:  {used} of {TOTAL_CAP}  ({TOTAL_CAP - used} left to spend)")
+
+    print()
+    print("GOALS")
+    width = max(len(g["label"]) for g in b.goals)
+    for g, ok, facts in b.checks:
+        detail = _goal_detail(g, facts)
+        print(f"  {'ok   ' if ok else 'FAILS'}  {g['label']:<{width}}  {detail}")
+    if not all(ok for _, ok, _ in b.checks):
+        print()
+        print(
+            "A goal fails with the whole spread even though it passed on its own --"
+            " usually an ability that depends on the full spread (e.g. Protosynthesis"
+            " boosting the highest stat). Adjust that stat by hand."
+        )
+
+
+def _goal_detail(g, facts) -> str:
+    if g["kind"] == "outspeed":
+        return f"{facts['speed']} vs {facts['target']} Speed"
+    hits = g["hits"]
+    times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
+    up_to = f"up to {facts['max_pct'] * 100:.1f}%{each}"
+    chance = facts["chance"] * 100
+    if g["kind"] == "ko":
+        what = "OHKO" if hits == 1 else f"{hits}HKO"
+        return f"{g['move']['name']}{times}: {up_to}, {chance:.1f}% to {what}"
+    return f"{g['move']['name']}{times}: {up_to}, survives {chance:.1f}% of rolls"
+
+
+def _infeasible(b):
+    print()
+    print("NO SPREAD MEETS EVERY GOAL")
+    if b.over_cap:
+        nature, sp = b.over_cap
+        need = sum(sp.values())
+        print(
+            f"  Cheapest: {need} SP with {nature} -- {need - TOTAL_CAP} over the 66 cap"
+        )
+        print(f"  {sp_line(sp)}")
+        return
+    for label in b.impossible:
+        print(f"  Impossible even at max SP: {label}")
+    if not b.impossible:
+        print("  Each goal is possible alone, but not all together within the caps")
+
+
+def sp_line(sp) -> str:
+    parts = [
+        f"{sp[s]} {SHOWDOWN_NAMES[s]}" for s in SHOWDOWN_STATS.values() if sp.get(s)
+    ]
+    return "SPs: " + (" / ".join(parts) if parts else "none")
 
 
 def spread_text(row, job, suffix="", deltas=True) -> str:

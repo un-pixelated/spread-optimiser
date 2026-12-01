@@ -7,6 +7,8 @@ survive goals together), so each group is solved on its own per nature
 modifier, and a final pass re-checks every goal against the whole spread.
 """
 
+import dataclasses
+
 from .bridge import calc_damage, calc_speed
 from .config import (
     BUILD_SETTINGS,
@@ -28,15 +30,35 @@ from .rules import (
     max_total,
     nature_modifier,
 )
-from .sets import SHOWDOWN_STATS, parse_showdown_set
+from .sets import parse_showdown_set
 from .survival import meets_survival, turn_odds
 
 GOAL_KINDS = ("outspeed", "ko", "survive")
-SHOWDOWN_NAMES = {stat: name for name, stat in SHOWDOWN_STATS.items()}
 
 
-def run(cfg: dict):
-    """Solve a build config and print the answer."""
+@dataclasses.dataclass
+class Build:
+    """A solved build config, for report.py to print."""
+
+    base: dict  # the parsed POKEMON set
+    goals: list[dict]
+    sv_only: list[str]  # names not in Champions (then SV mechanics are used)
+    natures: list[str]  # every nature tried
+    nature: str | None = None  # the answer (None: nothing meets every goal)
+    sp: dict | None = None
+    winners: list[str] = dataclasses.field(
+        default_factory=list
+    )  # natures as cheap as it
+    # each goal re-checked against the whole spread: (goal, met, facts)
+    checks: list[tuple[dict, bool, dict]] = dataclasses.field(default_factory=list)
+    # with no answer: the cheapest (nature, SP) over the cap, if any; else the
+    # labels of goals impossible on their own
+    over_cap: tuple[str, dict] | None = None
+    impossible: list[str] = dataclasses.field(default_factory=list)
+
+
+def run(cfg: dict) -> Build:
+    """Solve a build config."""
     cfg = settings(cfg, BUILD_SETTINGS)
     require(cfg["POKEMON"], "POKEMON is missing", hint="paste your Pokémon's set")
     base = parse_set(cfg["POKEMON"], "POKEMON")
@@ -48,7 +70,7 @@ def run(cfg: dict):
         "GOALS is empty -- add at least one goal",
         hint='e.g. GOALS = [{"outspeed": HYDREIGON}]',
     )
-    _choose_mechanics(base, cfg["GOALS"])
+    sv_only = _choose_mechanics(base, cfg["GOALS"])
     try:
         calc_speed(mon(base, base["nature"], {}), field)
     except CalcError as e:
@@ -63,18 +85,24 @@ def run(cfg: dict):
         for n, sp in results.items()
         if sp is not None and sum(sp.values()) <= TOTAL_CAP
     }
+    build = Build(base, goals, sv_only, natures)
     if not feasible:
-        report_infeasible(groups, results, base, natures, field)
-        return
+        build.over_cap, build.impossible = infeasible(
+            groups, results, base, natures, field
+        )
+        return build
 
     used = min(sum(sp.values()) for sp in feasible.values())
-    winners = sorted(
+    build.winners = sorted(
         (n for n in feasible if sum(feasible[n].values()) == used),
         key=nature_preference(goals),
     )
-    nature, sp = winners[0], feasible[winners[0]]
-    report_build(base, nature, sp, winners, natures, used)
-    report_goals(goals, base, nature, sp, field)
+    build.nature = build.winners[0]
+    build.sp = feasible[build.nature]
+    # the per-group search can't see couplings like Protosynthesis boosting the
+    # highest stat, so this re-check is what actually reports success
+    build.checks = [(g, *check(g, base, build.nature, build.sp, field)) for g in goals]
+    return build
 
 
 def mon(base, nature, sp) -> dict:
@@ -98,16 +126,17 @@ def parse_set(text, where) -> dict:
     return parsed
 
 
-def _choose_mechanics(base, goals):
-    """Champions or SV mechanics, from every set and move in the config.
-    Malformed goals are skipped here; parse_goal() reports them."""
+def _choose_mechanics(base, goals) -> list[str]:
+    """Champions or SV mechanics, from every set and move in the config (see
+    config.choose_mechanics). Malformed goals are skipped here; parse_goal()
+    reports them."""
     mons, moves = [base], []
     for i, goal in enumerate(goals, 1):
         if not isinstance(goal, dict):
             continue
         mons += [parse_set(goal[k], f"goal {i}") for k in GOAL_KINDS if k in goal]
         moves += [goal["move"]] if isinstance(goal.get("move"), str) else []
-    choose_mechanics(mons, moves)
+    return choose_mechanics(mons, moves)
 
 
 def parse_goal(i, goal, base, field) -> dict:
@@ -168,36 +197,27 @@ def parse_goal(i, goal, base, field) -> dict:
     return g
 
 
-def check(goal, base, nature, sp, field) -> tuple[bool, str]:
-    """(met, detail) for one goal against our Pokémon with `nature` / `sp`."""
+def check(goal, base, nature, sp, field) -> tuple[bool, dict]:
+    """(met, facts) for one goal against our Pokémon with `nature` / `sp`.
+    Facts: outspeed {"speed", "target"}; ko / survive {"max_pct": one hit's
+    most damage / HP, "chance": of the KO / of surviving}."""
     me = mon(base, nature, sp)
     other = goal["other"]
     them = mon(other, other["nature"], other["sp"])
     if goal["kind"] == "outspeed":
         mine = calc_speed(me, field)
-        return mine > goal["speed"], f"{mine} vs {goal['speed']} Speed"
+        return mine > goal["speed"], {"speed": mine, "target": goal["speed"]}
 
-    move, hits = goal["move"]["name"], goal["hits"]
     if goal["kind"] == "ko":
         result = calc_damage(me, them, goal["move"], field, no_item=goal["track_item"])
     else:
         result = calc_damage(them, me, goal["move"], field, no_item=goal["track_item"])
     hp = result["defenderMaxHp"]
     defender = holder(result, field, result["unnerve"], goal["seeded"])
-    (surviving, total), _ = turn_odds([result], hp, 0, defender, hits)
-    times, each = (f" x{hits}", " each") if hits > 1 else ("", "")
-    up_to = f"up to {result['max'] / hp * 100:.1f}%{each}"
-    if goal["kind"] == "ko":
-        kos = total - surviving
-        what = "OHKO" if hits == 1 else f"{hits}HKO"
-        return (
-            meets_survival((kos, total), goal["rolls"]),
-            f"{move}{times}: {up_to}, {kos / total * 100:.1f}% to {what}",
-        )
-    return (
-        meets_survival((surviving, total), goal["rolls"]),
-        f"{move}{times}: {up_to}, survives {surviving / total * 100:.1f}% of rolls",
-    )
+    (survived, total), _ = turn_odds([result], hp, 0, defender, goal["hits"])
+    wanted = total - survived if goal["kind"] == "ko" else survived
+    facts = {"max_pct": result["max"] / hp, "chance": wanted / total}
+    return meets_survival((wanted, total), goal["rolls"]), facts
 
 
 def passes(goals, base, nature, sp, field) -> bool:
@@ -304,71 +324,14 @@ def nature_preference(goals):
     return key
 
 
-def sp_line(sp) -> str:
-    parts = [
-        f"{sp[s]} {SHOWDOWN_NAMES[s]}" for s in SHOWDOWN_STATS.values() if sp.get(s)
-    ]
-    return "SPs: " + (" / ".join(parts) if parts else "none")
-
-
-def report_build(base, nature, sp, winners, natures, used):
-    """The answer as a ready-to-paste set, then the nature and SP summary."""
-    item = f" @ {base['item']}" if base["item"] else ""
-    print()
-    print("BEST SPREAD")
-    print()
-    print(f"{base['name']}{item}")
-    if base["ability"]:
-        print(f"Ability: {base['ability']}")
-    print(sp_line(sp))
-    print(f"{nature} Nature")
-    print()
-    if base["nature"]:
-        print(f"Nature:   {nature}  (fixed by POKEMON)")
-    elif len(winners) == len(natures):
-        print(f"Nature:   {nature}  (any nature works)")
-    elif len(winners) > 1:
-        print(f"Nature:   {nature}  (also works: {', '.join(winners[1:])})")
-    else:
-        print(f"Nature:   {nature}")
-    print(f"SP used:  {used} of {TOTAL_CAP}  ({TOTAL_CAP - used} left to spend)")
-
-
-def report_goals(goals, base, nature, sp, field):
-    """Re-check every goal against the whole spread. The per-group search
-    can't see couplings like Protosynthesis boosting the highest stat, so this
-    is what actually reports success."""
-    print()
-    print("GOALS")
-    failed = False
-    width = max(len(g["label"]) for g in goals)
-    for g in goals:
-        ok, detail = check(g, base, nature, sp, field)
-        failed |= not ok
-        print(f"  {'ok   ' if ok else 'FAILS'}  {g['label']:<{width}}  {detail}")
-    if failed:
-        print()
-        print(
-            "A goal fails with the whole spread even though it passed on its own --"
-            " usually an ability that depends on the full spread (e.g. Protosynthesis"
-            " boosting the highest stat). Adjust that stat by hand."
-        )
-
-
-def report_infeasible(groups, results, base, natures, field):
-    print()
-    print("NO SPREAD MEETS EVERY GOAL")
+def infeasible(groups, results, base, natures, field):
+    """(over_cap, impossible) when no nature meets every goal within 66 SP:
+    the cheapest (nature, SP) if some nature meets them all over the cap,
+    else the labels of the goals that are impossible even on their own."""
     reachable = {n: sp for n, sp in results.items() if sp is not None}
     if reachable:
         nature = min(reachable, key=lambda n: sum(reachable[n].values()))
-        sp = reachable[nature]
-        need = sum(sp.values())
-        print(
-            f"  Cheapest: {need} SP with {nature} -- {need - TOTAL_CAP} over the 66 cap"
-        )
-        print(f"  {sp_line(sp)}")
-        return
-    # some group can't be met at all: name the goals that are impossible alone
+        return (nature, reachable[nature]), []
     impossible = [
         g["label"]
         for stats, goals in groups
@@ -377,7 +340,4 @@ def report_infeasible(groups, results, base, natures, field):
             sp is None for sp in solve([(stats, [g])], base, natures, field).values()
         )
     ]
-    for label in impossible:
-        print(f"  Impossible even at max SP: {label}")
-    if not impossible:
-        print("  Each goal is possible alone, but not all together within the caps")
+    return None, impossible
