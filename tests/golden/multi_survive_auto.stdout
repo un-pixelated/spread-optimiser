@@ -1,21 +1,21 @@
-Note: Urshifu-Rapid-Strike, Flutter Mane aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+Note  Urshifu-Rapid-Strike, Flutter Mane aren't in Pokémon Champions, so this run uses Scarlet/Violet mechanics.
 
-Defender nature: Calm  (auto-picked: fewest SP of Bold / Calm / Serious)
-
-MINIMUM SP TO SURVIVE
-  Spread:    2 HP / 0 DEF / 2 SPD  (+2 HP / +0 DEF / +2 SPD, total +4 SP)
-  Combined:  189 / 172 HP  (109.9% dealt, -9.9% remaining)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      256+ Atk Urshifu-Rapid-Strike Aqua Jet vs. 16 HP / 0 Def Incineroar: 84-102 (48.8 - 59.3%) -- 97.3% chance to 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 16 HP / 16+ SpD Incineroar: 74-87 (43 - 50.5%) -- 3.5% chance to 2HKO
-
-Sweep log: outputs/tests/outputs.txt
-
-Defender nature: Serious  (neutral, for comparison)
+Defender  Incineroar, Calm nature  (auto-picked: fewest SP of Bold / Calm / Serious)
 
 MINIMUM SP TO SURVIVE
-  Spread:    8 HP / 0 DEF / 7 SPD  (+8 HP / +0 DEF / +7 SPD, total +15 SP)
-  Combined:  193 / 178 HP  (108.4% dealt, -8.4% remaining)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      256+ Atk Urshifu-Rapid-Strike Aqua Jet vs. 64 HP / 0 Def Incineroar: 84-102 (47.1 - 57.3%) -- 82% chance to 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 64 HP / 56 SpD Incineroar: 75-91 (42.1 - 51.1%) -- 5.1% chance to 2HKO
+  Spread    2 HP / 0 Def / 2 SpD  +4 SP
+  Combined  189 / 172 HP          109.9% dealt, max roll KOs
+  Survives  100.0% of rolls       with Sitrus Berry
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 84-102 (48.8-59.3%)  97.3% chance to 2HKO
+            Dazzling Gleam (Flutter Mane): 74-87 (43.0-50.5%)  3.5% chance to 2HKO
+
+Sweep log  outputs/tests/outputs.txt
+
+Defender  Incineroar, Serious nature  (neutral, for comparison)
+
+MINIMUM SP TO SURVIVE
+  Spread    8 HP / 0 Def / 7 SpD  +15 SP
+  Combined  193 / 178 HP          108.4% dealt, max roll KOs
+  Survives  100.0% of rolls       with Sitrus Berry
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 84-102 (47.1-57.3%)  82% chance to 2HKO
+            Dazzling Gleam (Flutter Mane): 75-91 (42.1-51.1%)  5.1% chance to 2HKO

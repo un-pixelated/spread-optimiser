@@ -1,11 +1,11 @@
-Note: Urshifu-Rapid-Strike, Choice Band aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+Note  Urshifu-Rapid-Strike, Choice Band aren't in Pokémon Champions, so this run uses Scarlet/Violet mechanics.
 
-Defender nature: Careful
+Defender  Corviknight, Careful nature
 
 OPTIMAL
-  Spread:    1 HP / 31 DEF  (+1 HP / +31 DEF)
-  Combined:  52 / 174 HP  (29.9% dealt, 70.1% remaining)
-  Calc:      Garchomp Earthquake vs. Corviknight: 0-0 (0 - 0%)
-             256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 8 HP / 248 Def Corviknight: 43-52 (24.7 - 29.8%) -- 0.3% chance to 4HKO after Leftovers recovery
+  Spread    1 HP / 31 Def  +32 SP
+  Combined  52 / 174 HP    29.9% dealt, 70.1% left
+  Calc      Earthquake (Garchomp): 0-0 (0.0-0.0%)  no effect
+            Aqua Jet (Urshifu-Rapid-Strike): 43-52 (24.7-29.8%)  0.3% chance to 4HKO after Leftovers recovery
 
-Sweep log: outputs/tests/outputs.txt
+Sweep log  outputs/tests/outputs.txt

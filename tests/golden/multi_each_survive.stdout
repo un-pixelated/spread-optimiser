@@ -1,12 +1,12 @@
-Note: Urshifu-Rapid-Strike, Flutter Mane, Choice Band aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+Note  Urshifu-Rapid-Strike, Flutter Mane, Choice Band aren't in Pokémon Champions, so this run uses Scarlet/Violet mechanics.
 
-Defender nature: Careful
+Defender  Incineroar, Careful nature
 
-MINIMUM SP TO SURVIVE EACH HIT >= 14/16 ROLLS
-  Spread:    1 HP / 27 DEF / 0 SPD  (+1 HP / +27 DEF / +0 SPD, total +28 SP)
-  Worst:     176 / 171 HP  (102.9% dealt, -2.9% remaining)
-  Survives:  87.5% of damage rolls
-  Calc:      +1 256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 8 HP / 216 Def Incineroar: 150-176 (87.7 - 102.9%) -- 12.5% chance to OHKO
-             +1 256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 8 HP / 0+ SpD Incineroar: 110-133 (64.3 - 77.7%) -- guaranteed 2HKO
+MINIMUM SP TO SURVIVE EACH HIT ≥ 14/16 ROLLS
+  Spread    1 HP / 27 Def / 0 SpD  +28 SP
+  Worst     176 / 171 HP           102.9% dealt, max roll KOs
+  Survives  87.5% of rolls
+  Calc      Aqua Jet (+1 Urshifu-Rapid-Strike): 150-176 (87.7-102.9%)  12.5% chance to OHKO
+            Dazzling Gleam (+1 Flutter Mane): 110-133 (64.3-77.7%)  guaranteed 2HKO
 
-Sweep log: outputs/tests/outputs.txt
+Sweep log  outputs/tests/outputs.txt

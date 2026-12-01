@@ -1,141 +1,87 @@
 """Everything the tool prints, and the sweep log. The calculation modules
 return results; this module is the only one that writes them out.
 
-Output is plain labelled lines -- no box-drawing dividers.
+The console gets short labelled lines with aligned values, coloured by rich in
+a terminal (plain when piped, or with NO_COLOR set). No box-drawing dividers.
+The sweep log stays plain text.
 """
 
-import sys
+from rich.console import Console
+from rich.text import Text
 
 from . import ROOT
 from .rules import TOTAL_CAP
 from .sets import SHOWDOWN_STATS
+from .survival import meets_survival
 
 LOG_FILE = ROOT / "outputs" / "outputs.txt"
 SHOWDOWN_NAMES = {stat: name for name, stat in SHOWDOWN_STATS.items()}
 
+TITLE, LABEL = "bold cyan", "dim"
+GOOD, SOME, BAD = "green", "yellow", "red"
+LABEL_WIDTH = 10
+
 
 def error(message, hint=None):
     """A problem the user can fix (or a bug), on stderr."""
-    red, bold, reset = (
-        ("\033[31m", "\033[1m", "\033[0m") if sys.stderr.isatty() else ("",) * 3
-    )
-    print(f"\n{red}{bold}error:{reset} {message}", file=sys.stderr)
+    _print(stderr=True)
+    _print(("error:", "bold red"), " ", message, stderr=True)
     if hint:
-        print(f"{bold}hint:{reset}  {hint}", file=sys.stderr)
+        _print(("hint:", "bold"), "  ", hint, stderr=True)
 
 
 def created(path):
-    print(f"Created {path} from the template. Fill it in, then run this again.")
+    _print(
+        "Created ",
+        (str(path), "bold"),
+        " from the template. Fill it in, then run this again.",
+    )
 
 
 def mechanics_note(sv_only):
     """Say that the run uses SV mechanics, and which names made it."""
     if sv_only:
         verb = "is" if len(sv_only) == 1 else "are"
-        print(
-            f"Note: {', '.join(sv_only)} {verb}n't in Pokémon Champions -- "
-            "using Scarlet/Violet mechanics."
+        _print(
+            ("Note", "bold yellow"),
+            "  ",
+            (
+                f"{', '.join(sv_only)} {verb}n't in Pokémon Champions, "
+                "so this run uses Scarlet/Violet mechanics.",
+                SOME,
+            ),
         )
+
+
+# --- defend: optimise / survive / frontier -----------------------------------
 
 
 def optimise(job, runs):
     """optimise: the optimal spread per nature, with TUNER's pick."""
     mechanics_note(job.sv_only)
     for run in runs:
-        nature_header(run.nature, run.note)
-        result("OPTIMAL", run.row, job)
+        _defender(job, run.nature, run.note)
+        _result("OPTIMAL", run.row, job)
         if job.tuner:
-            tuned(run.tuned, run.row, job)
+            _tuned(run.tuned, run.row, job)
         if run.primary:
-            sweep_log(run.rows, job)
+            _sweep_log(run.rows, job)
 
 
 def survive(job, runs):
     """survive: the fewest SP that survive, per nature."""
     mechanics_note(job.sv_only)
     for run in runs:
-        nature_header(run.nature, run.note)
-        survivor(run.row, run.survives, job)
-        if run.primary:
-            sweep_log(run.rows, job)
-
-
-def nature_header(nature, note=None):
-    print()
-    print(f"Defender nature: {nature}" + (f"  ({note})" if note else ""))
-
-
-def result(title, row, job, damage_suffix="", spread_suffix=""):
-    """One labelled block: the spread, its damage and survival, and the calcs."""
-    print()
-    print(title)
-    _line("Spread:", spread_text(row, job, spread_suffix))
-    pct = row["pct"] * 100
-    remaining = 100 - pct - row["chip"] / row["HP"] * 100
-    _line(
-        _damage_label(job),
-        f"{row['damage']} / {row['HP']} HP  "
-        f"({pct:.1f}% dealt, {remaining:.1f}% remaining{damage_suffix})",
-    )
-    if row["chip"]:
-        _line(
-            "Prior:",
-            f"{row['chip']} HP already lost, "
-            f"{row['HP'] - row['chip']} HP left before the hit",
-        )
-    if job.survive_rolls < 16 or job.hits > 1 or row["effects"]:
-        surviving, total = row["odds"]
-        hits = f"{job.hits} hits on " if job.hits > 1 else ""
-        effects = f"  (with {', '.join(row['effects'])})" if row["effects"] else ""
-        _line(
-            "Survives:",
-            f"{hits}{surviving / total * 100:.1f}% of damage rolls{effects}",
-        )
-    for i, attack in enumerate(row["attacks"]):
-        _line("Calc:" if i == 0 else "", attack["desc"])
-
-
-def tuned(row, optimal, job):
-    priority, tolerance = job.tuner["priority"].upper(), job.tuner.get("tolerance")
-    if tolerance is None:
-        among = "survivors"
-        if job.survive_rolls < 16:
-            among += f" of >= {job.survive_rolls}/16 rolls"
-        title = f"TUNED  (priority: {priority}, max SP among {among})"
-    else:
-        title = f"TUNED  (priority: {priority}, tolerance: +{tolerance}%)"
-
-    if row is None or row is optimal:
-        print()
-        print(title)
-        if row is optimal:
-            print("  Same as optimal.")
-        elif tolerance is None:
-            print("  No surviving spread found in this budget.")
+        _defender(job, run.nature, run.note)
+        if run.survives:
+            title = "MINIMUM SP TO SURVIVE" + _hits_phrase(job)
+            if job.survive_rolls < 16:
+                title += f" ≥ {job.survive_rolls}/16 ROLLS"
+            _result(title, run.row, job)
         else:
-            print("  No spread found within tolerance.")
-        return
-    cost = (row["pct"] - optimal["pct"]) * 100
-    result(title, row, job, damage_suffix=f", +{cost:.2f}% vs optimal")
-
-
-def survivor(row, survives, job):
-    """survive's answer: the cheapest surviving spread, or the best failure."""
-    if not survives:
-        title = "NOT SURVIVABLE"
-    else:
-        title = "MINIMUM SP TO SURVIVE" + _hits_phrase(job)
-        if job.survive_rolls < 16:
-            title += f" >= {job.survive_rolls}/16 ROLLS"
-    total = sum(row["deltas"].values())
-    result(title, row, job, spread_suffix=f", total +{total} SP")
-
-
-def sweep_log(rows, job):
-    """Write every row searched to the sweep log and say where it is."""
-    _write_log(_log_line(row, job) for row in rows)
-    print()
-    print(f"Sweep log: {LOG_FILE.relative_to(ROOT)}")
+            _result("NOT SURVIVABLE", run.row, job, "the least damage found", BAD)
+        if run.primary:
+            _sweep_log(run.rows, job)
 
 
 def frontier(job, f):
@@ -146,17 +92,8 @@ def frontier(job, f):
     then one line on what each SP past the survival point still buys.
     """
     mechanics_note(job.sv_only)
-    nature_header(f.nature, f.note)
-
-    def line(total, row, note=""):
-        surviving, combos = row["odds"]
-        return (
-            f"+{total:<3} {spread_text(row, job, deltas=False):<24} "
-            f"{row['pct'] * 100:5.1f}%   survives {surviving / combos * 100:5.1f}%"
-            + note
-        )
-
-    _write_log(line(total, row) for total, row in f.points)
+    _defender(job, f.nature, f.note)
+    _write_log(_frontier_log_line(total, row, job) for total, row in f.points)
 
     milestones = [(f.possible, "can survive")]
     if job.survive_rolls < 16:
@@ -171,27 +108,183 @@ def frontier(job, f):
         if total is not None:
             notes.setdefault(total, []).append(note)
     last = f.points[-1][0]
+    shown = [
+        (total, row)
+        for total, row in f.points
+        if total % 8 == 0 or total == last or total in notes
+    ]
 
-    print()
-    over = f"; survival over {job.hits} hits" if job.hits > 1 else ""
-    print(f"FRONTIER  (best spread at each total SP added{over})")
-    for total, row in f.points:
-        if total % 8 == 0 or total == last or total in notes:
-            note = f"   <- {', '.join(notes[total])}" if total in notes else ""
-            print("  " + line(total, row, note))
+    over = f", survival over {job.hits} hits" if job.hits > 1 else ""
+    _print()
+    _print(("FRONTIER", TITLE), (f"  best spread at each SP total added{over}", LABEL))
+    width = max(len(_spread(row, job)) for _, row in shown)
+    _print((f"  {'SP':>4}  {'Spread':<{width}}  {'Dealt':>6}  {'Survives':>8}", LABEL))
+    for total, row in shown:
+        note = f"  ← {', '.join(notes[total])}" if total in notes else ""
+        _print(
+            f"  {f'+{total}':>4}  {_spread(row, job):<{width}}  ",
+            f"{row['pct'] * 100:5.1f}%  ",
+            (f"{_odds_pct(row):7.1f}%", _odds_style(row, job)),
+            (note, "bold"),
+        )
 
-    print()
+    _print()
     if f.meets is None:
-        print(f"Nothing up to +{last} SP survives.")
+        _print((f"Nothing up to +{last} SP survives.", BAD))
     elif f.per_sp is not None:
-        print(
-            f"Survives from +{f.meets} SP; past that, each extra SP lowers "
-            f"damage by {f.per_sp * 100:.2f}% on average."
+        _print(
+            ("Survives from ", GOOD),
+            (f"+{f.meets} SP", f"bold {GOOD}"),
+            f"; after that, each extra SP cuts damage by {f.per_sp * 100:.2f}%"
+            " on average.",
         )
     else:
-        print(f"Survives only at +{last} SP.")
-    print()
-    print(f"Full frontier: {LOG_FILE.relative_to(ROOT)}")
+        _print((f"Survives only at +{last} SP.", SOME))
+    _footer("Full frontier", LOG_FILE.relative_to(ROOT))
+
+
+def _defender(job, nature, note):
+    _print()
+    _print(
+        (f"{'Defender':<{LABEL_WIDTH}}", LABEL),
+        (job.defender["name"], "bold"),
+        f", {nature} nature",
+        (f"  ({note})" if note else "", LABEL),
+    )
+
+
+def _result(title, row, job, detail="", title_style=TITLE, cost=None):
+    """One titled block: the spread, its damage and survival, and the calcs.
+    `cost`: the extra damage vs optimal, for TUNED."""
+    _title(title, detail, title_style)
+    added = sum(row["deltas"].values())
+    extra = f"+{added} SP"
+    if any(job.existing.values()):
+        start = {stat: row["spread"][stat] - d for stat, d in row["deltas"].items()}
+        extra += f" on top of {_spread_of(start, job)}"
+    pct = row["pct"] * 100
+    left = 100 - pct - row["chip"] / row["HP"] * 100
+    dealt = Text(f"{pct:.1f}% dealt, ")
+    dealt.append(
+        f"{left:.1f}% left" if left > 0 else "max roll KOs", "" if left > 0 else BAD
+    )
+    if cost is not None:
+        dealt.append(f", +{cost * 100:.2f}% vs optimal")
+    lines = [
+        ("Spread", Text(_spread(row, job), "bold"), Text(extra, LABEL)),
+        (_damage_label(job), Text(f"{row['damage']} / {row['HP']} HP"), dealt),
+    ]
+    if row["chip"]:
+        lines.append(
+            (
+                "Prior",
+                Text(f"{row['chip']} HP already lost"),
+                Text(f"{row['HP'] - row['chip']} HP left before the hit"),
+            )
+        )
+    if job.survive_rolls < 16 or job.hits > 1 or row["effects"]:
+        how = [f"{job.hits} hits"] if job.hits > 1 else []
+        if row["effects"]:
+            how.append(f"with {', '.join(row['effects'])}")
+        lines.append(
+            (
+                "Survives",
+                Text(f"{_odds_pct(row):.1f}% of rolls", _odds_style(row, job)),
+                Text(", ".join(how), LABEL),
+            )
+        )
+    width = max(len(value) for _, value, _ in lines)
+    for label, value, extra in lines:
+        gap = " " * (width - len(value) + 2) if extra else ""
+        _print(_label(label), value, gap, extra)
+    for i, (attack, attacker) in enumerate(
+        zip(row["attacks"], job.attackers, strict=True)
+    ):
+        _print(_label("Calc" if i == 0 else ""), *_calc(attack["desc"], attacker, row))
+
+
+def _calc(desc, attacker, row):
+    """'Kowtow Cleave (+1 Kingambit): 109-130 (52.1-62.2%)', then the KO chance."""
+    who = desc["attacker"]
+    boost = next(iter(attacker.pokemon["boosts"].values()), 0)
+    if boost:
+        who = f"{boost:+d} {who}"
+    if attacker.move["isCrit"]:
+        who += ", crit"
+    # floored to 0.1%, as the Showdown calc shows it
+    low, high = (desc[end] * 1000 // row["HP"] / 10 for end in ("min", "max"))
+    text = f"{desc['move']} ({who}): {desc['min']}-{desc['max']}"
+    ko = desc["ko"] or ("no effect" if desc["max"] == 0 else "")
+    return text, f" ({low}-{high}%)", (f"  {ko}" if ko else "", LABEL)
+
+
+def _tuned(row, optimal, job):
+    priority, tolerance = job.tuner["priority"].upper(), job.tuner.get("tolerance")
+    if tolerance is None:
+        among = "survivors"
+        if job.survive_rolls < 16:
+            among += f" of ≥ {job.survive_rolls}/16 rolls"
+        detail = f"priority {priority}, most SP among {among}"
+    else:
+        detail = f"priority {priority}, within +{tolerance}% of optimal"
+
+    if row is not None and row is not optimal:
+        _result("TUNED", row, job, detail, cost=row["pct"] - optimal["pct"])
+        return
+    _title("TUNED", detail)
+    if row is optimal:
+        _print(("  Same as optimal.", LABEL))
+    elif tolerance is None:
+        _print(("  No surviving spread in this budget.", SOME))
+    else:
+        _print(("  No spread within tolerance.", SOME))
+
+
+def _sweep_log(rows, job):
+    """Write every row searched to the sweep log and say where it is."""
+    _write_log(_log_line(row, job) for row in rows)
+    _footer("Sweep log", LOG_FILE.relative_to(ROOT))
+
+
+def _odds_pct(row) -> float:
+    surviving, total = row["odds"]
+    return surviving / total * 100
+
+
+def _odds_style(row, job) -> str:
+    """Green if it meets SURVIVE_ROLLS, yellow if it survives sometimes, red
+    if never."""
+    if meets_survival(row["odds"], job.survive_rolls):
+        return GOOD
+    return SOME if row["odds"][0] else BAD
+
+
+def _spread(row, job) -> str:
+    """'4 HP / 28 Def'."""
+    return _spread_of(row["spread"], job)
+
+
+def _spread_of(sp, job) -> str:
+    return " / ".join(f"{sp[s]} {SHOWDOWN_NAMES[s]}" for s in ["hp", *job.stats])
+
+
+def _damage_label(job) -> str:
+    if len(job.attackers) == 1:
+        return "Damage"
+    return "Worst" if job.combine == "each" else "Combined"
+
+
+def _hits_phrase(job) -> str:
+    """'', ' 2 HITS', ' 2 TURNS', ' EACH HIT' or ' 2 HITS OF EACH ATTACK'."""
+    several = len(job.attackers) > 1
+    if several and job.combine == "each":
+        return f" {job.hits} HITS OF EACH ATTACK" if job.hits > 1 else " EACH HIT"
+    if job.hits > 1:
+        return f" {job.hits} {'TURNS' if several else 'HITS'}"
+    return ""
+
+
+# --- build -------------------------------------------------------------------
 
 
 def build(b):
@@ -203,37 +296,50 @@ def build(b):
         return
     used = sum(b.sp.values())
     item = f" @ {b.base['item']}" if b.base["item"] else ""
-    print()
-    print("BEST SPREAD")
-    print()
-    print(f"{b.base['name']}{item}")
+    _title("BEST SPREAD")
+    _print()
+    _print((f"{b.base['name']}{item}", "bold"))
     if b.base["ability"]:
-        print(f"Ability: {b.base['ability']}")
-    print(sp_line(b.sp))
-    print(f"{b.nature} Nature")
-    print()
+        _print(f"Ability: {b.base['ability']}")
+    _print((sp_line(b.sp), "bold"))
+    _print(f"{b.nature} Nature")
+    _print()
     if b.base["nature"]:
-        print(f"Nature:   {b.nature}  (fixed by POKEMON)")
+        why = "fixed by POKEMON"
     elif len(b.winners) == len(b.natures):
-        print(f"Nature:   {b.nature}  (any nature works)")
+        why = "any nature works"
     elif len(b.winners) > 1:
-        print(f"Nature:   {b.nature}  (also works: {', '.join(b.winners[1:])})")
+        why = f"also works: {', '.join(b.winners[1:])}"
     else:
-        print(f"Nature:   {b.nature}")
-    print(f"SP used:  {used} of {TOTAL_CAP}  ({TOTAL_CAP - used} left to spend)")
+        why = ""
+    _print(_label("Nature"), b.nature, (f"  ({why})" if why else "", LABEL))
+    _print(
+        _label("SP used"),
+        f"{used} of {TOTAL_CAP}",
+        (f"  ({TOTAL_CAP - used} left to spend)", LABEL),
+    )
 
-    print()
-    print("GOALS")
+    _title("GOALS")
     width = max(len(g["label"]) for g in b.goals)
     for g, ok, facts in b.checks:
-        detail = _goal_detail(g, facts)
-        print(f"  {'ok   ' if ok else 'FAILS'}  {g['label']:<{width}}  {detail}")
+        _print(
+            "  ",
+            ("✓" if ok else "✗", f"bold {GOOD if ok else BAD}"),
+            "  ",
+            (f"{g['label']:<{width}}", "" if ok else BAD),
+            "  ",
+            _goal_detail(g, facts),
+        )
     if not all(ok for _, ok, _ in b.checks):
-        print()
-        print(
-            "A goal fails with the whole spread even though it passed on its own --"
-            " usually an ability that depends on the full spread (e.g. Protosynthesis"
-            " boosting the highest stat). Adjust that stat by hand."
+        _print()
+        _print(
+            (
+                "A goal fails with the whole spread even though it passed on its"
+                " own -- usually an ability that depends on the full spread (e.g."
+                " Protosynthesis boosting the highest stat). Adjust that stat by"
+                " hand.",
+                SOME,
+            )
         )
 
 
@@ -246,25 +352,32 @@ def _goal_detail(g, facts) -> str:
     chance = facts["chance"] * 100
     if g["kind"] == "ko":
         what = "OHKO" if hits == 1 else f"{hits}HKO"
-        return f"{g['move']['name']}{times}: {up_to}, {chance:.1f}% to {what}"
+        return f"{g['move']['name']}{times}: {up_to}, {what} on {chance:.1f}% of rolls"
     return f"{g['move']['name']}{times}: {up_to}, survives {chance:.1f}% of rolls"
 
 
 def _infeasible(b):
-    print()
-    print("NO SPREAD MEETS EVERY GOAL")
+    _title("NO SPREAD MEETS EVERY GOAL", style=f"bold {BAD}")
     if b.over_cap:
         nature, sp = b.over_cap
         need = sum(sp.values())
-        print(
-            f"  Cheapest: {need} SP with {nature} -- {need - TOTAL_CAP} over the 66 cap"
+        _print(
+            _label("Cheapest"),
+            f"{need} SP with {nature}",
+            (f"  ({need - TOTAL_CAP} over the {TOTAL_CAP} cap)", BAD),
         )
-        print(f"  {sp_line(sp)}")
+        _print(_label(""), sp_line(sp))
         return
     for label in b.impossible:
-        print(f"  Impossible even at max SP: {label}")
+        _print(
+            "  ",
+            ("✗", f"bold {BAD}"),
+            "  ",
+            label,
+            ("  impossible even at max SP", LABEL),
+        )
     if not b.impossible:
-        print("  Each goal is possible alone, but not all together within the caps")
+        _print("  Each goal is possible alone, but not all together within the caps.")
 
 
 def sp_line(sp) -> str:
@@ -274,14 +387,33 @@ def sp_line(sp) -> str:
     return "SPs: " + (" / ".join(parts) if parts else "none")
 
 
-def spread_text(row, job, suffix="", deltas=True) -> str:
-    """'4 HP / 28 DEF  (+4 HP / +28 DEF)'."""
-    stats = ["hp", *job.stats]
-    text = " / ".join(f"{row['spread'][s]} {s.upper()}" for s in stats)
-    if not deltas:
-        return text
-    added = " / ".join(f"+{row['deltas'][s]} {s.upper()}" for s in stats)
-    return f"{text}  ({added}{suffix})"
+# --- shared ------------------------------------------------------------------
+
+
+def _title(title, detail="", style=TITLE):
+    _print()
+    _print((title, style), (f"  {detail}" if detail else "", LABEL))
+
+
+def _label(label) -> tuple[str, str]:
+    return f"  {label:<{LABEL_WIDTH}}", LABEL
+
+
+def _footer(label, path):
+    _print()
+    _print((f"{label}  ", LABEL), str(path))
+
+
+def _print(*parts, stderr=False):
+    """One line from `parts` (text, or (text, style) pairs). A fresh Console
+    each time, so it sees the current stdout / stderr: redirected output (the
+    tests) is plain, and a terminal gets colour. soft_wrap: rich never breaks a
+    line itself."""
+    console = Console(stderr=stderr, highlight=False, emoji=False, soft_wrap=True)
+    console.print(Text.assemble(*parts))
+
+
+# --- sweep log (plain text) --------------------------------------------------
 
 
 def _log_line(row, job) -> str:
@@ -301,24 +433,13 @@ def _log_line(row, job) -> str:
     return "  ".join(parts)
 
 
-def _damage_label(job) -> str:
-    if len(job.attackers) == 1:
-        return "Damage:"
-    return "Worst:" if job.combine == "each" else "Combined:"
-
-
-def _hits_phrase(job) -> str:
-    """'', ' 2 HITS', ' 2 TURNS', ' EACH HIT' or ' 2 HITS OF EACH ATTACK'."""
-    several = len(job.attackers) > 1
-    if several and job.combine == "each":
-        return f" {job.hits} HITS OF EACH ATTACK" if job.hits > 1 else " EACH HIT"
-    if job.hits > 1:
-        return f" {job.hits} {'TURNS' if several else 'HITS'}"
-    return ""
-
-
-def _line(label, text):
-    print(f"  {label:<11}{text}")
+def _frontier_log_line(total, row, job) -> str:
+    spread = " / ".join(f"{row['spread'][s]} {s.upper()}" for s in ["hp", *job.stats])
+    surviving, combos = row["odds"]
+    return (
+        f"+{total:<3} {spread:<24} "
+        f"{row['pct'] * 100:5.1f}%   survives {surviving / combos * 100:5.1f}%"
+    )
 
 
 def _write_log(lines):

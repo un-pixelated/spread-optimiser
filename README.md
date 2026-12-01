@@ -28,8 +28,12 @@ neither gets a "did you mean" error as usual.
 Needs Python 3.10+ and Node.js.
 
 ```bash
+pip install -r requirements.txt   # rich, for the coloured output
 npm install
 ```
+
+Output is coloured in a terminal and plain when piped to a file; set
+`NO_COLOR=1` to turn colour off.
 
 ## Usage
 
@@ -111,8 +115,9 @@ ATTACKERS = [
 - **Resist berries** (Occa, Yache, Chilan, …): the berry halves only the first
   hit it weakens, then it's eaten (Harvest can regrow it). Later hits -- the
   next attacker's in `COMBINE = "sum"`, or the next of `HITS` -- deal full
-  damage, and the damage and survival numbers reflect that. The `Calc:` lines
-  are the calc's own per-attack text, so each still shows the berry.
+  damage, and the damage and survival numbers reflect that. Each `Calc` line
+  is the calc's own range and KO chance for that attack alone, so it still
+  includes the berry.
 - **Knock Off** removes the defender's item after its hit (unless Sticky Hold,
   a Mega Stone, or another item it can't remove), before a Sitrus Berry could be eaten, as in
   Showdown. Later hits use the damage without the item -- a second Knock Off is
@@ -179,13 +184,13 @@ Ability: Rough Skin
 SPs: 20 Atk / 29 Spe
 Jolly Nature
 
-Nature:   Jolly  (also works: Naive, Hasty)
-SP used:  49 of 66  (17 left to spend)
+  Nature    Jolly  (also works: Naive, Hasty)
+  SP used   49 of 66  (17 left to spend)
 
 GOALS
-  ok     Outspeed Hydreigon  166 vs 165 Speed
-  ok     KO Gholdengo        Earthquake: up to 120.4%, 100.0% to OHKO
-  ok     Survive Kingambit   Kowtow Cleave: up to 67.2%, survives 100.0% of rolls
+  ✓  Outspeed Hydreigon  166 vs 165 Speed
+  ✓  KO Gholdengo        Earthquake: up to 120.4%, OHKO on 100.0% of rolls
+  ✓  Survive Kingambit   Kowtow Cleave: up to 67.2%, survives 100.0% of rolls
 ```
 
 If nothing fits, it says which goal is impossible on its own, or how far over 66 the cheapest combination is.

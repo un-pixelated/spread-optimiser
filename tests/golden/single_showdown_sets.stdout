@@ -1,9 +1,9 @@
 
-Defender nature: Impish
+Defender  Garchomp, Impish nature
 
 OPTIMAL
-  Spread:    1 HP / 21 DEF  (+1 HP / +21 DEF)
-  Damage:    94 / 184 HP  (51.1% dealt, 48.9% remaining)
-  Calc:      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 1 HP / 21+ Def Garchomp: 79-94 (42.9 - 51%) -- 5.5% chance to 2HKO
+  Spread    1 HP / 21 Def  +22 SP
+  Damage    94 / 184 HP    51.1% dealt, 48.9% left
+  Calc      Kowtow Cleave (Kingambit): 79-94 (42.9-51.0%)  5.5% chance to 2HKO
 
-Sweep log: outputs/tests/outputs.txt
+Sweep log  outputs/tests/outputs.txt

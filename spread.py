@@ -9,7 +9,15 @@ import shutil
 import sys
 import traceback
 
-from optimiser import ROOT, build, config, defend, report
+try:
+    from optimiser import ROOT, build, config, defend, report
+except ModuleNotFoundError as e:
+    if e.name != "rich":
+        raise
+    sys.exit(
+        "error: the rich package (for coloured output) isn't installed\n"
+        "hint:  run `pip install -r requirements.txt`"
+    )
 from optimiser.errors import ConfigError, UserError
 
 # command -> (config file, what it does)

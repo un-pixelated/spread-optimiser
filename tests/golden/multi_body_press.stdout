@@ -1,11 +1,11 @@
 
-Defender nature: Careful
+Defender  Incineroar, Careful nature
 
 OPTIMAL
-  Spread:    0 HP / 32 DEF  (+0 HP / +32 DEF)
-  Combined:  160 / 170 HP  (94.1% dealt, 5.9% remaining)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      +1 32+ Def Corviknight Body Press vs. 0 HP / 32 Def Incineroar: 110-130 (64.7 - 76.4%) -- guaranteed 2HKO
-             32+ Atk Miracle Seed Rillaboom Grassy Glide vs. 0 HP / 32 Def Incineroar: 25-30 (14.7 - 17.6%) -- possible 6HKO
+  Spread    0 HP / 32 Def    +32 SP
+  Combined  160 / 170 HP     94.1% dealt, 5.9% left
+  Survives  100.0% of rolls  with Sitrus Berry
+  Calc      Body Press (+1 Corviknight): 110-130 (64.7-76.4%)  guaranteed 2HKO
+            Grassy Glide (Rillaboom): 25-30 (14.7-17.6%)  possible 6HKO
 
-Sweep log: outputs/tests/outputs.txt
+Sweep log  outputs/tests/outputs.txt

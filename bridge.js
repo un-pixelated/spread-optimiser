@@ -169,11 +169,23 @@ function speed({ pokemon, field }) {
   return { speed: getFinalSpeed(gen, mon, fd, fd.attackerSide) };
 }
 
+// A calc for printing: the names, the damage range and the KO chance (which
+// costs several times the calc itself for multi-hit moves).
+function describe(result, atk, mv) {
+  const [min, max] = result.range();
+  return {
+    attacker: atk.name,
+    move: mv.name,
+    min,
+    max,
+    ko: result.kochance(false).text,
+  };
+}
+
 // {attacker, defender, move, field, desc, noItem} -> the damage calc. The
-// description (with its KO chance) is only built when `desc` is set: for
-// multi-hit moves it costs several times the calc itself, and only printed
-// rows need it. With `noItem`, the rolls without the defender's item come too,
-// for once it's eaten or knocked off.
+// description (see describe()) is only built when `desc` is set: only
+// printed rows need it. With `noItem`, the rolls without the defender's item
+// come too, for once it's eaten or knocked off.
 function damage({ attacker, defender, move, field, desc, noItem }) {
   const atk = makePokemon(canonicalPokemon(attacker));
   const def = makePokemon(canonicalPokemon(defender));
@@ -222,8 +234,10 @@ function damage({ attacker, defender, move, field, desc, noItem }) {
       "As One (Glastrier)",
       "As One (Spectrier)",
     ),
-    // err=false: a 0-damage hit (immunity) must not throw while describing it
-    desc: desc ? result.fullDesc("%", false) : undefined,
+    // what report.py prints about this calc: the official names, the damage
+    // range and the KO chance. err=false: a 0-damage hit (immunity) must not
+    // throw while describing it.
+    desc: desc ? describe(result, atk, mv) : undefined,
     // which of the attacker's / defender's stats the move uses (Body Press,
     // Psyshock...); Foul Play-style moves use the *target's* attacking stat
     offensiveStat: used.overrideOffensiveStat ?? (special ? "spa" : "atk"),
