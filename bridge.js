@@ -159,7 +159,13 @@ function damage({ attacker, defender, move, field, desc, noItem }) {
   const special = used.category === "Special";
   const item = def.item && gen.items.get(toID(def.item));
   const without = noItem
-    ? calculate(gen, atk, makePokemon({ ...defender, item: undefined }), mv, fd)
+    ? calculate(
+        gen,
+        atk,
+        makePokemon({ ...canonicalPokemon(defender), item: undefined }),
+        mv,
+        fd,
+      )
     : null;
   return {
     rolls: rollDistributions(result.damage),
