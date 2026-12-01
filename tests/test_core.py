@@ -226,6 +226,23 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(calc_speed(jolly, {}), 169)
         self.assertEqual(calc_speed({**jolly, "item": "Choice Scarf"}, {}), 253)
 
+    def test_names_in_any_case_take_effect(self):
+        # @smogon/calc compares item / ability names exactly, so the bridge
+        # must pass on the official spelling
+        def hit(item, ability):
+            attacker = {**self.ATTACKER, "item": item, "ability": ability}
+            return calc_damage(attacker, self.DEFENDER, {"name": "stone edge"}, {})
+
+        official = hit("Choice Band", "Sand Force")
+        self.assertEqual(hit("choice band", "sand force")["rolls"], official["rolls"])
+        self.assertGreater(official["max"], hit(None, None)["max"])
+
+    def test_sitrus_flag_ignores_case(self):
+        move = {"name": "Earthquake"}
+        sitrus = {**self.DEFENDER, "item": "sitrus berry"}
+        self.assertTrue(calc_damage(self.ATTACKER, sitrus, move, {})["sitrus"])
+        self.assertFalse(calc_damage(self.ATTACKER, self.DEFENDER, move, {})["sitrus"])
+
     def test_immunity_is_zero_damage(self):
         result = calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Earthquake"}, {})
         self.assertEqual(result["max"], 0)

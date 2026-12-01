@@ -65,11 +65,14 @@ class UnknownName extends Error {
 }
 
 // @smogon/calc crashes opaquely on an unknown species and silently deals 0
-// damage with an unknown move/item/ability, so check every name up front.
-function checkName(table, name) {
-  if (name && !TABLES[table][0].get(toID(name))) {
-    throw new UnknownName(table, name);
-  }
+// damage with an unknown move/item/ability, so check every name up front. It
+// also compares item and ability names exactly ("choice band" does nothing),
+// so every name is replaced by the table's own spelling.
+function canonical(table, name) {
+  if (!name) return name;
+  const entry = TABLES[table][0].get(toID(name));
+  if (!entry) throw new UnknownName(table, name);
+  return entry.name;
 }
 
 // {kind: "names", table} -> every name in one table, for suggestions.
@@ -143,10 +146,14 @@ function endOfTurn(def, field) {
   return { eot, eotEffects: effects, toxic };
 }
 
-function checkPokemon(p) {
-  checkName("species", p.name);
-  checkName("items", p.item);
-  checkName("abilities", p.ability);
+// A request's Pokemon with its names checked and officially spelled.
+function canonicalPokemon(p) {
+  return {
+    ...p,
+    name: canonical("species", p.name),
+    item: canonical("items", p.item),
+    ability: canonical("abilities", p.ability),
+  };
 }
 
 function makeField(field) {
@@ -169,25 +176,19 @@ function makeField(field) {
 // {kind: "speed", pokemon, field} -> the Pokemon's final in-battle Speed
 // (nature, SP, item, ability, weather/terrain all applied).
 function speed({ pokemon, field }) {
-  checkPokemon(pokemon);
+  const mon = makePokemon(canonicalPokemon(pokemon));
   const fd = makeField(field);
-  return {
-    speed: getFinalSpeed(gen, makePokemon(pokemon), fd, fd.attackerSide),
-  };
+  return { speed: getFinalSpeed(gen, mon, fd, fd.attackerSide) };
 }
 
 // {attacker, defender, move, field, desc} -> the damage calc. The description
 // (with its KO chance) is only built when `desc` is set: for multi-hit moves it
 // costs several times the calc itself, and only printed rows need it.
 function damage({ attacker, defender, move, field, desc }) {
-  checkPokemon(attacker);
-  checkPokemon(defender);
-  checkName("moves", move.name);
+  const atk = makePokemon(canonicalPokemon(attacker));
+  const def = makePokemon(canonicalPokemon(defender));
 
-  const atk = makePokemon(attacker);
-  const def = makePokemon(defender);
-
-  const mv = new Move(gen, move.name, {
+  const mv = new Move(gen, canonical("moves", move.name), {
     isCrit: move.isCrit ?? false,
   });
 
@@ -198,6 +199,7 @@ function damage({ attacker, defender, move, field, desc }) {
     rolls: rollDistributions(result.damage),
     max: result.range()[1],
     defenderBaseHp: def.species.baseStats.hp,
+    sitrus: def.hasItem("Sitrus Berry"),
     // err=false: a 0-damage hit (immunity) must not throw while describing it
     desc: desc ? result.fullDesc("%", false) : undefined,
     ...endOfTurn(def, fd),

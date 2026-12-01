@@ -39,7 +39,7 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
     first = results[0]  # end-of-turn effects are the defender's own
     hp = calc_hp(first["defenderBaseHp"], spread["hp"])
     chip = prior_damage(hp, job.prior_damage_pct)
-    sitrus = job.defender["item"] == "Sitrus Berry"
+    sitrus = first["sitrus"]
 
     def odds(turn):
         return turn_odds(turn, hp, chip, first, job.hits, sitrus)
