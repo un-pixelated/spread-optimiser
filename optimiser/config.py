@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .bridge import calc_damage, calc_speed
+from .effects import RESIST_BERRIES
 from .errors import CalcError, ConfigError, did_you_mean, require
 from .rules import (
     GAME_TYPES,
@@ -130,6 +131,7 @@ class Job:
     survive_rolls: int
     prior_damage_pct: float
     seeded: bool  # Leech Seed drains the defender at each turn end
+    track_item: bool  # calc each hit without the item too (it can be lost)
     tuner: dict | None
 
     @property
@@ -217,7 +219,7 @@ def defend_job(cfg: dict) -> Job:
     _bool(cfg["DEFENDER_SEEDED"], "DEFENDER_SEEDED")
     field = build_field(cfg)
 
-    attackers = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
+    attackers, facts = _probe(defender, attackers, field, cfg["DEFENDER_SEEDED"])
     hit = sorted({a.defensive_stat for a in attackers})
     sp = defender["sp"]
     if from_set:  # a pasted set's HP and hit stats are what's being optimised
@@ -240,6 +242,7 @@ def defend_job(cfg: dict) -> Job:
         survive_rolls=cfg["SURVIVE_ROLLS"],
         prior_damage_pct=pct,
         seeded=cfg["DEFENDER_SEEDED"],
+        track_item=item_can_be_lost(facts["item"]),
         tuner=_tuner(cfg["TUNER"], hit),
     )
 
@@ -286,9 +289,10 @@ def _attackers(raw) -> list[dict]:
     return attackers
 
 
-def _probe(defender, attackers, field, seeded) -> list[Attacker]:
+def _probe(defender, attackers, field, seeded) -> tuple[list[Attacker], dict]:
     """Check every name with the calc and find the stats each move uses and
-    hits (Body Press uses Def, Psyshock hits Def, ...)."""
+    hits (Body Press uses Def, Psyshock hits Def, ...). Also returns the
+    defender's facts (types, item, ...) as the calc sees them."""
     probe_defender = {**_payload(defender), "nature": defender["nature"] or "Serious"}
     try:
         calc_speed(probe_defender, field)
@@ -310,7 +314,13 @@ def _probe(defender, attackers, field, seeded) -> list[Attacker]:
         "DEFENDER_SEEDED is True, but Grass types can't be seeded",
         hint="set DEFENDER_SEEDED = False",
     )
-    return out
+    return out, probe["holder"]
+
+
+def item_can_be_lost(item) -> bool:
+    """Whether a defender holding `item` needs its hits calculated without it
+    too: a resist berry is eaten by the first hit it weakens."""
+    return item in RESIST_BERRIES
 
 
 def _tuner(tuner, hit) -> dict | None:

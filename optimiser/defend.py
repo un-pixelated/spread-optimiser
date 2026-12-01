@@ -12,9 +12,9 @@ from fractions import Fraction
 from . import report
 from .bridge import calc_damage
 from .config import Job
-from .effects import holder
+from .effects import berry, holder
 from .rules import TOTAL_CAP, calc_hp, iter_spreads
-from .survival import meets_survival, prior_damage, turn_odds
+from .survival import meets_survival, prior_damage, turn_max, turn_odds
 
 # The defender never attacks here, so the only natures worth trying raise Def
 # or SpD at the cost of an attacking stat, or change nothing. (Lax / Gentle
@@ -37,27 +37,33 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
             "sp": {**job.fixed_sp, **spread},
             "boosts": {a.defensive_stat: a.defender_boost},
         }
-        results.append(calc_damage(a.pokemon, defender, a.move, job.field, desc))
+        results.append(
+            calc_damage(a.pokemon, defender, a.move, job.field, desc, job.track_item)
+        )
 
     first = results[0]  # end-of-turn effects and berry are the defender's own
     hp = calc_hp(first["defenderBaseHp"], spread["hp"])
     chip = prior_damage(hp, job.prior_damage_pct)
 
-    def odds(turn, unnerved):
-        defender = holder(first, job.field, unnerved, job.seeded)
-        return turn_odds(turn, hp, chip, defender, job.hits)
+    def defender(unnerved):
+        return holder(first, job.field, unnerved, job.seeded)
 
-    damages = [r["max"] for r in results]
+    def odds(turn, unnerved):
+        return turn_odds(turn, hp, chip, defender(unnerved), job.hits)
+
     if job.combine == "each":
+        damages = [r["max"] for r in results]
         damage = max(damages)
         survival, effects = min(
-            (odds(r["rolls"], r["unnerve"]) for r in results),
+            (odds([r], r["unnerve"]) for r in results),
             key=lambda o: Fraction(*o[0]),
         )
     else:
+        # a resist berry only cuts the first hit it weakens this turn
+        unnerved = any(r["unnerve"] for r in results)
+        damages = turn_max(results, berry(defender(unnerved), hp))
         damage = sum(damages)
-        hits = [hit for r in results for hit in r["rolls"]]
-        survival, effects = odds(hits, any(r["unnerve"] for r in results))
+        survival, effects = odds(results, unnerved)
 
     return {
         "spread": spread,
@@ -66,7 +72,10 @@ def evaluate(job: Job, nature, spread, deltas, desc=False) -> dict:
         "chip": chip,
         "damage": damage,
         "pct": damage / hp,
-        "attacks": [{"damage": r["max"], "desc": r.get("desc")} for r in results],
+        "attacks": [
+            {"damage": d, "desc": r.get("desc")}
+            for d, r in zip(damages, results, strict=True)
+        ],
         "odds": survival,
         "effects": effects,
     }

@@ -137,10 +137,12 @@ function speed({ pokemon, field }) {
   return { speed: getFinalSpeed(gen, mon, fd, fd.attackerSide) };
 }
 
-// {attacker, defender, move, field, desc} -> the damage calc. The description
-// (with its KO chance) is only built when `desc` is set: for multi-hit moves it
-// costs several times the calc itself, and only printed rows need it.
-function damage({ attacker, defender, move, field, desc }) {
+// {attacker, defender, move, field, desc, noItem} -> the damage calc. The
+// description (with its KO chance) is only built when `desc` is set: for
+// multi-hit moves it costs several times the calc itself, and only printed
+// rows need it. With `noItem`, the rolls without the defender's item come too,
+// for once it's eaten or knocked off.
+function damage({ attacker, defender, move, field, desc, noItem }) {
   const atk = makePokemon(canonicalPokemon(attacker));
   const def = makePokemon(canonicalPokemon(defender));
 
@@ -155,9 +157,16 @@ function damage({ attacker, defender, move, field, desc }) {
   // depends on the defender's spread, so it's only right for the probe's.)
   const used = result.move;
   const special = used.category === "Special";
+  const item = def.item && gen.items.get(toID(def.item));
+  const without = noItem
+    ? calculate(gen, atk, makePokemon({ ...defender, item: undefined }), mv, fd)
+    : null;
   return {
     rolls: rollDistributions(result.damage),
     max: result.range()[1],
+    // a resist berry the calc used to cut this move's first hit: it's eaten
+    eatsItem: !!item?.isBerry && result.rawDesc.defenderItem === def.item,
+    noItemRolls: without ? rollDistributions(without.damage) : undefined,
     defenderBaseHp: def.species.baseStats.hp,
     holder: holderFacts(def, fd),
     // a foe with Unnerve / As One stops the defender eating berries

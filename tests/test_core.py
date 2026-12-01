@@ -19,9 +19,10 @@ from optimiser.rules import (
     nature_modifier,
 )
 from optimiser.sets import parse_showdown_set, set_overrides
-from optimiser.survival import meets_survival, survival_odds
+from optimiser.survival import Hit, hits_of, meets_survival, survival_odds, turn_max
 
 SITRUS = Berry("Sitrus Berry", eats_at=2, heal=25)  # on a 100-HP defender
+OCCA = Berry("Occa Berry", eats_at=None, heal=0)
 
 
 class IterSpreadsTest(unittest.TestCase):
@@ -151,6 +152,26 @@ class SurvivalTest(unittest.TestCase):
         figy = Berry("Figy Berry", eats_at=4, heal=33)
         self.assertEqual(survival_odds([[[70], [30]]], 100, 100, figy), (0, 1))
         self.assertEqual(survival_odds([[[75], [57]]], 100, 100, figy), (1, 1))
+
+    def test_lost_item_changes_later_hits(self):
+        # an Occa-style first hit: 30 while held (eats it), then hits use the
+        # no-item rolls: 100 -> 70 -> 10 survives; at 60 HP the second 60 KOs
+        turn = [Hit([30], [60], eats=True), Hit([30], [60])]
+        self.assertEqual(survival_odds([turn], 100, 100, OCCA), (1, 1))
+        self.assertEqual(survival_odds([turn], 90, 100, OCCA), (0, 1))
+        # Cheek Pouch heals as the berry is eaten, before that hit's damage
+        cheek_pouch = Berry("Occa Berry", None, 33)
+        self.assertEqual(survival_odds([turn], 60, 100, cheek_pouch), (1, 1))
+
+    def test_hits_of_marks_the_eating_hit(self):
+        result = {"rolls": [[30], [30]], "noItemRolls": [[60], [60]], "eatsItem": True}
+        self.assertEqual(
+            hits_of(result, OCCA), [Hit([30], [60], eats=True), Hit([30], [60])]
+        )
+        # a berry that can't be eaten (another attacker's Unnerve) never cuts
+        self.assertEqual(hits_of(result, None), [Hit([60], [60]), Hit([30], [60])])
+        # only the first hit of a sum-mode turn gets the cut
+        self.assertEqual(turn_max([result, result], OCCA), [30 + 60, 60 + 60])
 
     def test_harvest_weighs_both_outcomes_exactly(self):
         # 50 eats the berry (-> 75), 40 -> 35; Harvest regrows it half the
@@ -306,6 +327,21 @@ class BridgeTest(unittest.TestCase):
         self.assertFalse(result["unnerve"])
         unnerve = {**self.ATTACKER, "ability": "unnerve"}
         self.assertTrue(calc_damage(unnerve, sitrus, move, {})["unnerve"])
+
+    def test_resist_berry_rolls_with_and_without_it(self):
+        fire = {"name": "Chi-Yu", "sp": {"spa": 32}}
+        scizor = {"name": "Scizor", "item": "Occa Berry"}
+        move = {"name": "Flamethrower"}
+        result = calc_damage(fire, scizor, move, {}, no_item=True)
+        self.assertTrue(result["eatsItem"])
+        # the berry halves the hit; without it, the full damage
+        self.assertAlmostEqual(
+            result["max"] / max(result["noItemRolls"][0]), 0.5, delta=0.01
+        )
+        # Unnerve on the attacker: the calc doesn't cut, nothing is eaten
+        unnerve = calc_damage({**fire, "ability": "Unnerve"}, scizor, move, {})
+        self.assertFalse(unnerve["eatsItem"])
+        self.assertNotIn("noItemRolls", calc_damage(fire, scizor, move, {}))
 
     def test_photon_geyser_uses_the_higher_attacking_stat(self):
         necrozma = {"name": "Necrozma", "nature": "Adamant", "sp": {"atk": 32}}

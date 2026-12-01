@@ -31,6 +31,28 @@ PINCH_BERRIES = (
     "Iapapa Berry",
 )
 UNNERVE = ("Unnerve", "As One (Glastrier)", "As One (Spectrier)")
+# halve the first super-effective hit of their type (Chilan: any Normal hit),
+# a quarter with Ripen -- the calc applies that; they're eaten doing it
+RESIST_BERRIES = (
+    "Babiri Berry",
+    "Charti Berry",
+    "Chilan Berry",
+    "Chople Berry",
+    "Coba Berry",
+    "Colbur Berry",
+    "Haban Berry",
+    "Kasib Berry",
+    "Kebia Berry",
+    "Occa Berry",
+    "Passho Berry",
+    "Payapa Berry",
+    "Rindo Berry",
+    "Roseli Berry",
+    "Shuca Berry",
+    "Tanga Berry",
+    "Wacan Berry",
+    "Yache Berry",
+)
 
 
 @dataclass(frozen=True)
@@ -166,22 +188,25 @@ def residuals(h: Holder, max_hp, turn) -> list[tuple[str, int]]:
 
 @dataclass(frozen=True)
 class Berry:
-    """A held berry that heals once HP drops to max_hp / eats_at or below."""
+    """The defender's held berry: a healing berry is eaten once HP drops to
+    max_hp / eats_at or below; a resist berry (eats_at None) by the hit it
+    weakens, which the bridge marks."""
 
     name: str
-    eats_at: int  # 2: at half HP or below; 4: at a quarter
+    eats_at: int | None  # 2: at half HP or below; 4: at a quarter
     heal: int  # HP restored on eating, Ripen and Cheek Pouch included
     regrow: Fraction = Fraction(0)  # Harvest's chance to restore it each turn end
 
 
 def berry(h: Holder, max_hp) -> Berry | None:
-    """The defender's healing berry, or None if it has none it can eat.
+    """The defender's berry, or None if it has none it can eat.
 
     Sitrus heals 1/4 and Oran 10 HP at half HP; the pinch berries (Figy,
     Wiki, Mago, Aguav, Iapapa) heal 1/3 at a quarter -- at half with Gluttony.
-    Ripen doubles the heal, Cheek Pouch adds 1/3 more, and Harvest restores an
-    eaten berry at each turn end half the time (always in sun, even under a
-    Utility Umbrella). Klutz or a foe's Unnerve / As One stops it being eaten.
+    Resist berries heal nothing themselves. Ripen doubles the heal, Cheek
+    Pouch adds 1/3 on eating any berry, and Harvest restores an eaten berry at
+    each turn end half the time (always in sun, even under a Utility
+    Umbrella). Klutz or a foe's Unnerve / As One stops it being eaten.
     """
     if h.unnerved:
         return None
@@ -191,6 +216,8 @@ def berry(h: Holder, max_hp) -> Berry | None:
         eats_at, heal = 2, 10
     elif h.held in PINCH_BERRIES:
         eats_at, heal = (2 if h.ability == "Gluttony" else 4), fraction(max_hp, 3)
+    elif h.held in RESIST_BERRIES:
+        eats_at, heal = None, 0
     else:
         return None
     if h.ability == "Ripen":
