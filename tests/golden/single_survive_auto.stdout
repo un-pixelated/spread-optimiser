@@ -1,16 +1,16 @@
 
-Defender nature: Bold  (auto-selected optimal nature)
+Defender nature: Bold  (auto-picked: fewest SP of Bold / Calm / Serious)
 
 MINIMUM SP TO SURVIVE
-  Spread:  2 HP / 23 DEF  (+2 HP / +23 DEF, total +25 SP)
-  Damage:  184 / 185 HP  (99.5% dealt, 0.5% remaining)
-  Desc:    +2 256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 16 HP / 184+ Def Garchomp: 156-184 (84.3 - 99.4%) -- guaranteed 2HKO
+  Spread:    2 HP / 23 DEF  (+2 HP / +23 DEF, total +25 SP)
+  Damage:    184 / 185 HP  (99.5% dealt, 0.5% remaining)
+  Calc:      +2 256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 16 HP / 184+ Def Garchomp: 156-184 (84.3 - 99.4%) -- guaranteed 2HKO
 
 Sweep log: outputs/tests/outputs.txt
 
-Defender nature: Serious  (neutral fallback, for comparison)
+Defender nature: Serious  (neutral, for comparison)
 
 MINIMUM SP TO SURVIVE
-  Spread:  11 HP / 29 DEF  (+11 HP / +29 DEF, total +40 SP)
-  Damage:  193 / 194 HP  (99.5% dealt, 0.5% remaining)
-  Desc:    +2 256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 88 HP / 232 Def Garchomp: 163-193 (84 - 99.4%) -- guaranteed 2HKO
+  Spread:    11 HP / 29 DEF  (+11 HP / +29 DEF, total +40 SP)
+  Damage:    193 / 194 HP  (99.5% dealt, 0.5% remaining)
+  Calc:      +2 256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 88 HP / 232 Def Garchomp: 163-193 (84 - 99.4%) -- guaranteed 2HKO

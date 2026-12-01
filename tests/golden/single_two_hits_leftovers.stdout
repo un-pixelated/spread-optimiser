@@ -1,14 +1,16 @@
 
+Defender nature: Impish
+
 OPTIMAL
-  Spread:  2 HP / 30 DEF  (+2 HP / +30 DEF)
-  Damage:  88 / 185 HP  (47.6% dealt, 52.4% remaining)
+  Spread:    2 HP / 30 DEF  (+2 HP / +30 DEF)
+  Damage:    88 / 185 HP  (47.6% dealt, 52.4% remaining)
   Survives:  2 hits on 100.0% of damage rolls  (with Leftovers)
-  Desc:    256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 16 HP / 240+ Def Garchomp: 75-88 (40.5 - 47.5%) -- guaranteed 3HKO after Leftovers recovery
+  Calc:      256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 16 HP / 240+ Def Garchomp: 75-88 (40.5 - 47.5%) -- guaranteed 3HKO after Leftovers recovery
 
 TUNED  (priority: DEF, max SP among survivors of >= 12/16 rolls)
-  Spread:  0 HP / 32 DEF  (+0 HP / +32 DEF)
-  Damage:  88 / 183 HP  (48.1% dealt, 51.9% remaining, +0.52% vs optimal)
+  Spread:    0 HP / 32 DEF  (+0 HP / +32 DEF)
+  Damage:    88 / 183 HP  (48.1% dealt, 51.9% remaining, +0.52% vs optimal)
   Survives:  2 hits on 100.0% of damage rolls  (with Leftovers)
-  Desc:    256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 0 HP / 256+ Def Garchomp: 75-88 (40.9 - 48%) -- guaranteed 3HKO after Leftovers recovery
+  Calc:      256+ Atk Black Glasses Kingambit Kowtow Cleave vs. 0 HP / 256+ Def Garchomp: 75-88 (40.9 - 48%) -- guaranteed 3HKO after Leftovers recovery
 
 Sweep log: outputs/tests/outputs.txt

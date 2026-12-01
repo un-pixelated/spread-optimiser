@@ -1,6 +1,6 @@
 # Pokémon Champions Defensive SP Optimiser
 
-Finds the HP/DEF (or HP/SPD) split that minimises the % HP a given attack deals, within an SP budget. Uses [@smogon/calc](https://www.npmjs.com/package/@smogon/calc) via a small Node bridge (`bridge.js`).
+Finds the HP / Def / SpD spread that takes the least damage from one to four attacks, the fewest SP that survive them, and the cheapest full spread that meets a list of speed, KO and survival goals. Uses [@smogon/calc](https://www.npmjs.com/package/@smogon/calc) via a small Node bridge (`bridge.js`).
 
 > [!WARNING]
 > This is a vibe-coded project. Every line of it was written by an LLM, including this
@@ -10,102 +10,119 @@ Finds the HP/DEF (or HP/SPD) split that minimises the % HP a given attack deals,
 
 ## Setup
 
+Needs Python 3.10+ and Node.js.
+
 ```bash
 npm install
 ```
 
-## Single attacker
-
-First time only — `calc/single/config.py` is gitignored (personal values):
+## Usage
 
 ```bash
-cp calc/single/config.example.py calc/single/config.py
+python3 spread.py optimise   # the spread within BUDGET that takes the least damage
+python3 spread.py survive    # the fewest SP that survive the attacks
+python3 spread.py frontier   # the best spread at every SP total
+python3 spread.py build      # the cheapest spread + nature meeting every goal
 ```
 
-Edit it, then:
+The first three read `config/defend.py`; `build` reads `config/build.py`. On the
+first run each file is created from its `config/*.example.py` template, so you
+can fill it in and run again. Your config files are gitignored, so edit them
+freely.
 
-```bash
-python3 calc/single/calc.py
+If something in a config is wrong, the tool names the setting and says what's
+wrong with it (with a "did you mean" for misspelt Pokémon, moves, items,
+abilities and natures) instead of printing a stack trace.
+
+## Defending: `optimise`, `survive`, `frontier`
+
+A minimal `config/defend.py`:
+
+```python
+DEFENDER_NAME = "Incineroar"
+DEFENDER_NATURE = None  # None: try Bold / Calm / Serious and keep the best
+DEFENDER_ITEM = "Sitrus Berry"
+DEFENDER_ABILITY = "Intimidate"
+DEFENDER_SP = {"atk": 4, "spe": 2}
+BUDGET = 32
+
+ATTACKERS = [
+    {"name": "Urshifu-Rapid-Strike", "nature": "Adamant", "item": "Choice Band",
+     "sp": {"atk": 32}, "move": "Surging Strikes"},
+    {"name": "Flutter Mane", "nature": "Modest", "item": "Choice Specs",
+     "sp": {"spa": 32}, "move": "Moonblast"},
+]
 ```
 
-Config fields, in order:
+- **Defender**: name, nature, item and ability. Optional: `DEFENDER_STATUS`,
+  `DEFENDER_ABILITY_ON` for on/off abilities like Flash Fire or Unburden, and
+  `DEFENDER_BOOSTED_STAT` to force a Protosynthesis / Quark Drive stat (by
+  default it activates under Sun, Electric Terrain or Booster Energy). Base HP
+  comes from the species data.
+- **`DEFENDER_SP`**: SP already invested. HP and whichever of Def / SpD the
+  attacks hit are where the search starts. Every other stat is left as it is,
+  but still counts toward the 66-SP cap and decides which stat Protosynthesis /
+  Quark Drive boosts.
+- **`BUDGET`**: extra SP that `optimise` spends on HP plus the stat(s) hit,
+  each capped at 32. It's trimmed to whatever still fits under 66.
+- **`ATTACKERS`**: one to four attacks. Each one needs `name` and `move`, and
+  usually `nature`, `item`, `ability` and `sp`. Optional keys: `boost`,
+  `defender_boost` (the defender's boost on the stat this move hits), `crit`,
+  `status`, `ability_on`, `boosted_stat` and `set`. You don't say which stat a
+  move uses or hits; that's read from the move, so Body Press uses Def and
+  Psyshock hits Def.
+- **`COMBINE`**: `"sum"` (the default) means every attacker hits in the same
+  turn and their damage adds up. `"each"` treats them as separate threats: the
+  spread minimises the worst single hit, and surviving means surviving each one
+  on its own.
+- **Field**: `GAME_TYPE`, `WEATHER`, `TERRAIN`. Optional: `IS_REFLECT`,
+  `IS_LIGHT_SCREEN`, `IS_AURORA_VEIL`, `IS_FRIEND_GUARD` (defender's side) and
+  `IS_HELPING_HAND` (attackers' side). A terrain also powers abilities, so
+  Hadron Engine with `TERRAIN = "Electric"` gets its SpA boost.
+- **`SURVIVE_ROLLS`**: how many of the 16 damage rolls the defender must
+  survive (16 = even the max roll). With several attackers, every combination
+  of their rolls is weighed exactly.
+- **`HITS`**: how many times every attack lands. Between hits a Sitrus Berry
+  heals ¼ HP once the defender drops to half, roll by roll (the Showdown calc's
+  KO text doesn't model this). Between turns, Leftovers, Black Sludge, Grassy
+  Terrain, sandstorm, burn, poison and toxic apply.
+- **`PRIOR_DAMAGE_PCT`**: % of max HP already lost (12.5 = Stealth Rock, 10 =
+  Life Orb recoil). Survival checks then use the HP that's left.
+- **`TUNER`** (`optimise` only): `{"priority": "hp", "tolerance": 0.5}` picks,
+  among spreads within 0.5 points of the best, the one with the most SP in
+  `priority` (`"hp"` or a stat the attacks hit). Without `tolerance` it picks
+  among the spreads that survive.
+- **`DEFENDER_SET`** and per-attacker **`"set"`**: paste a set exported from
+  PKHeX ("Export Showdown") or the Showdown teambuilder instead of typing the
+  fields. Species, item, ability, nature and SP replace the config's values;
+  moves are ignored. For the defender, the set's HP and the stats being
+  optimised are dropped, so the search re-spends them. An `SPs:` line is read
+  as SP. An `EVs:` line is read as SP when it fits the Champions caps, and
+  otherwise as mainline EVs (EV ÷ 8, so 252 → 31).
 
-1. **Defender** — name, nature (`None` to auto-pick), item, ability (+ `DEFENDER_ABILITY_ON` for on/off abilities like Flash Fire/Unburden, `DEFENDER_BOOSTED_STAT` to force a Protosynthesis/Quark Drive stat; `None` = auto, active under Sun / Electric Terrain / Booster Energy), status (`"slp"`/`"psn"`/`"brn"`/`"frz"`/`"par"`/`"tox"`/`None`). Base HP is pulled from species data automatically.
-2. **`DEFENSIVE_STAT`** — `"def"` or `"spd"`, whichever the move hits (usually `def` for physical, `spd` for special; exceptions like Psyshock/Psystrike/Secret Sword hit `def`). Plus `DEFENDER_BOOST` (-6 to +6) on that stat.
-3. **`EXISTING_HP_SP` / `EXISTING_DEF_SP`** — SPs the defender already has invested. **`DEFENDER_OTHER_SP`** — SPs in stats that aren't being optimised (e.g. `{"atk": 32, "spe": 2}`): they count toward the 66-SP total (trimming `BUDGET` to fit) and decide which stat Protosynthesis / Quark Drive boosts.
-4. **`BUDGET`** — additional SPs to spend across HP + the defensive stat (each capped at 32).
-5. **Attacker** — name, nature, item, ability (+ `ATTACKER_ABILITY_ON` / `ATTACKER_BOOSTED_STAT`, as for the defender), status, SPs (e.g. `{"atk": 32}`).
-6. **`ATTACKING_STAT`** — `"atk"`, `"spa"`, `"def"` (e.g. Body Press), or `"spd"`. Plus `ATTACKER_BOOST` (-6 to +6) on that stat.
-7. **Move** — name, crit flag.
-8. **`TERRAIN`** — `"Electric"`/`"Grassy"`/`"Misty"`/`"Psychic"`/`None`. Also applies from an ability (e.g. Hadron Engine + Electric terrain).
-9. **Field** — game type, weather, screens (`IS_REFLECT`, `IS_LIGHT_SCREEN`, `IS_AURORA_VEIL`), Helping Hand, Friend Guard.
-10. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|DEFENSIVE_STAT, "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of optimal.
+What each command does with that config:
 
-11. **`SURVIVE_ROLLS`** — how many of the 16 damage rolls the defender must survive (default 16 = survive even the max roll; 15 = may lose only to the top roll, ...). Used by `survive.py` and by `TUNER` without a tolerance.
-12. **`PRIOR_DAMAGE_PCT`** — % of max HP already lost before the hit (12.5 = neutral Stealth Rock, 25 = 2× Stealth Rock, 10 = Life Orb recoil). Survival checks then use the HP that's left; "% remaining" accounts for it.
-13. **`HITS`** — how many times the attack lands (default 1). With 2+, survival means surviving every hit: a held Sitrus Berry heals ¼ HP once the defender drops to half (exactly, roll by roll — something the Showdown calc's KO text doesn't model), and between turns Leftovers / Black Sludge / Grassy Terrain / sandstorm / burn / poison / toxic apply, all read from the fields you've already set.
-14. **`ATTACKER_SET` / `DEFENDER_SET`** (optional) — paste a set exported from PKHeX ("Export Showdown") or the Showdown teambuilder instead of filling the fields by hand. Every field the set contains (species, item, ability, nature, SPs) replaces the config value; moves are ignored. For the defender, the set's HP and `DEFENSIVE_STAT` SPs are ignored (they're what gets optimised) and its other SPs become `DEFENDER_OTHER_SP`, so the optimiser re-spends whatever is left under 66. An `SPs:` line is read as SP; an `EVs:` line is read as SP when it fits the Champions caps (≤32 each, ≤66 total), otherwise as mainline EVs converted to the same level-50 stat (EV ÷ 8, so 252 → 31).
+- **`optimise`** prints the lowest-damage spread within `BUDGET` (plus the
+  `TUNER` pick). With `DEFENDER_NATURE = None` it shows the best of Bold / Calm
+  / Serious, then neutral Serious for comparison.
+- **`survive`** ignores `BUDGET` / `TUNER` and finds the fewest added SP that
+  survive (ties go to more HP), or the best it can do if nothing survives.
+- **`frontier`** shows the best spread at every SP total: where surviving
+  first becomes possible, where it meets `SURVIVE_ROLLS`, where it becomes
+  certain, and how much each SP past that still buys. It's handy for deciding
+  whether the last 20 SP belong in Speed or Attack.
 
-**Output**: console prints the optimal spread; `outputs/outputs.txt` logs every split tried.
-
-## Minimum SP to survive
-
-```bash
-python3 calc/single/survive.py
-```
-
-Same config, ignoring `BUDGET`/`TUNER`. Searches every valid split from the existing SPs up and reports the smallest addition that survives the hit (its max roll, or at least `SURVIVE_ROLLS` of 16 rolls) — or says so if even 32/32 can't. The full search goes to `outputs/outputs.txt`.
-
-## SP frontier
-
-```bash
-python3 calc/single/frontier.py
-python3 calc/multi/frontier.py
-```
-
-Same config as the optimiser, nothing new to set. Shows the best spread at every total SP added — where surviving first becomes possible, where it meets `SURVIVE_ROLLS`, where it becomes certain, and how much each extra SP past that point still buys. Handy for deciding whether the last 20 SP are better spent on Speed or Attack. The console shows every 8 SP plus those milestones; the full frontier goes to `outputs/outputs.txt`.
-
-## Multiple attackers
-
-For several threats (multiple attackers, or one attacker with multiple moves) — minimising their _combined_ damage, or treating each as a separate hit to survive:
-
-```bash
-cp calc/multi/config.example.py calc/multi/config.py
-python3 calc/multi/calc.py
-```
-
-Config fields:
-
-1. **Defender** — as above, but nature `None` auto-picks the best of Bold/Calm/Serious by comparing total damage. Existing SPs: `EXISTING_HP_SP`, `EXISTING_DEF_SP`, `EXISTING_SPD_SP`, plus `DEFENDER_OTHER_SP` for Atk/SpA/Spe (as above; a defensive stat no attacker hits keeps its `EXISTING_*_SP`, which also counts toward 66). `BUDGET` is shared across all attackers. Champions caps SP at 32/stat and 66 total — both are validated.
-2. **`ATTACKERS`** — list of 2-4 attacker+move dicts (name/nature/item/ability/`ability_on`/`boosted_stat`/status/SPs, `attacking_stat` — `"def"` for Body Press, same as single — `defensive_stat`, boost, move). Copy/append or delete a dict to change the count. Attackers can freely mix `def`- and `spd`-hitting moves.
-3. **Field** — shared across all attackers.
-4. **`COMBINE`** — `"sum"` (default): the attackers hit in the same turn, so their damage is added together. `"each"`: separate threats — the spread minimises the *worst single hit*, and surviving means surviving every attacker's hit on its own (e.g. "live Moonblast and, separately, Kowtow Cleave").
-5. **`TUNER`** (optional) — `None`, or `{"priority": "hp"|"def"|"spd", "tolerance": <pp>}` to pick the spread maximising `priority`'s SP among all spreads within `tolerance` of the optimal damage (combined, or worst hit with `COMBINE = "each"`) (priority must be a stat some attacker actually hits, or `"hp"`). Omit `tolerance` to maximise `priority`'s SP among only the spreads that survive the combined damage.
-6. **`SURVIVE_ROLLS`** — as in single mode, but over the attackers' *combined* rolls (see below) — or, with `COMBINE = "each"`, over each attacker's rolls separately.
-7. **`PRIOR_DAMAGE_PCT`** — as in single mode.
-8. **`HITS`** — as in single mode: how many turns every attacker hits. A Sitrus Berry also triggers *between attackers* in the same turn (they hit in list order), even at `HITS = 1`.
-9. **`DEFENDER_SET`** and per-attacker **`"set"`** — pasted PKHeX/Showdown sets, as in single mode (the defender keeps only its Atk/SpA/Spe SPs).
-
-Console-only; the full sweep also goes to `outputs/outputs.txt`.
-
-For minimum SP to survive combined damage:
-
-```bash
-python3 calc/multi/survive.py
-```
-
-Same config, ignoring `BUDGET`/`TUNER`. `SURVIVE_ROLLS` applies to the *combined* damage: every combination of the attackers' rolls is weighed exactly, and the chance of surviving must be at least `SURVIVE_ROLLS`/16. With `COMBINE = "each"` it finds the cheapest spread that survives every attacker's hit separately.
+Every search point goes to `outputs/outputs.txt`.
 
 ## Full-spread solver
 
 The question it answers: *"I want this Pokémon to outspeed X, OHKO Y, and survive Z — what's the cheapest spread and nature, and how much SP is left?"* Those goals compete for the same 66 SP and the same nature, so tuning one by hand breaks another.
 
 ```bash
-cp calc/build/config.example.py calc/build/config.py
-python3 calc/build/build.py
+python3 spread.py build
 ```
 
-Paste your Pokémon (species/item/ability; leave out the Nature line to try all 25) and a list of `GOALS`, each naming the other Pokémon as a pasted Showdown/PKHeX set:
+Settings live in `config/build.py`. Paste your Pokémon (species/item/ability; leave out the Nature line to try all 25) and a list of `GOALS`, each naming the other Pokémon as a pasted Showdown/PKHeX set:
 
 ```python
 GOALS = [
@@ -148,4 +165,4 @@ black . && ruff check --fix . && npx prettier --write bridge.js
 python3 -m unittest discover tests
 ```
 
-Unit tests for the spread engine, plus end-to-end runs of all four scripts against fixed configs compared to `tests/golden/`. After an intentional output change, regenerate with `UPDATE_GOLDEN=1 python3 -m unittest discover tests` and review the diff.
+Unit tests for the spread engine, plus end-to-end runs of all four commands against fixed configs compared to `tests/golden/`. After an intentional output change, regenerate with `UPDATE_GOLDEN=1 python3 -m unittest discover tests` and review the diff.

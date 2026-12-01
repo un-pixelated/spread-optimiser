@@ -46,11 +46,35 @@ function makePokemon(p) {
   });
 }
 
+// The name tables a request's names are checked against, and how each kind
+// of name is described in an error.
+const TABLES = {
+  species: [gen.species, "Pokémon"],
+  items: [gen.items, "item"],
+  abilities: [gen.abilities, "ability"],
+  moves: [gen.moves, "move"],
+};
+
+// Thrown for an unknown name; the response tells Python which table to search
+// for a "did you mean" suggestion.
+class UnknownName extends Error {
+  constructor(table, name) {
+    super(`unknown ${TABLES[table][1]} '${name}'`);
+    this.unknown = { table, name };
+  }
+}
+
 // @smogon/calc crashes opaquely on an unknown species and silently deals 0
 // damage with an unknown move/item/ability, so check every name up front.
-function checkName(table, name, label) {
-  if (name && !table.get(toID(name)))
-    throw new Error(`unknown ${label} '${name}'`);
+function checkName(table, name) {
+  if (name && !TABLES[table][0].get(toID(name))) {
+    throw new UnknownName(table, name);
+  }
+}
+
+// {kind: "names", table} -> every name in one table, for suggestions.
+function names({ table }) {
+  return { names: Array.from(TABLES[table][0], (entry) => entry.name) };
 }
 
 // result.damage as a list of independent hits, each a list of equally likely
@@ -119,10 +143,10 @@ function endOfTurn(def, field) {
   return { eot, eotEffects: effects, toxic };
 }
 
-function checkPokemon(p, role) {
-  checkName(gen.species, p.name, `${role} Pokemon`);
-  checkName(gen.items, p.item, `${role} item`);
-  checkName(gen.abilities, p.ability, `${role} ability`);
+function checkPokemon(p) {
+  checkName("species", p.name);
+  checkName("items", p.item);
+  checkName("abilities", p.ability);
 }
 
 function makeField(field) {
@@ -145,17 +169,18 @@ function makeField(field) {
 // {kind: "speed", pokemon, field} -> the Pokemon's final in-battle Speed
 // (nature, SP, item, ability, weather/terrain all applied).
 function speed({ pokemon, field }) {
-  checkPokemon(pokemon, "speed");
+  checkPokemon(pokemon);
   const fd = makeField(field);
   return {
     speed: getFinalSpeed(gen, makePokemon(pokemon), fd, fd.attackerSide),
   };
 }
 
-function handle({ attacker, defender, move, field }) {
-  checkPokemon(attacker, "attacker");
-  checkPokemon(defender, "defender");
-  checkName(gen.moves, move.name, "move");
+// {attacker, defender, move, field} -> the damage calc.
+function damage({ attacker, defender, move, field }) {
+  checkPokemon(attacker);
+  checkPokemon(defender);
+  checkName("moves", move.name);
 
   const atk = makePokemon(attacker);
   const def = makePokemon(defender);
@@ -189,9 +214,10 @@ rl.on("line", (line) => {
   let response;
   try {
     const request = JSON.parse(line);
-    response = request.kind === "speed" ? speed(request) : handle(request);
+    const handler = { speed, names }[request.kind] ?? damage;
+    response = handler(request);
   } catch (e) {
-    response = { error: e.message };
+    response = { error: e.message, unknown: e.unknown };
   }
   process.stdout.write(JSON.stringify(response) + "\n");
 });

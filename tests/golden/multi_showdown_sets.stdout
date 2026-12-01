@@ -2,11 +2,9 @@
 Defender nature: Careful
 
 OPTIMAL
-  Spread:  22 HP / 4 DEF / 6 SPD  (+22 HP / +4 DEF / +6 SPD)
-  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  104 / 192 HP  (54.2%)
-    256 Atk Mystic Water Urshifu-Rapid-Strike Aqua Jet vs. 176 HP / 32 Def Incineroar: 86-104 (44.7 - 54.1%) -- 45.7% chance to 2HKO
-  Move 2 (Flutter Mane — Dazzling Gleam):  83 / 192 HP  (43.2%)
-    256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 176 HP / 48+ SpD Incineroar: 70-83 (36.4 - 43.2%) -- guaranteed 3HKO
+  Spread:    22 HP / 4 DEF / 6 SPD  (+22 HP / +4 DEF / +6 SPD)
   Combined:  187 / 192 HP  (97.4% dealt, 2.6% remaining)
+  Calc:      256 Atk Mystic Water Urshifu-Rapid-Strike Aqua Jet vs. 176 HP / 32 Def Incineroar: 86-104 (44.7 - 54.1%) -- 45.7% chance to 2HKO
+             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 176 HP / 48+ SpD Incineroar: 70-83 (36.4 - 43.2%) -- guaranteed 3HKO
 
 Sweep log: outputs/tests/outputs.txt

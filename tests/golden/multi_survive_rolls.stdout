@@ -1,12 +1,11 @@
 
 Defender nature: Careful
+
 MINIMUM SP TO SURVIVE >= 14/16 ROLLS
-  Spread:  0 HP / 0 DEF / 0 SPD  (+0 HP / +0 DEF / +0 SPD)
-  Move 1 (Urshifu-Rapid-Strike — Aqua Jet):  102 / 170 HP  (60.0%)
-    256+ Atk Urshifu-Rapid-Strike Aqua Jet vs. 0 HP / 0 Def Incineroar: 84-102 (49.4 - 60%) -- 99.6% chance to 2HKO
-  Move 2 (Flutter Mane — Dazzling Gleam):  90 / 170 HP  (52.9%)
-    256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 0 HP / 0+ SpD Incineroar: 75-90 (44.1 - 52.9%) -- 16% chance to 2HKO
-  Combined:  192 / 170 HP  (112.9% dealt, -12.9% remaining, total +0 SP)
+  Spread:    0 HP / 0 DEF / 0 SPD  (+0 HP / +0 DEF / +0 SPD, total +0 SP)
+  Combined:  192 / 170 HP  (112.9% dealt, -12.9% remaining)
   Survives:  98.0% of damage rolls  (with Sitrus Berry)
+  Calc:      256+ Atk Urshifu-Rapid-Strike Aqua Jet vs. 0 HP / 0 Def Incineroar: 84-102 (49.4 - 60%) -- 99.6% chance to 2HKO
+             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 0 HP / 0+ SpD Incineroar: 75-90 (44.1 - 52.9%) -- 16% chance to 2HKO
 
 Sweep log: outputs/tests/outputs.txt
