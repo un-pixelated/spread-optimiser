@@ -193,7 +193,8 @@ class ShowdownSetTest(unittest.TestCase):
         )
         self.assertEqual(parsed["name"], "Garchomp")
         self.assertEqual(parsed["item"], "Choice Scarf")
-        self.assertEqual(parsed["sp"], {"hp": 0, "atk": 31, "spe": 31})
+        # at level 50, 4 EVs = 1 SP and 252 EVs = 32 SP (the same stat)
+        self.assertEqual(parsed["sp"], {"hp": 1, "atk": 32, "spe": 32})
 
     def test_bare_species_and_overrides(self):
         overrides = set_overrides(
