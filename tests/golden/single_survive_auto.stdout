@@ -4,7 +4,8 @@ Defender  Garchomp, Bold nature  (auto-picked: fewest SP of Bold / Calm / Seriou
 MINIMUM SP TO SURVIVE
   Spread    2 HP / 23 Def  +25 SP
   Damage    184 / 185 HP   99.5% dealt, 0.5% left
-  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 2 HP / 23+ Def Garchomp: 156-184 (84.3 - 99.4%) -- guaranteed 2HKO
+  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs.
+            2 HP / 23+ Def Garchomp: 156-184 (84.3 - 99.4%) -- guaranteed 2HKO
 
 Sweep log  outputs/tests/outputs.txt
 
@@ -13,4 +14,5 @@ Defender  Garchomp, Serious nature  (neutral, for comparison)
 MINIMUM SP TO SURVIVE
   Spread    11 HP / 29 Def  +40 SP
   Damage    193 / 194 HP    99.5% dealt, 0.5% left
-  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 11 HP / 29 Def Garchomp: 163-193 (84 - 99.4%) -- guaranteed 2HKO
+  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs.
+            11 HP / 29 Def Garchomp: 163-193 (84 - 99.4%) -- guaranteed 2HKO

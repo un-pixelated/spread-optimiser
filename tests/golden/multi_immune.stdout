@@ -5,7 +5,9 @@ Defender  Corviknight, Careful nature
 OPTIMAL
   Spread    1 HP / 31 Def  +32 SP
   Combined  52 / 174 HP    29.9% dealt, 70.1% left
-  Calc      Garchomp Earthquake vs. Corviknight: 0-0 (0 - 0%)
-            256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 8 HP / 248 Def Corviknight: 43-52 (24.7 - 29.8%) -- 0.3% chance to 4HKO after Leftovers recovery
+  Calc      Garchomp Earthquake vs.
+            Corviknight: 0-0 (0 - 0%)
+            256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs.
+            8 HP / 248 Def Corviknight: 43-52 (24.7 - 29.8%) -- 0.3% chance to 4HKO after Leftovers recovery
 
 Sweep log  outputs/tests/outputs.txt

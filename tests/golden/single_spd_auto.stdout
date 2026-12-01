@@ -5,7 +5,8 @@ Defender  Garchomp, Calm nature  (auto-picked: least damage of Bold / Calm / Ser
 OPTIMAL
   Spread    3 HP / 29 SpD  +32 SP
   Damage    224 / 186 HP   120.4% dealt, max roll KOs
-  Calc      256+ SpA Choice Specs Flutter Mane Dazzling Gleam vs. 24 HP / 232+ SpD Garchomp: 188-224 (101 - 120.4%) -- guaranteed OHKO
+  Calc      256+ SpA Choice Specs Flutter Mane Dazzling Gleam vs.
+            24 HP / 232+ SpD Garchomp: 188-224 (101 - 120.4%) -- guaranteed OHKO
 
 TUNED  priority SPD, most SP among survivors
   No surviving spread in this budget.
@@ -17,7 +18,8 @@ Defender  Garchomp, Serious nature  (neutral, for comparison)
 OPTIMAL
   Spread    0 HP / 32 SpD  +32 SP
   Damage    240 / 183 HP   131.1% dealt, max roll KOs
-  Calc      256+ SpA Choice Specs Flutter Mane Dazzling Gleam vs. 0 HP / 256 SpD Garchomp: 204-240 (111.4 - 131.1%) -- guaranteed OHKO
+  Calc      256+ SpA Choice Specs Flutter Mane Dazzling Gleam vs.
+            0 HP / 256 SpD Garchomp: 204-240 (111.4 - 131.1%) -- guaranteed OHKO
 
 TUNED  priority SPD, most SP among survivors
   No surviving spread in this budget.
