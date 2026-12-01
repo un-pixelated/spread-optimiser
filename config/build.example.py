@@ -55,5 +55,5 @@ Adamant Nature
 # Guard aren't offered here: they'd protect whichever side is defending, which
 # flips between your KO and survive goals.)
 GAME_TYPE = "Doubles"  # "Singles" or "Doubles" (Doubles weakens spread moves)
-WEATHER = None         # "Sand", "Sun", "Rain", "Snow", "Harsh Sunshine", "Heavy Rain", "Strong Winds", or None
-TERRAIN = None         # "Electric", "Grassy", "Misty", "Psychic", or None
+WEATHER   = None       # "Sand", "Sun", "Rain", "Snow", "Harsh Sunshine", "Heavy Rain", "Strong Winds", or None
+TERRAIN   = None       # "Electric", "Grassy", "Misty", "Psychic", or None
