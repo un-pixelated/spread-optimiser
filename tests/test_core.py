@@ -274,6 +274,13 @@ class BridgeTest(unittest.TestCase):
         self.assertTrue(calc_damage(self.ATTACKER, sitrus, move, {})["sitrus"])
         self.assertFalse(calc_damage(self.ATTACKER, self.DEFENDER, move, {})["sitrus"])
 
+    def test_photon_geyser_uses_the_higher_attacking_stat(self):
+        necrozma = {"name": "Necrozma", "nature": "Adamant", "sp": {"atk": 32}}
+        result = calc_damage(necrozma, self.DEFENDER, {"name": "Photon Geyser"}, {})
+        self.assertEqual(
+            (result["offensiveStat"], result["defensiveStat"]), ("atk", "def")
+        )
+
     def test_immunity_is_zero_damage(self):
         result = calc_damage(self.ATTACKER, self.DEFENDER, {"name": "Earthquake"}, {})
         self.assertEqual(result["max"], 0)

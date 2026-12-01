@@ -192,7 +192,11 @@ function damage({ attacker, defender, move, field, desc }) {
 
   const fd = makeField(field);
   const result = calculate(gen, atk, def, mv, fd);
-  const special = mv.category === "Special";
+  // result.move is the calc's own copy, whose category it may have changed:
+  // Photon Geyser turns physical when Atk is higher. (Shell Side Arm also
+  // depends on the defender's spread, so it's only right for the probe's.)
+  const used = result.move;
+  const special = used.category === "Special";
   return {
     rolls: rollDistributions(result.damage),
     max: result.range()[1],
@@ -203,9 +207,9 @@ function damage({ attacker, defender, move, field, desc }) {
     ...endOfTurn(def, fd),
     // which of the attacker's / defender's stats the move uses (Body Press,
     // Psyshock...); Foul Play-style moves use the *target's* attacking stat
-    offensiveStat: mv.overrideOffensiveStat ?? (special ? "spa" : "atk"),
-    defensiveStat: mv.overrideDefensiveStat ?? (special ? "spd" : "def"),
-    usesTargetAttack: mv.overrideOffensivePokemon === "target",
+    offensiveStat: used.overrideOffensiveStat ?? (special ? "spa" : "atk"),
+    defensiveStat: used.overrideDefensiveStat ?? (special ? "spd" : "def"),
+    usesTargetAttack: used.overrideOffensivePokemon === "target",
   };
 }
 
