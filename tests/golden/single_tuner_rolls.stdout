@@ -5,12 +5,12 @@ OPTIMAL
   Spread    1 HP / 21 Def   +22 SP
   Damage    187 / 184 HP    101.6% dealt, max roll KOs
   Survives  87.5% of rolls
-  Calc      Kowtow Cleave (+2 Kingambit): 159-187 (86.4-101.6%)  12.5% chance to OHKO
+  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 1 HP / 21+ Def Garchomp: 159-187 (86.4 - 101.6%) -- 12.5% chance to OHKO
 
 TUNED  priority HP, most SP among survivors of ≥ 8/16 rolls
   Spread    22 HP / 0 Def   +22 SP
   Damage    222 / 205 HP    108.3% dealt, max roll KOs, +6.66% vs optimal
   Survives  50.0% of rolls
-  Calc      Kowtow Cleave (+2 Kingambit): 187-222 (91.2-108.2%)  50% chance to OHKO
+  Calc      +2 32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 22 HP / 0+ Def Garchomp: 187-222 (91.2 - 108.2%) -- 50% chance to OHKO
 
 Sweep log  outputs/tests/outputs.txt

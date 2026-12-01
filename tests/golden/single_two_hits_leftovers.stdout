@@ -5,12 +5,12 @@ OPTIMAL
   Spread    2 HP / 30 Def    +32 SP
   Damage    88 / 185 HP      47.6% dealt, 52.4% left
   Survives  100.0% of rolls  2 hits, with Leftovers
-  Calc      Kowtow Cleave (Kingambit): 75-88 (40.5-47.5%)  guaranteed 3HKO after Leftovers recovery
+  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 2 HP / 30+ Def Garchomp: 75-88 (40.5 - 47.5%) -- guaranteed 3HKO after Leftovers recovery
 
 TUNED  priority DEF, most SP among survivors of ≥ 12/16 rolls
   Spread    0 HP / 32 Def    +32 SP
   Damage    88 / 183 HP      48.1% dealt, 51.9% left, +0.52% vs optimal
   Survives  100.0% of rolls  2 hits, with Leftovers
-  Calc      Kowtow Cleave (Kingambit): 75-88 (40.9-48.0%)  guaranteed 3HKO after Leftovers recovery
+  Calc      32+ Atk Black Glasses Kingambit Kowtow Cleave vs. 0 HP / 32+ Def Garchomp: 75-88 (40.9 - 48%) -- guaranteed 3HKO after Leftovers recovery
 
 Sweep log  outputs/tests/outputs.txt
