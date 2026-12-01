@@ -1,28 +1,28 @@
-Note: Urshifu-Rapid-Strike, Flutter Mane, Choice Band aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+Note  Urshifu-Rapid-Strike, Flutter Mane, Choice Band aren't in Pokémon Champions, so this run uses Scarlet/Violet mechanics.
 
-Defender nature: Bold  (auto-picked: least damage of Bold / Calm / Serious)
-
-OPTIMAL
-  Spread:    0 HP / 32 DEF / 0 SPD  (+0 HP / +32 DEF / +0 SPD)
-  Worst:     104 / 170 HP  (61.2% dealt, 38.8% remaining)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 0 HP / 256+ Def Incineroar: 86-104 (50.5 - 61.1%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 0 HP / 0 SpD Incineroar: 82-97 (48.2 - 57%) -- 90.2% chance to 2HKO
-
-TUNED  (priority: HP, tolerance: +1.0%)
-  Spread:    8 HP / 24 DEF / 0 SPD  (+8 HP / +24 DEF / +0 SPD)
-  Worst:     110 / 178 HP  (61.8% dealt, 38.2% remaining, +0.62% vs optimal)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 64 HP / 192+ Def Incineroar: 92-110 (51.6 - 61.7%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 64 HP / 0 SpD Incineroar: 82-97 (46 - 54.4%) -- 55.9% chance to 2HKO
-
-Sweep log: outputs/tests/outputs.txt
-
-Defender nature: Serious  (neutral, for comparison)
+Defender  Incineroar, Bold nature  (auto-picked: least damage of Bold / Calm / Serious)
 
 OPTIMAL
-  Spread:    3 HP / 29 DEF / 0 SPD  (+3 HP / +29 DEF / +0 SPD)
-  Worst:     116 / 173 HP  (67.1% dealt, 32.9% remaining)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 24 HP / 232 Def Incineroar: 98-116 (56.6 - 67%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 24 HP / 0 SpD Incineroar: 82-97 (47.3 - 56%) -- 84% chance to 2HKO
+  Spread    0 HP / 32 Def / 0 SpD  +32 SP
+  Worst     104 / 170 HP           61.2% dealt, 38.8% left
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 86-104 (50.5-61.1%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (48.2-57.0%)  90.2% chance to 2HKO
 
-TUNED  (priority: HP, tolerance: +1.0%)
+TUNED  priority HP, within +1.0% of optimal
+  Spread    8 HP / 24 Def / 0 SpD  +32 SP
+  Worst     110 / 178 HP           61.8% dealt, 38.2% left, +0.62% vs optimal
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 92-110 (51.6-61.7%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (46.0-54.4%)  55.9% chance to 2HKO
+
+Sweep log  outputs/tests/outputs.txt
+
+Defender  Incineroar, Serious nature  (neutral, for comparison)
+
+OPTIMAL
+  Spread    3 HP / 29 Def / 0 SpD  +32 SP
+  Worst     116 / 173 HP           67.1% dealt, 32.9% left
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 98-116 (56.6-67.0%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (47.3-56.0%)  84% chance to 2HKO
+
+TUNED  priority HP, within +1.0% of optimal
   Same as optimal.

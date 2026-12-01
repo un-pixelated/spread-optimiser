@@ -623,6 +623,17 @@ class ValidationTest(unittest.TestCase):
         self.assertIn("BEST SPREAD", stdout)
 
 
+class ColourTest(unittest.TestCase):
+    def test_colour_only_in_a_terminal(self):
+        # FORCE_COLOR stands in for a terminal; the goldens cover piped output
+        with mock.patch.dict(os.environ, {"FORCE_COLOR": "1"}):
+            out = io.StringIO()
+            with redirect_stdout(out):
+                report.mechanics_note(["Flutter Mane"])
+        self.assertIn("\x1b[", out.getvalue())
+        self.assertIn("Flutter Mane", out.getvalue())
+
+
 class ConfigFileTest(unittest.TestCase):
     def write(self, directory, text):
         path = Path(directory) / "defend.py"

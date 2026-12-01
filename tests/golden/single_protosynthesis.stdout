@@ -1,10 +1,10 @@
-Note: Great Tusk, Booster Energy, Protosynthesis aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+Note  Great Tusk, Booster Energy, Protosynthesis aren't in Pokémon Champions, so this run uses Scarlet/Violet mechanics.
 
-Defender nature: Impish
+Defender  Great Tusk, Impish nature
 
 OPTIMAL
-  Spread:    11 HP / 21 DEF  (+11 HP / +21 DEF)
-  Damage:    152 / 201 HP  (75.6% dealt, 24.4% remaining)
-  Calc:      256+ Atk Miracle Seed Rillaboom Wood Hammer vs. 88 HP / 168+ Def Protosynthesis Great Tusk: 128-152 (63.6 - 75.6%) -- guaranteed 2HKO
+  Spread    11 HP / 21 Def  +32 SP
+  Damage    152 / 201 HP    75.6% dealt, 24.4% left
+  Calc      Wood Hammer (Rillaboom): 128-152 (63.6-75.6%)  guaranteed 2HKO
 
-Sweep log: outputs/tests/outputs.txt
+Sweep log  outputs/tests/outputs.txt

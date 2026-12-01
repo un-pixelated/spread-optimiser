@@ -1,35 +1,35 @@
-Note: Urshifu-Rapid-Strike, Flutter Mane, Choice Band aren't in Pokémon Champions -- using Scarlet/Violet mechanics.
+Note  Urshifu-Rapid-Strike, Flutter Mane, Choice Band aren't in Pokémon Champions, so this run uses Scarlet/Violet mechanics.
 
-Defender nature: Bold  (auto-picked: least damage of Bold / Calm / Serious)
-
-OPTIMAL
-  Spread:    27 HP / 5 DEF / 0 SPD  (+27 HP / +5 DEF / +0 SPD)
-  Combined:  225 / 197 HP  (114.2% dealt, -14.2% remaining)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 216 HP / 40+ Def Incineroar: 108-128 (54.8 - 64.9%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 216 HP / 0 SpD Incineroar: 82-97 (41.6 - 49.2%) -- guaranteed 3HKO
-
-TUNED  (priority: HP, tolerance: +1.0%)
-  Spread:    32 HP / 0 DEF / 0 SPD  (+32 HP / +0 DEF / +0 SPD)
-  Combined:  231 / 202 HP  (114.4% dealt, -14.4% remaining, +0.14% vs optimal)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 256 HP / 0+ Def Incineroar: 114-134 (56.4 - 66.3%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 256 HP / 0 SpD Incineroar: 82-97 (40.5 - 48%) -- guaranteed 3HKO
-
-Sweep log: outputs/tests/outputs.txt
-
-Defender nature: Serious  (neutral, for comparison)
+Defender  Incineroar, Bold nature  (auto-picked: least damage of Bold / Calm / Serious)
 
 OPTIMAL
-  Spread:    27 HP / 5 DEF / 0 SPD  (+27 HP / +5 DEF / +0 SPD)
-  Combined:  237 / 197 HP  (120.3% dealt, -20.3% remaining)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 216 HP / 40 Def Incineroar: 116-140 (58.8 - 71%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 216 HP / 0 SpD Incineroar: 82-97 (41.6 - 49.2%) -- guaranteed 3HKO
+  Spread    27 HP / 5 Def / 0 SpD  +32 SP
+  Combined  225 / 197 HP           114.2% dealt, max roll KOs
+  Survives  100.0% of rolls        with Sitrus Berry
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 108-128 (54.8-64.9%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (41.6-49.2%)  guaranteed 3HKO
 
-TUNED  (priority: HP, tolerance: +1.0%)
-  Spread:    31 HP / 1 DEF / 0 SPD  (+31 HP / +1 DEF / +0 SPD)
-  Combined:  243 / 201 HP  (120.9% dealt, -20.9% remaining, +0.59% vs optimal)
-  Survives:  100.0% of damage rolls  (with Sitrus Berry)
-  Calc:      256+ Atk Choice Band Urshifu-Rapid-Strike Aqua Jet vs. 248 HP / 8 Def Incineroar: 122-146 (60.6 - 72.6%) -- guaranteed 2HKO
-             256+ SpA Life Orb Flutter Mane Dazzling Gleam vs. 248 HP / 0 SpD Incineroar: 82-97 (40.7 - 48.2%) -- guaranteed 3HKO
+TUNED  priority HP, within +1.0% of optimal
+  Spread    32 HP / 0 Def / 0 SpD  +32 SP
+  Combined  231 / 202 HP           114.4% dealt, max roll KOs, +0.14% vs optimal
+  Survives  100.0% of rolls        with Sitrus Berry
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 114-134 (56.4-66.3%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (40.5-48.0%)  guaranteed 3HKO
+
+Sweep log  outputs/tests/outputs.txt
+
+Defender  Incineroar, Serious nature  (neutral, for comparison)
+
+OPTIMAL
+  Spread    27 HP / 5 Def / 0 SpD  +32 SP
+  Combined  237 / 197 HP           120.3% dealt, max roll KOs
+  Survives  100.0% of rolls        with Sitrus Berry
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 116-140 (58.8-71.0%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (41.6-49.2%)  guaranteed 3HKO
+
+TUNED  priority HP, within +1.0% of optimal
+  Spread    31 HP / 1 Def / 0 SpD  +32 SP
+  Combined  243 / 201 HP           120.9% dealt, max roll KOs, +0.59% vs optimal
+  Survives  100.0% of rolls        with Sitrus Berry
+  Calc      Aqua Jet (Urshifu-Rapid-Strike): 122-146 (60.6-72.6%)  guaranteed 2HKO
+            Dazzling Gleam (Flutter Mane): 82-97 (40.7-48.2%)  guaranteed 3HKO
