@@ -213,3 +213,9 @@ python3 -m unittest discover tests
 ```
 
 Unit tests for the spread engine, plus end-to-end runs of all four commands against fixed configs compared to `tests/golden/`. After an intentional output change, regenerate with `UPDATE_GOLDEN=1 python3 -m unittest discover tests` and review the diff.
+
+## License
+
+Copyright (C) 2026 un-pixelated
+
+Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). If you modify this program and let others use it, including over a network, you must offer them the source of your version under the same license.
